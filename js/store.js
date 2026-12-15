@@ -52,6 +52,12 @@ const OM_DIRS = [
 ];
 
 const DE_COLLATOR = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+export function isPlaceholderName(name) {
+  const s = String(name || '').trim();
+  if (!s) return true;
+  return /\b(placeholder|uninitialized|unintitialized)\b|<\s*placeholder\s*>|\[\s*placeholder\s*\]/i.test(s);
+}
+
 export function sortByName(arr, getter = x => x?.name || x?.title || '') {
   return [...(arr || [])].sort((a, b) => DE_COLLATOR.compare(String(getter(a) || ''), String(getter(b) || '')));
 }
@@ -340,12 +346,13 @@ export class StarmapStore {
   getCommodity(id) { return this.index.commodities.get(id) || null; }
   getOre(id) { return this.index.ores.get(id) || null; }
 
-  getBodyLocations(bodyId) { return this.index.locationsByBody.get(bodyId) || []; }
+  getBodyLocations(bodyId) { return (this.index.locationsByBody.get(bodyId) || []).filter(l => !isPlaceholderName(l.name)); }
   getLocationShops(locId) { return this.index.shopsByLocation.get(locId) || []; }
 
   getShopInventory(shopId) {
     const pick = (arr, kind, kindLabel) => sortByName(
       (arr || [])
+        .filter(item => !isPlaceholderName(item.name))
         .map(item => {
           const offer = (item.soldAt || []).find(o => o.shopId === shopId);
           return offer ? { ...item, price: offer.price, _kind: kind, _kindLabel: kindLabel } : null;
@@ -366,6 +373,7 @@ export class StarmapStore {
   getLocationCommodities(locId) {
     const rows = [];
     for (const c of (this.world?.commodities || [])) {
+      if (isPlaceholderName(c.name)) continue;
       const m = (c.markets || []).find(x => x.locationId === locId);
       if (m && (m.buy || m.sell)) {
         rows.push({
@@ -460,6 +468,7 @@ export class StarmapStore {
 
   // --- Filtering & Smart Pass-Through ---
   matchesLocationFilter(loc) {
+    if (!loc || isPlaceholderName(loc.name)) return false;
     const { systemFilter, amenities, caveFilter, query } = this.state;
     if (systemFilter !== 'all' && loc.systemId !== systemFilter) return false;
 
@@ -531,6 +540,7 @@ export class StarmapStore {
     } else if (finderMode === 'components') {
       results = (this.world.components || [])
         .filter(c => {
+          if (isPlaceholderName(c.name)) return false;
           if (compCatFilter !== 'all' && c.category !== compCatFilter) return false;
           if (sizeFilter !== 'all' && String(c.size) !== sizeFilter) return false;
           if (!this._itemMatchesSystem(c.soldAt)) return false;
@@ -546,6 +556,7 @@ export class StarmapStore {
     } else if (finderMode === 'shipWeapons') {
       results = (this.world.shipWeapons || [])
         .filter(w => {
+          if (isPlaceholderName(w.name)) return false;
           if (swDamageFilter !== 'all' && w.damageClass !== swDamageFilter) return false;
           if (sizeFilter !== 'all' && String(w.size) !== sizeFilter) return false;
           if (!this._itemMatchesSystem(w.soldAt)) return false;
@@ -561,6 +572,7 @@ export class StarmapStore {
     } else if (finderMode === 'fpsWeapons') {
       results = (this.world.fpsWeapons || [])
         .filter(w => {
+          if (isPlaceholderName(w.name)) return false;
           if (fpsClassFilter !== 'all' && w.weaponClass !== fpsClassFilter) return false;
           if (!this._itemMatchesSystem(w.soldAt)) return false;
           return !query || `${w.name} ${w.classLabel} ${w.weaponClass} ${w.damageType} ${w.manufacturer}`.toLowerCase().includes(query);
@@ -574,6 +586,7 @@ export class StarmapStore {
     } else if (finderMode === 'ships') {
       results = (this.world.ships || [])
         .filter(s => {
+          if (isPlaceholderName(s.name)) return false;
           if (!this._itemMatchesSystem(s.soldAt)) return false;
           return !query || `${s.name} ${s.manufacturer} ${s.role} ${s.size}`.toLowerCase().includes(query);
         })
@@ -585,7 +598,7 @@ export class StarmapStore {
         }));
     } else if (finderMode === 'commodities') {
       results = (this.world.commodities || [])
-        .filter(c => !query || `${c.name} ${c.category}`.toLowerCase().includes(query))
+        .filter(c => !isPlaceholderName(c.name) && (!query || `${c.name} ${c.category}`.toLowerCase().includes(query)))
         .map(c => ({
           kind: 'commodity',
           id: c.id,
@@ -594,7 +607,7 @@ export class StarmapStore {
         }));
     } else if (finderMode === 'mining') {
       results = (this.world.miningOres || [])
-        .filter(o => !query || `${o.name} ${o.method} ${o.instability}`.toLowerCase().includes(query))
+        .filter(o => !isPlaceholderName(o.name) && (!query || `${o.name} ${o.method} ${o.instability}`.toLowerCase().includes(query)))
         .map(o => ({
           kind: 'ore',
           id: o.id,
@@ -800,6 +813,7 @@ export class StarmapStore {
 
     const trades = [];
     (this.world?.commodities || []).forEach(c => {
+      if (isPlaceholderName(c.name)) return;
       const mA = (c.markets || []).find(m => m.locationId === a.id && m.buy);
       const mB = (c.markets || []).find(m => m.locationId === b.id && m.sell);
       if (mA && mB && mB.sell > mA.buy) {

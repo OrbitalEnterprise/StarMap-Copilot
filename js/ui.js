@@ -2,7 +2,7 @@
  * ui.js — Komplette DOM-Steuerung, Event-Delegation, Inspektor & Waffen-Filter
  */
 
-import { fmtNum, fmtDuration, sortByName } from './store.js';
+import { fmtNum, fmtDuration, sortByName, isPlaceholderName } from './store.js';
 import { renderEntityMedia } from './media.js';
 
 const STAT_LABELS = {
@@ -91,14 +91,12 @@ export class StarmapUI {
 
   _bindEvents() {
     this.el.toggleLeft.addEventListener('click', () => {
-      const col = this.el.panelLeft.classList.toggle('collapsed');
-      this.el.toggleLeft.classList.toggle('collapsed', col);
-      this.el.toggleLeft.textContent = col ? '▶' : '◀';
+      if (this.el.panelLeft.classList.contains('collapsed')) this.openLeftPanel();
+      else this.closeLeftPanel();
     });
     this.el.toggleRight.addEventListener('click', () => {
-      const col = this.el.panelRight.classList.toggle('collapsed');
-      this.el.toggleRight.classList.toggle('collapsed', col);
-      this.el.toggleRight.textContent = col ? '◀' : '▶';
+      if (this.el.panelRight.classList.contains('collapsed')) this.openRightPanel();
+      else this.closeRightPanel();
     });
 
     document.addEventListener('click', e => {
@@ -117,6 +115,7 @@ export class StarmapUI {
         this.engine.syncCameraForView('globe');
       } else if (act === 'tab') {
         this.switchTab(target.dataset.tab);
+        this.openRightPanel();
       } else if (act === 'finder-mode') {
         this.finderLimit = 250;
     this.editingImageId = null;
@@ -240,6 +239,32 @@ export class StarmapUI {
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
   }
 
+  openLeftPanel() {
+    this.el.panelLeft.classList.remove('collapsed');
+    this.el.toggleLeft.classList.remove('collapsed');
+    this.el.toggleLeft.textContent = '◀';
+    if (window.innerWidth <= 760) this.closeRightPanel();
+  }
+
+  closeLeftPanel() {
+    this.el.panelLeft.classList.add('collapsed');
+    this.el.toggleLeft.classList.add('collapsed');
+    this.el.toggleLeft.textContent = '▶';
+  }
+
+  openRightPanel() {
+    this.el.panelRight.classList.remove('collapsed');
+    this.el.toggleRight.classList.remove('collapsed');
+    this.el.toggleRight.textContent = '▶';
+    if (window.innerWidth <= 760) this.closeLeftPanel();
+  }
+
+  closeRightPanel() {
+    this.el.panelRight.classList.add('collapsed');
+    this.el.toggleRight.classList.add('collapsed');
+    this.el.toggleRight.textContent = '◀';
+  }
+
   updateTooltip(hit, mx, my) {
     const tt = this.el.tooltip;
     if (!hit) { tt.style.display = 'none'; return; }
@@ -269,6 +294,7 @@ export class StarmapUI {
     } else {
       this.store.highlightItem(kind, id);
       this.switchTab('tabInspector');
+      this.openRightPanel();
     }
   }
 
@@ -288,16 +314,18 @@ export class StarmapUI {
     }
     this.store.select('location', loc.id);
     this.switchTab('tabInspector');
+    this.openRightPanel();
   }
 
   _renderTopStats() {
     const w = this.store.world;
-    const weaponTotal = (w.shipWeapons || []).length + (w.fpsWeapons || []).length;
+    const vis = arr => (arr || []).filter(x => !isPlaceholderName(x?.name));
+    const weaponTotal = vis(w.shipWeapons).length + vis(w.fpsWeapons).length;
     this.el.statPatch.textContent = w.meta?.gameVersion || '4.x';
-    this.el.statLocations.textContent = fmtNum((w.locations || []).length);
-    this.el.statItems.textContent = fmtNum((w.components || []).length);
+    this.el.statLocations.textContent = fmtNum(vis(w.locations).length);
+    this.el.statItems.textContent = fmtNum(vis(w.components).length);
     if (this.el.statWeapons) this.el.statWeapons.textContent = fmtNum(weaponTotal);
-    this.el.statShips.textContent = fmtNum((w.ships || []).length);
+    this.el.statShips.textContent = fmtNum(vis(w.ships).length);
   }
 
   _syncNavAndFilterControls() {
@@ -722,15 +750,16 @@ export class StarmapUI {
   }
 
   _populateRouteSelects() {
-    const locs = sortByName(this.store.world.locations || [], l => l.name);
+    const vis = arr => (arr || []).filter(x => !isPlaceholderName(x?.name));
+    const locs = sortByName(vis(this.store.world.locations), l => l.name);
     const opts = locs.map(l => `<option value="${esc(l.id)}">${esc(l.name)} (${l.systemId.toUpperCase()})</option>`).join('');
     this.el.routeStart.innerHTML = opts;
     this.el.routeEnd.innerHTML = opts;
 
-    const ships = sortByName(this.store.world.ships || [], s => s.name);
+    const ships = sortByName(vis(this.store.world.ships), s => s.name);
     this.el.routeShip.innerHTML = ships.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${s.cargoScu} SCU · QD S${s.qdSize})</option>`).join('');
 
-    const commodities = sortByName(this.store.world.commodities || [], c => c.name);
+    const commodities = sortByName(vis(this.store.world.commodities), c => c.name);
     this.el.routeCommodity.innerHTML =
       `<option value="">— Alle profitablen Waren (Auto) —</option>` +
       commodities.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.category || 'Ware')})</option>`).join('');
@@ -840,15 +869,16 @@ export class StarmapUI {
       `<strong>Datenquelle:</strong> ${esc(this.store.dataSource)}<br>
        <span class="text-muted mono">Schema v${esc(w.meta?.schemaVersion || '1.1')} • Patch: ${esc(w.meta?.gameVersion || '–')}</span>`;
 
+    const visCnt = arr => (arr || []).filter(x => !isPlaceholderName(x?.name)).length;
     this.el.schemaStats.innerHTML = `
       <div class="kv-box"><div class="kv-label">Planeten &amp; Monde</div><div class="kv-val accent">${(w.bodies || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">Orte &amp; POIs</div><div class="kv-val accent">${(w.locations || []).length}</div></div>
+      <div class="kv-box"><div class="kv-label">Orte &amp; POIs</div><div class="kv-val accent">${visCnt(w.locations)}</div></div>
       <div class="kv-box"><div class="kv-label">Shops</div><div class="kv-val">${(w.shops || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">Komponenten</div><div class="kv-val">${(w.components || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">Schiffswaffen</div><div class="kv-val accent">${(w.shipWeapons || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">FPS-Waffen</div><div class="kv-val accent">${(w.fpsWeapons || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">Schiffe</div><div class="kv-val">${(w.ships || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">Waren</div><div class="kv-val">${(w.commodities || []).length}</div></div>
+      <div class="kv-box"><div class="kv-label">Komponenten</div><div class="kv-val">${visCnt(w.components)}</div></div>
+      <div class="kv-box"><div class="kv-label">Schiffswaffen</div><div class="kv-val accent">${visCnt(w.shipWeapons)}</div></div>
+      <div class="kv-box"><div class="kv-label">FPS-Waffen</div><div class="kv-val accent">${visCnt(w.fpsWeapons)}</div></div>
+      <div class="kv-box"><div class="kv-label">Schiffe</div><div class="kv-val">${visCnt(w.ships)}</div></div>
+      <div class="kv-box"><div class="kv-label">Waren</div><div class="kv-val">${visCnt(w.commodities)}</div></div>
     `;
   }
 
