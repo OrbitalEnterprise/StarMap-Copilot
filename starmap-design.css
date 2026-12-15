@@ -218,6 +218,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: 11px;
+  flex-shrink: 0;
   min-width: 0;
 }
 
@@ -1472,16 +1473,38 @@ input[type="range"] {
 
 /* Mobile & PWA Viewport Polish */
 @media (max-width: 760px) {
+  :root {
+    --hud-top-h: 82px;
+    --panel-gap: 10px;
+    --panel-left-w: calc(100vw - 20px);
+    --panel-right-w: calc(100vw - 20px);
+  }
   .top-hud {
-    padding: 0 10px;
-    gap: 8px;
+    height: var(--hud-top-h);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding: 7px 12px;
+    gap: 6px;
+  }
+  .brand {
+    gap: 9px;
+  }
+  .brand-emblem {
+    width: 22px;
+    height: 22px;
+  }
+  .brand-emblem span {
+    font-size: 10px;
   }
   .brand-title {
-    font-size: 11.5px;
-    letter-spacing: 0.9px;
+    font-size: 13px;
+    letter-spacing: 1.1px;
   }
   .hud-actions {
+    width: 100%;
     gap: 4px;
+    justify-content: space-between;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1489,22 +1512,50 @@ input[type="range"] {
     display: none;
   }
   .btn-hud {
+    flex: 1 0 auto;
     padding: 5px 7px;
     font-size: 10px;
   }
+
+  /* Toggle buttons sit cleanly inside the header/tabs bar without overlapping text */
   .panel-toggle {
+    top: calc(var(--hud-top-h) + var(--panel-gap) + 4px);
     width: 32px;
-    height: 36px;
-    font-size: 13px;
+    height: 32px;
+    font-size: 12px;
+  }
+  .panel-toggle-left.collapsed {
+    left: var(--panel-gap);
   }
   .panel-toggle-left:not(.collapsed) {
     left: auto;
-    right: 16px;
+    right: calc(var(--panel-gap) + 5px);
     z-index: 28;
+  }
+  .panel-toggle-right.collapsed {
+    right: var(--panel-gap);
   }
   .panel-toggle-right:not(.collapsed) {
     right: auto;
-    left: 16px;
+    left: calc(var(--panel-gap) + 5px);
     z-index: 28;
+  }
+
+  /* Reserve dedicated space so toggle arrows never cover tab labels or Reset button */
+  .panel-right .tabs {
+    padding-left: 42px;
+  }
+  .panel-right .tab-btn {
+    padding: 10px 4px;
+    font-size: 9.8px;
+    letter-spacing: 0.4px;
+  }
+  .panel-left .panel-header {
+    padding-right: 46px;
+  }
+  .globe-banner {
+    width: calc(100vw - 20px);
+    padding: 6px 10px;
+    gap: 8px;
   }
 }

@@ -1,6 +1,6 @@
 {
-  "name": "STARMAP // Citizen 3D Navigator",
-  "short_name": "StarMap SC",
+  "name": "StarMap Copilot",
+  "short_name": "StarMap Copilot",
   "description": "Interaktive 3D-Sternenkarte für Star Citizen (Stanton, Pyro, Nyx) mit POIs, Planeten-Globus, Komponenten, Schiffs- & FPS-Waffen und Handelsrechner.",
   "start_url": "./index.html",
   "scope": "./",
