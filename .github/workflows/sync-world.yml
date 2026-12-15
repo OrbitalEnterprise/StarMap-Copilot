@@ -1,0 +1,36 @@
+name: Sync Star Citizen World Data
+
+on:
+  schedule:
+    # Taeglich um 00:00 UTC (= 01:00 Uhr MEZ Winter / 02:00 Uhr MESZ Sommer)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Python 3 einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Star Citizen Wiki, Thumbnails & UEX Daten synchronisieren
+        env:
+          UEX_API_TOKEN: ${{ secrets.UEX_API_TOKEN }}
+        run: |
+          python sync_world.py --seed data/world.json --out data/world.json --images core
+
+      - name: Aktualisierte world.json committen
+        run: |
+          git config user.name "starmap-sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/world.json
+          git diff --staged --quiet || git commit -m "chore(data): daily Star Citizen world.json sync"
+          git push
