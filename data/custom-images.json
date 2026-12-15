@@ -1,0 +1,10 @@
+{
+  "_anleitung": "Trage hier eigene Bilder als 'id': 'assets/...' (oder https://-URL) ein. Diese Datei wird von sync_world.py NIEMALS überschrieben.",
+  "_formate": "Empfohlen: .webp (kleinste Dateigröße), .png (für Waffen/Items mit transparentem Hintergrund), .jpg oder .svg",
+  "_groessen": {
+    "planeten_monde": "256x256 px (1:1 Quadrat)",
+    "schiffe_orte": "320x220 px (ca. 4:3 oder 16:10)",
+    "waffen_komponenten": "320x220 px (transparentes PNG oder WebP)"
+  },
+  "overrides": {}
+}

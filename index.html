@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111f29">
+  <meta name="description" content="Interaktive 3D-Sternenkarte für Star Citizen (Stanton, Pyro, Nyx) mit Planeten-Globus, POIs, Komponenten, Waffen und Handelsrechner.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>STARMAP // Star Citizen 3D Web-Navigator</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./starmap-design.css">
+</head>
+<body>
+
+  <!-- 3D VIEWPORT -->
+  <canvas id="starmapCanvas" class="map-canvas"></canvas>
+  <div class="hud-vignette"></div>
+
+  <!-- PLANET / MOON GLOBE BANNER -->
+  <div id="globeBanner" class="globe-banner hidden">
+    <div>
+      <div id="globeBannerTitle" class="globe-banner-title">OBERFLÄCHEN-GLOBUS</div>
+      <div id="globeBannerSub" class="globe-banner-sub">OM-1 bis OM-6 aktiv • ESC für System-Ansicht</div>
+    </div>
+    <button class="btn-hud accent" data-action="exit-globe">← Zurück ins System</button>
+  </div>
+
+  <!-- TOP HUD -->
+  <header class="top-hud">
+    <div class="brand">
+      <div class="brand-emblem"><span>✦</span></div>
+      <div>
+        <div class="brand-title">STARMAP <em>//</em> CITIZEN</div>
+        <div class="brand-sub">Modulare Web-Architektur • Stanton · Pyro · Nyx</div>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="hud-stat">PATCH: <strong id="statPatch">–</strong></div>
+      <div class="hud-stat">ORTE: <strong id="statLocations">0</strong></div>
+      <div class="hud-stat">TEILE: <strong id="statItems">0</strong></div>
+      <div class="hud-stat">WAFFEN: <strong id="statWeapons">0</strong></div>
+      <div class="hud-stat">SCHIFFE: <strong id="statShips">0</strong></div>
+    </div>
+
+    <nav class="hud-actions" aria-label="Systemansichten">
+      <button class="btn-hud" data-action="view" data-view="galaxy">Galaxie</button>
+      <button class="btn-hud active" data-action="view" data-view="stanton">Stanton</button>
+      <button class="btn-hud" data-action="view" data-view="pyro">Pyro</button>
+      <button class="btn-hud" data-action="view" data-view="nyx">Nyx</button>
+      <button class="btn-hud accent" data-action="tab" data-tab="tabData">Sync &amp; Daten</button>
+    </nav>
+  </header>
+
+  <!-- PANEL COLLAPSE TOGGLES -->
+  <button id="toggleLeft" class="panel-toggle panel-toggle-left" title="Finder ein-/ausblenden">◀</button>
+  <button id="toggleRight" class="panel-toggle panel-toggle-right" title="Inspektor ein-/ausblenden">▶</button>
+
+  <!-- LEFT PANEL: UNIVERSUMS-FINDER & FILTER -->
+  <aside id="panelLeft" class="panel panel-left">
+    <div class="panel-header">
+      <span>Universums-Finder</span>
+      <button class="btn-mini" data-action="reset-filters">Reset</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="section">
+        <div class="section-title">
+          <span>Suchmodus</span>
+          <span id="finderCount" class="section-meta">0 Treffer</span>
+        </div>
+
+        <div class="mode-grid">
+          <button class="seg-btn active" data-action="finder-mode" data-mode="locations">Orte</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="components">Teile</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="ships">Schiffe</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="commodities">Waren</button>
+          <button class="seg-btn span-2" data-action="finder-mode" data-mode="shipWeapons">Schiffswaffen</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="fpsWeapons">FPS</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="mining">Mining</button>
+        </div>
+
+        <div class="search-row" style="margin-top:8px;">
+          <input type="search" id="searchInput" placeholder="z. B. XL-1, Panther, P4-AR, Lorville, Stileron…">
+        </div>
+
+        <div id="activeHighlightBanner" class="highlight-card hidden" style="margin-top:8px;">
+          <div class="info-card-head">
+            <span id="highlightTitle" class="info-card-title text-sky"></span>
+            <button class="btn-mini" data-action="clear-highlight">✕</button>
+          </div>
+          <div id="highlightSub" class="info-card-meta"></div>
+        </div>
+
+        <div id="resultList" class="result-list"></div>
+      </div>
+
+      <!-- SYSTEM-FILTER -->
+      <div class="section">
+        <div class="section-title"><span>System-Filter</span></div>
+        <div class="chip-grid">
+          <button class="chip active" data-action="sys-filter" data-sys="all">Alle</button>
+          <button class="chip" data-action="sys-filter" data-sys="stanton">Stanton</button>
+          <button class="chip" data-action="sys-filter" data-sys="pyro">Pyro</button>
+          <button class="chip" data-action="sys-filter" data-sys="nyx">Nyx</button>
+        </div>
+      </div>
+
+      <!-- SUB-FILTER: KOMPONENTEN -->
+      <div class="section hidden" id="compFilterSection">
+        <div class="section-title"><span>Komponenten-Kategorie</span></div>
+        <div class="chip-grid">
+          <button class="chip active" data-action="comp-cat" data-val="all">Alle</button>
+          <button class="chip" data-action="comp-cat" data-val="quantum_drive">Quantum</button>
+          <button class="chip" data-action="comp-cat" data-val="shield">Schilde</button>
+          <button class="chip" data-action="comp-cat" data-val="power_plant">Power</button>
+          <button class="chip" data-action="comp-cat" data-val="cooler">Cooler</button>
+        </div>
+      </div>
+
+      <!-- SUB-FILTER: SCHIFFSWAFFEN -->
+      <div class="section hidden" id="swFilterSection">
+        <div class="section-title"><span>Schiffswaffen-Typ</span></div>
+        <div class="chip-grid">
+          <button class="chip active" data-action="sw-damage" data-val="all">Alle</button>
+          <button class="chip" data-action="sw-damage" data-val="laser">Laser</button>
+          <button class="chip" data-action="sw-damage" data-val="ballistic">Ballistik</button>
+          <button class="chip" data-action="sw-damage" data-val="distortion">Distortion</button>
+          <button class="chip" data-action="sw-damage" data-val="missile">Raketen</button>
+        </div>
+      </div>
+
+      <!-- SUB-FILTER: SIZE (für Komponenten & Schiffswaffen) -->
+      <div class="section hidden" id="sizeFilterSection">
+        <div class="section-title"><span>Größe (Size)</span></div>
+        <div class="seg-row">
+          <button class="seg-btn active" data-action="size-filter" data-val="all">Alle</button>
+          <button class="seg-btn" data-action="size-filter" data-val="1">S1</button>
+          <button class="seg-btn" data-action="size-filter" data-val="2">S2</button>
+          <button class="seg-btn" data-action="size-filter" data-val="3">S3</button>
+          <button class="seg-btn" data-action="size-filter" data-val="4">S4</button>
+          <button class="seg-btn" data-action="size-filter" data-val="5">S5</button>
+        </div>
+      </div>
+
+      <!-- SUB-FILTER: FPS-WAFFEN -->
+      <div class="section hidden" id="fpsFilterSection">
+        <div class="section-title"><span>FPS-Waffenklasse</span></div>
+        <div class="chip-grid">
+          <button class="chip active" data-action="fps-class" data-val="all">Alle</button>
+          <button class="chip" data-action="fps-class" data-val="assault_rifle">Sturmgewehr</button>
+          <button class="chip" data-action="fps-class" data-val="smg">SMG</button>
+          <button class="chip" data-action="fps-class" data-val="lmg">LMG</button>
+          <button class="chip" data-action="fps-class" data-val="sniper">Sniper</button>
+          <button class="chip" data-action="fps-class" data-val="shotgun">Shotgun</button>
+          <button class="chip" data-action="fps-class" data-val="pistol">Pistole</button>
+          <button class="chip" data-action="fps-class" data-val="heavy">Schwer / Tool</button>
+        </div>
+      </div>
+
+      <!-- SUB-FILTER: ORTS-AUSSTATTUNG -->
+      <div class="section" id="amenityFilterSection">
+        <div class="section-title"><span>Orts-Ausstattung &amp; Typ</span></div>
+        <div class="chip-grid">
+          <button class="chip" data-action="amenity" data-am="trade">Handel</button>
+          <button class="chip" data-action="amenity" data-am="components">Teile</button>
+          <button class="chip" data-action="amenity" data-am="weapons">Waffen</button>
+          <button class="chip" data-action="amenity" data-am="ship_dealer">Schiffe</button>
+          <button class="chip" data-action="amenity" data-am="refinery">Raffinerie</button>
+          <button class="chip" data-action="amenity" data-am="garage">Garage</button>
+          <button class="chip" data-action="amenity" data-am="medbay">MedBay</button>
+          <button class="chip" data-action="amenity" data-am="bunker">Bunker</button>
+          <button class="chip" data-action="amenity" data-am="cave">Höhlen</button>
+        </div>
+      </div>
+
+      <!-- HÖHLEN-FILTER -->
+      <div class="section" id="caveFilterSection">
+        <div class="section-title"><span>Höhlen-Filter (Globus)</span></div>
+        <div class="seg-row">
+          <button class="seg-btn active" data-action="cave-filter" data-cave="all">Alle</button>
+          <button class="seg-btn" data-action="cave-filter" data-cave="none">Aus</button>
+          <button class="seg-btn" data-action="cave-filter" data-cave="ship">Schiff</button>
+          <button class="seg-btn" data-action="cave-filter" data-cave="vehicle">Fahrzeug</button>
+          <button class="seg-btn" data-action="cave-filter" data-cave="foot">Fuß</button>
+        </div>
+      </div>
+
+      <!-- KARTEN-EBENEN -->
+      <div class="section">
+        <div class="section-title"><span>Karten-Ebenen</span></div>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" data-layer="grid" checked> Holo-Gitter</label>
+          <label class="check-item"><input type="checkbox" data-layer="orbits" checked> Orbit-Linien</label>
+          <label class="check-item"><input type="checkbox" data-layer="labels" checked> Beschriftung</label>
+          <label class="check-item"><input type="checkbox" data-layer="om" checked> OM-Marker</label>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT PANEL: INSPEKTOR, ROUTE & DATEN -->
+  <aside id="panelRight" class="panel panel-right">
+    <div class="tabs">
+      <button class="tab-btn active" data-action="tab" data-tab="tabInspector">Inspektor</button>
+      <button class="tab-btn" data-action="tab" data-tab="tabRoute">Route &amp; Handel</button>
+      <button class="tab-btn" data-action="tab" data-tab="tabData">Daten &amp; Sync</button>
+    </div>
+
+    <div class="panel-body">
+      <div id="tabInspector" class="tab-pane active">
+        <div id="inspectorContent"></div>
+      </div>
+
+      <div id="tabRoute" class="tab-pane">
+        <div class="section">
+          <div class="section-title"><span>Quantum- &amp; Oberflächen-Route</span></div>
+          <label class="field-label" for="routeStart">Startpunkt (A)</label>
+          <select id="routeStart" style="margin-bottom:8px;"></select>
+
+          <label class="field-label" for="routeEnd">Zielpunkt (B)</label>
+          <select id="routeEnd" style="margin-bottom:8px;"></select>
+
+          <label class="field-label" for="routeShip">Schiff (Fracht &amp; QD-Größe)</label>
+          <select id="routeShip" style="margin-bottom:8px;"></select>
+
+          <label class="field-label" for="routeCommodity">Ware für Routen-Check (optional)</label>
+          <select id="routeCommodity" style="margin-bottom:8px;"></select>
+
+          <div class="action-row" style="margin:4px 0 0;">
+            <button class="btn-secondary" style="flex:1;" data-action="swap-route">⇅ Start / Ziel tauschen</button>
+          </div>
+        </div>
+        <div id="routeOutput"></div>
+      </div>
+
+      <div id="tabData" class="tab-pane">
+        <div class="section">
+          <div class="section-title"><span>Python Voll-Sync (SC-Wiki + UEX)</span></div>
+          <div class="callout-box">
+            Befüllt <code>data/world.json</code> automatisch mit allen POIs, Schiffen, Komponenten, <strong>Schiffs- &amp; FPS-Waffen</strong> sowie optionalen UEX-Live-Preisen – direkt über Python ohne Zusatzpakete:<br>
+            <code class="text-sky mono" style="display:block; margin-top:6px;">python sync_world.py</code>
+          </div>
+          <div class="action-row" style="margin-top:0;">
+            <button class="btn-primary" data-action="copy-sync-cmd">📋 Sync-Befehl kopieren</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><span>Zentrale Datenbasis (world.json)</span></div>
+          <div id="dataSourceCallout" class="callout-box">Lade Datenbasis …</div>
+          <div id="jsonDropzone" class="dropzone">
+            <div class="text-sky" style="font-size:18px; margin-bottom:4px;">⬆</div>
+            <div style="font-weight:700;">world.json laden oder hier ablegen</div>
+            <div class="text-muted" style="font-size:11px; margin-top:3px;">
+              Wird automatisch im Browser-Cache (IndexedDB) gespeichert
+            </div>
+          </div>
+          <input type="file" id="jsonFileInput" accept=".json" class="hidden">
+        </div>
+
+        <div class="section">
+          <div class="section-title"><span>Datenbestand</span></div>
+          <div id="schemaStats" class="kv-grid"></div>
+          <div class="action-row" style="margin-bottom:6px;">
+            <button class="btn-secondary" style="flex:1;" data-action="export-json">⬇ world.json</button>
+            <button class="btn-secondary" style="flex:1;" data-action="export-custom-images">⬇ custom-images.json</button>
+          </div>
+          <div class="action-row" style="margin-top:0; margin-bottom:0;">
+            <button class="btn-secondary" style="flex:1;" data-action="clear-cache">Browser-Cache leeren</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CUSTOM IMAGE OVERRIDE MODAL -->
+  <div id="imageModal" class="img-modal-backdrop hidden">
+    <div class="img-modal">
+      <div class="panel-header">
+        <span id="imgModalTitle">Eigenes Bild festlegen</span>
+        <button class="btn-mini" data-action="close-img-modal">✕</button>
+      </div>
+      <div class="img-modal-body">
+        <div class="callout-box" style="margin-bottom:10px;">
+          Objekt-ID: <code id="imgModalId" class="text-sky mono"></code><br>
+          <span class="text-muted" style="font-size:11px;">Empfohlen: <strong>.webp</strong> oder <strong>.png</strong> (ca. 256×256 px für Planeten, 320×220 px für Schiffe/Waffen/Orte).</span>
+        </div>
+
+        <label class="field-label" for="imgUrlInput">Relativer Pfad (z. B. assets/ships/cutlass.webp) oder Bild-URL</label>
+        <input type="text" id="imgUrlInput" placeholder="assets/weapons/fs9.webp oder https://..." style="margin-bottom:10px;">
+
+        <div id="imgFileDrop" class="dropzone" style="padding:11px 10px; margin-bottom:10px;">
+          <div style="font-weight:700; font-size:12px;">📁 Lokale Bilddatei wählen (.webp / .png / .jpg / .svg)</div>
+          <div class="text-muted" style="font-size:10.5px; margin-top:2px;">Wird automatisch platzsparend auf max. 320 px skaliert &amp; im Browser gespeichert</div>
+        </div>
+        <input type="file" id="imgFileInput" accept="image/webp,image/png,image/jpeg,image/svg+xml" class="hidden">
+
+        <div class="action-row" style="margin-bottom:0;">
+          <button class="btn-primary" data-action="save-img-override">Speichern</button>
+          <button class="btn-secondary" data-action="reset-img-override">Standard</button>
+          <button class="btn-secondary" data-action="close-img-modal">Abbrechen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLTIP & TOAST -->
+  <div id="mapTooltip" class="map-tooltip">
+    <div id="ttTitle" class="map-tooltip-title"></div>
+    <div id="ttMeta" class="map-tooltip-meta"></div>
+    <div id="ttAccent" class="map-tooltip-accent"></div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <!-- BOTTOM TELEMETRY HUD -->
+  <footer class="bottom-hud">
+    <div class="controls-hint">
+      <span class="kbd">LMB</span> Drehen &nbsp;
+      <span class="kbd">RMB / Shift+LMB</span> Verschieben &nbsp;
+      <span class="kbd">Scroll</span> Zoom &nbsp;
+      <span class="kbd">WASD+Q/E</span> Flug &nbsp;
+      <span class="kbd">Doppelklick</span> Globus &nbsp;
+      <span class="kbd">ESC</span> Zurück
+    </div>
+    <div id="camTelemetry">INITIALISIERE…</div>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

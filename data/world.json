@@ -1,0 +1,2704 @@
+{
+  "meta": {
+    "schemaVersion": "1.3.0",
+    "gameVersion": "4.x LIVE",
+    "generatedAt": "2026-12-15T00:00:00Z",
+    "sources": [
+      "https://api.star-citizen.wiki/api/v3",
+      "https://api.uexcorp.space/2.0"
+    ],
+    "units": {
+      "systemCoords": "Mkm",
+      "bodyRadius": "km",
+      "currency": "aUEC",
+      "cargo": "SCU"
+    }
+  },
+  "systems": [
+    {
+      "id": "stanton",
+      "name": "Stanton",
+      "affiliation": "UEE / Megacorporations",
+      "security": "high",
+      "starClass": "G2V",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "description": "Vier privat verwaltete Super-Erden (Hurston, Crusader, ArcCorp, microTech). Wirtschaftszentrum mit dichtem Handels- und Komponentennetz."
+    },
+    {
+      "id": "pyro",
+      "name": "Pyro",
+      "affiliation": "Unclaimed / Outlaw Gangs",
+      "security": "lawless",
+      "starClass": "M-Class Flare Star",
+      "pos": [
+        95,
+        18,
+        -28
+      ],
+      "description": "Gesetzloses System um einen instabilen Flare-Stern. Hohe Rohstoffdichte, gefährliche Handelsrouten und Outlaw-Stationen."
+    },
+    {
+      "id": "nyx",
+      "name": "Nyx",
+      "affiliation": "People's Alliance of Levski",
+      "security": "frontier",
+      "starClass": "F-Type Main Sequence",
+      "pos": [
+        -88,
+        -14,
+        34
+      ],
+      "description": "Unabhängiges Grenzsystem rund um den Glaciem-Asteroidengürtel und den ehemaligen Bergbau-Planetoiden Delamar (Levski)."
+    }
+  ],
+  "jumpGates": [
+    {
+      "id": "jg_stanton_pyro",
+      "name": "Stanton ↔ Pyro Jump Point",
+      "fromSystemId": "stanton",
+      "toSystemId": "pyro",
+      "fromPos": [
+        48,
+        0,
+        -14
+      ],
+      "toPos": [
+        -46,
+        0,
+        14
+      ],
+      "size": "L"
+    },
+    {
+      "id": "jg_pyro_nyx",
+      "name": "Pyro ↔ Nyx Jump Point",
+      "fromSystemId": "pyro",
+      "toSystemId": "nyx",
+      "fromPos": [
+        -18,
+        0,
+        46
+      ],
+      "toPos": [
+        44,
+        0,
+        -18
+      ],
+      "size": "L"
+    },
+    {
+      "id": "jg_stanton_nyx",
+      "name": "Stanton ↔ Nyx Jump Point",
+      "fromSystemId": "stanton",
+      "toSystemId": "nyx",
+      "fromPos": [
+        -44,
+        0,
+        22
+      ],
+      "toPos": [
+        38,
+        0,
+        16
+      ],
+      "size": "L"
+    }
+  ],
+  "bodies": [
+    {
+      "id": "hurston",
+      "systemId": "stanton",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "Hurston",
+      "orbitRadiusMkm": 12.85,
+      "orbitAngleDeg": 28,
+      "radiusKm": 1000,
+      "atmosphere": true,
+      "gravityG": 1.0,
+      "jurisdiction": "Hurston Dynamics",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "quantainium",
+          "density": 35
+        },
+        {
+          "oreId": "beryl",
+          "density": 70
+        },
+        {
+          "oreId": "hadanite",
+          "density": 45
+        }
+      ],
+      "description": "Industrieplanet von Hurston Dynamics mit Lorville, Distribution Centern und starkem Bunker-Netzwerk."
+    },
+    {
+      "id": "aberdeen",
+      "systemId": "stanton",
+      "parentBodyId": "hurston",
+      "type": "moon",
+      "name": "Aberdeen",
+      "orbitRadiusMkm": 1.9,
+      "orbitAngleDeg": 135,
+      "radiusKm": 274,
+      "atmosphere": true,
+      "gravityG": 0.34,
+      "jurisdiction": "Hurston Dynamics",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "hadanite",
+          "density": 92
+        },
+        {
+          "oreId": "janalite",
+          "density": 38
+        },
+        {
+          "oreId": "quantainium",
+          "density": 40
+        }
+      ],
+      "description": "Schwefelhaltiger Mond von Hurston. Heimat von Klescher Rehabilitation Facility und erstklassigen Hadanite-Vorkommen."
+    },
+    {
+      "id": "crusader",
+      "systemId": "stanton",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "Crusader",
+      "orbitRadiusMkm": 19.14,
+      "orbitAngleDeg": 152,
+      "radiusKm": 7450,
+      "atmosphere": true,
+      "gravityG": 0.9,
+      "jurisdiction": "Crusader Industries",
+      "omMarkers": true,
+      "mining": [],
+      "description": "Gasriese mit der schwebenden Werftstadt Orison – Hotspot für High-End-Schiffskomponenten (Cousin Crows)."
+    },
+    {
+      "id": "daymar",
+      "systemId": "stanton",
+      "parentBodyId": "crusader",
+      "type": "moon",
+      "name": "Daymar",
+      "orbitRadiusMkm": 2.4,
+      "orbitAngleDeg": 45,
+      "radiusKm": 295,
+      "atmosphere": true,
+      "gravityG": 0.31,
+      "jurisdiction": "Crusader Industries",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "hadanite",
+          "density": 84
+        },
+        {
+          "oreId": "aphorite",
+          "density": 72
+        },
+        {
+          "oreId": "quantainium",
+          "density": 50
+        }
+      ],
+      "description": "Wüstenmond mit dichtem Handels-, Mining- und Höhlennetz sowie Brio's Breaker Yard."
+    },
+    {
+      "id": "yela",
+      "systemId": "stanton",
+      "parentBodyId": "crusader",
+      "type": "moon",
+      "name": "Yela",
+      "orbitRadiusMkm": 3.2,
+      "orbitAngleDeg": 240,
+      "radiusKm": 313,
+      "atmosphere": true,
+      "gravityG": 0.36,
+      "jurisdiction": "Crusader Industries",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "quantainium",
+          "density": 65
+        },
+        {
+          "oreId": "hadanite",
+          "density": 55
+        }
+      ],
+      "description": "Eismond mit Asteroidengürtel – Standort der Outlaw-Station GrimHEX."
+    },
+    {
+      "id": "arccorp",
+      "systemId": "stanton",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "ArcCorp",
+      "orbitRadiusMkm": 28.91,
+      "orbitAngleDeg": 255,
+      "radiusKm": 800,
+      "atmosphere": true,
+      "gravityG": 1.0,
+      "jurisdiction": "ArcCorp",
+      "omMarkers": true,
+      "mining": [],
+      "description": "Vollständig bebauter Stadtplanet. Area18 bietet Centermass, Astro Armada und Dumpers Depot."
+    },
+    {
+      "id": "wala",
+      "systemId": "stanton",
+      "parentBodyId": "arccorp",
+      "type": "moon",
+      "name": "Wala",
+      "orbitRadiusMkm": 2.1,
+      "orbitAngleDeg": 110,
+      "radiusKm": 283,
+      "atmosphere": true,
+      "gravityG": 0.28,
+      "jurisdiction": "ArcCorp",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "laranite",
+          "density": 78
+        },
+        {
+          "oreId": "quantainium",
+          "density": 62
+        }
+      ],
+      "description": "Beliebter Mining- und Handelsmond im ArcCorp-Sektor mit mehreren ArcCorp Mining Areas."
+    },
+    {
+      "id": "microtech",
+      "systemId": "stanton",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "microTech",
+      "orbitRadiusMkm": 43.44,
+      "orbitAngleDeg": 342,
+      "radiusKm": 1000,
+      "atmosphere": true,
+      "gravityG": 1.0,
+      "jurisdiction": "microTech",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "quantainium",
+          "density": 48
+        },
+        {
+          "oreId": "gold",
+          "density": 60
+        }
+      ],
+      "description": "Schnee- und Tech-Planet. New Babbage ist Heimat von Omega Pro und New Deal / Ship Showrooms."
+    },
+    {
+      "id": "pyro_iii_bloom",
+      "systemId": "pyro",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "Bloom (Pyro III)",
+      "orbitRadiusMkm": 19.5,
+      "orbitAngleDeg": 68,
+      "radiusKm": 920,
+      "atmosphere": true,
+      "gravityG": 0.88,
+      "jurisdiction": "Citizens for Prosperity / Rough & Ready",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "stileron",
+          "density": 86
+        },
+        {
+          "oreId": "riccite",
+          "density": 74
+        },
+        {
+          "oreId": "quantainium",
+          "density": 68
+        }
+      ],
+      "description": "Bewohnbarer, stark umkämpfter Planet in Pyro mit Siedlungen, Außenposten und hochwertigen Erzen."
+    },
+    {
+      "id": "pyro_i",
+      "systemId": "pyro",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "Pyro I",
+      "orbitRadiusMkm": 9.8,
+      "orbitAngleDeg": 205,
+      "radiusKm": 680,
+      "atmosphere": true,
+      "gravityG": 0.72,
+      "jurisdiction": "Lawless",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "stileron",
+          "density": 90
+        },
+        {
+          "oreId": "quantainium",
+          "density": 72
+        }
+      ],
+      "description": "Vulkanisch-verbrannter innerer Planet mit extrem wertvollen Mineralien."
+    },
+    {
+      "id": "terminus",
+      "systemId": "pyro",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "Terminus (Pyro VI)",
+      "orbitRadiusMkm": 38.2,
+      "orbitAngleDeg": 310,
+      "radiusKm": 950,
+      "atmosphere": true,
+      "gravityG": 0.95,
+      "jurisdiction": "Xenothreat / Outlaws",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "riccite",
+          "density": 82
+        },
+        {
+          "oreId": "stileron",
+          "density": 64
+        }
+      ],
+      "description": "Äußerer Eis- und Schattenplanet im Pyro-System. In seinem Orbit liegt Ruin Station."
+    },
+    {
+      "id": "delamar",
+      "systemId": "nyx",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "Delamar",
+      "orbitRadiusMkm": 22.4,
+      "orbitAngleDeg": 122,
+      "radiusKm": 150,
+      "atmosphere": false,
+      "gravityG": 0.22,
+      "jurisdiction": "People's Alliance",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "quantainium",
+          "density": 80
+        },
+        {
+          "oreId": "bexalite",
+          "density": 75
+        }
+      ],
+      "description": "Großer Asteroid im Glaciem Ring, Heimat der unterirdischen Freistadt Levski."
+    },
+    {
+      "id": "arial",
+      "systemId": "stanton",
+      "parentBodyId": "hurston",
+      "type": "moon",
+      "name": "Arial",
+      "orbitRadiusMkm": 1.3,
+      "orbitAngleDeg": 310,
+      "radiusKm": 344,
+      "atmosphere": true,
+      "gravityG": 0.35,
+      "jurisdiction": "Hurston Dynamics",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "hadanite",
+          "density": 86
+        },
+        {
+          "oreId": "beryl",
+          "density": 65
+        }
+      ],
+      "description": "Heißer, giftiger Mond von Hurston mit reichen Hadanite-Feldern (HDMS-Bezdek & Lathan)."
+    },
+    {
+      "id": "magda",
+      "systemId": "stanton",
+      "parentBodyId": "hurston",
+      "type": "moon",
+      "name": "Magda",
+      "orbitRadiusMkm": 2.5,
+      "orbitAngleDeg": 225,
+      "radiusKm": 340,
+      "atmosphere": true,
+      "gravityG": 0.33,
+      "jurisdiction": "Hurston Dynamics",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "quantainium",
+          "density": 46
+        },
+        {
+          "oreId": "bexalite",
+          "density": 58
+        }
+      ],
+      "description": "Rötlicher Wüstenmond mit HDMS-Hahn und HDMS-Perlman."
+    },
+    {
+      "id": "ita",
+      "systemId": "stanton",
+      "parentBodyId": "hurston",
+      "type": "moon",
+      "name": "Ita",
+      "orbitRadiusMkm": 3.1,
+      "orbitAngleDeg": 48,
+      "radiusKm": 325,
+      "atmosphere": true,
+      "gravityG": 0.3,
+      "jurisdiction": "Hurston Dynamics",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "laranite",
+          "density": 64
+        },
+        {
+          "oreId": "bexalite",
+          "density": 52
+        }
+      ],
+      "description": "Äußerster Mond von Hurston mit HDMS-Woodruff und HDMS-Ryder."
+    },
+    {
+      "id": "cellin",
+      "systemId": "stanton",
+      "parentBodyId": "crusader",
+      "type": "moon",
+      "name": "Cellin",
+      "orbitRadiusMkm": 1.7,
+      "orbitAngleDeg": 325,
+      "radiusKm": 260,
+      "atmosphere": false,
+      "gravityG": 0.27,
+      "jurisdiction": "Crusader Industries",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "quantainium",
+          "density": 60
+        },
+        {
+          "oreId": "bexalite",
+          "density": 66
+        }
+      ],
+      "description": "Vulkanisch-kryogener Mond mit Security Post Kareah in seinem Orbit."
+    },
+    {
+      "id": "lyria",
+      "systemId": "stanton",
+      "parentBodyId": "arccorp",
+      "type": "moon",
+      "name": "Lyria",
+      "orbitRadiusMkm": 1.5,
+      "orbitAngleDeg": 295,
+      "radiusKm": 223,
+      "atmosphere": true,
+      "gravityG": 0.25,
+      "jurisdiction": "ArcCorp",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "quantainium",
+          "density": 78
+        },
+        {
+          "oreId": "laranite",
+          "density": 72
+        }
+      ],
+      "description": "Eismond von ArcCorp – berühmt für Quantainium-Cluster und Shubin SAL-2/5."
+    },
+    {
+      "id": "calliope",
+      "systemId": "stanton",
+      "parentBodyId": "microtech",
+      "type": "moon",
+      "name": "Calliope",
+      "orbitRadiusMkm": 1.8,
+      "orbitAngleDeg": 40,
+      "radiusKm": 240,
+      "atmosphere": true,
+      "gravityG": 0.26,
+      "jurisdiction": "microTech",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "quantainium",
+          "density": 55
+        },
+        {
+          "oreId": "gold",
+          "density": 52
+        }
+      ],
+      "description": "Stürmischer Eismond von microTech mit Shubin SMCa-6 & 8."
+    },
+    {
+      "id": "clio",
+      "systemId": "stanton",
+      "parentBodyId": "microtech",
+      "type": "moon",
+      "name": "Clio",
+      "orbitRadiusMkm": 2.6,
+      "orbitAngleDeg": 165,
+      "radiusKm": 337,
+      "atmosphere": true,
+      "gravityG": 0.34,
+      "jurisdiction": "microTech",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "beryl",
+          "density": 62
+        },
+        {
+          "oreId": "gold",
+          "density": 58
+        }
+      ],
+      "description": "Ozean- und Eismond mit Rayari-Forschungsstationen."
+    },
+    {
+      "id": "euterpe",
+      "systemId": "stanton",
+      "parentBodyId": "microtech",
+      "type": "moon",
+      "name": "Euterpe",
+      "orbitRadiusMkm": 3.4,
+      "orbitAngleDeg": 270,
+      "radiusKm": 213,
+      "atmosphere": true,
+      "gravityG": 0.24,
+      "jurisdiction": "microTech",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "quantainium",
+          "density": 50
+        },
+        {
+          "oreId": "hadanite",
+          "density": 48
+        }
+      ],
+      "description": "Eisiger Mond im microTech-System mit The Icebreaker und Devlin Scrap & Salvage."
+    },
+    {
+      "id": "monox",
+      "systemId": "pyro",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "Monox (Pyro II)",
+      "orbitRadiusMkm": 14.2,
+      "orbitAngleDeg": 142,
+      "radiusKm": 760,
+      "atmosphere": true,
+      "gravityG": 0.78,
+      "jurisdiction": "Lawless",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "stileron",
+          "density": 78
+        },
+        {
+          "oreId": "riccite",
+          "density": 60
+        }
+      ],
+      "description": "Arider, toxischer Planet mit Sunset Mesa und Jackson's Swap."
+    },
+    {
+      "id": "pyro_iv",
+      "systemId": "pyro",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "Pyro IV",
+      "orbitRadiusMkm": 25.0,
+      "orbitAngleDeg": 235,
+      "radiusKm": 820,
+      "atmosphere": true,
+      "gravityG": 0.85,
+      "jurisdiction": "Lawless",
+      "omMarkers": true,
+      "mining": [
+        {
+          "oreId": "riccite",
+          "density": 76
+        },
+        {
+          "oreId": "quantainium",
+          "density": 62
+        }
+      ],
+      "description": "Kollisionsgeschädigter Gesteinsplanet in naher Bahn zu Pyro V."
+    },
+    {
+      "id": "pyro_v",
+      "systemId": "pyro",
+      "parentBodyId": null,
+      "type": "planet",
+      "name": "Pyro V",
+      "orbitRadiusMkm": 30.8,
+      "orbitAngleDeg": 18,
+      "radiusKm": 4600,
+      "atmosphere": true,
+      "gravityG": 0.92,
+      "jurisdiction": "Lawless",
+      "omMarkers": true,
+      "mining": [],
+      "description": "Gasriese im Pyro-System mit sechs rohstoffreichen Monden (Ignis, Vatra, Adir, Fairo, Fuego, Vuur)."
+    }
+  ],
+  "locations": [
+    {
+      "id": "loc_lorville",
+      "systemId": "stanton",
+      "bodyId": "hurston",
+      "name": "Lorville (Teasa Spaceport)",
+      "category": "city",
+      "surface": {
+        "lat": 14.2,
+        "lon": -68.5,
+        "altKm": 0.2,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "armistice",
+        "ship_dealer",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Hauptsitz von Hurston Dynamics mit New Deal Ship Shop und Tammany & Sons."
+    },
+    {
+      "id": "loc_everus",
+      "systemId": "stanton",
+      "bodyId": "hurston",
+      "name": "Everus Harbor",
+      "category": "station",
+      "surface": null,
+      "orbitPos": [
+        13.5,
+        0.8,
+        1.2
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "armistice",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Orbitalstation direkt über Lorville für schnelles Betanken, Cargo-Transfers und Komponenten."
+    },
+    {
+      "id": "loc_hdms_edmond",
+      "systemId": "stanton",
+      "bodyId": "hurston",
+      "name": "HDMS-Edmond",
+      "category": "mining",
+      "surface": {
+        "lat": -21.4,
+        "lon": 42.1,
+        "altKm": 0.0,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "garage",
+        "armistice"
+      ],
+      "padSizes": [
+        "S",
+        "M"
+      ],
+      "description": "Bergbau-Außenposten auf Hurston mit Fahrzeug-Spawn (Platinum Bay) und Warenterminal."
+    },
+    {
+      "id": "loc_hdpc_cassillo",
+      "systemId": "stanton",
+      "bodyId": "hurston",
+      "name": "HDPC-Cassillo (Distribution Center)",
+      "category": "distribution",
+      "surface": {
+        "lat": 36.8,
+        "lon": 112.4,
+        "altKm": 0.1,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "garage"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Großes Logistik- und Produktionszentrum von Hurston Dynamics mit Sicherheitszonen und Frachtaufträgen."
+    },
+    {
+      "id": "loc_hur_bunker_01",
+      "systemId": "stanton",
+      "bodyId": "hurston",
+      "name": "HDSF-Adlai (UGF Bunker)",
+      "category": "bunker",
+      "surface": {
+        "lat": -8.5,
+        "lon": -142.0,
+        "altKm": 0.0,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [],
+      "padSizes": [],
+      "description": "Unterirdische Sicherheitsanlage für Mercenary-Einsätze und Loot-Runs."
+    },
+    {
+      "id": "loc_klescher",
+      "systemId": "stanton",
+      "bodyId": "aberdeen",
+      "name": "Klescher Rehabilitation Facility",
+      "category": "prison",
+      "surface": {
+        "lat": 24.5,
+        "lon": 18.2,
+        "altKm": 0.0,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "medbay"
+      ],
+      "padSizes": [],
+      "description": "Hochsicherheitsgefängnis auf Aberdeen mit unterirdischen Minenschächten."
+    },
+    {
+      "id": "loc_aberdeen_cave_01",
+      "systemId": "stanton",
+      "bodyId": "aberdeen",
+      "name": "Aberdeen Ship-Scale Cave #04",
+      "category": "cave",
+      "surface": {
+        "lat": -32.1,
+        "lon": -84.6,
+        "altKm": 0.0,
+        "coordSource": "grid"
+      },
+      "caveType": "ship",
+      "amenities": [],
+      "padSizes": [],
+      "description": "Große schiffsbefahrbare Höhle mit reichen Janalite- und Hadanite-Adern."
+    },
+    {
+      "id": "loc_orison",
+      "systemId": "stanton",
+      "bodyId": "crusader",
+      "name": "Orison (August Dunlow Spaceport)",
+      "category": "city",
+      "surface": {
+        "lat": 4.0,
+        "lon": 15.0,
+        "altKm": 82.0,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "armistice",
+        "ship_dealer",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Wolkenstadt auf Crusader mit Cousin Crows Custom Craft und Crusader Showroom."
+    },
+    {
+      "id": "loc_shubin_scd1",
+      "systemId": "stanton",
+      "bodyId": "daymar",
+      "name": "Shubin Mining Facility SCD-1",
+      "category": "mining",
+      "surface": {
+        "lat": 18.7,
+        "lon": -28.4,
+        "altKm": 0.0,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "garage",
+        "armistice"
+      ],
+      "padSizes": [
+        "S",
+        "M"
+      ],
+      "description": "Zentraler ROC-Spawn und Handels-Außenposten auf Daymar."
+    },
+    {
+      "id": "loc_brios",
+      "systemId": "stanton",
+      "bodyId": "daymar",
+      "name": "Brio's Breaker Yard",
+      "category": "scrapyard",
+      "surface": {
+        "lat": -41.2,
+        "lon": 124.8,
+        "altKm": 0.0,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Kein Waffenstillstand! Ankaufstelle für Salvage (RMC, Construction Materials) und Schmuggelware."
+    },
+    {
+      "id": "loc_daymar_cave_01",
+      "systemId": "stanton",
+      "bodyId": "daymar",
+      "name": "Kudre Ore Mine (Closed)",
+      "category": "cave",
+      "surface": {
+        "lat": 52.3,
+        "lon": 64.0,
+        "altKm": 0.0,
+        "coordSource": "verified"
+      },
+      "caveType": "foot",
+      "amenities": [],
+      "padSizes": [],
+      "description": "Bekannte Fuß-Höhle für Kopfgeld- und Bergungsmissionen auf Daymar."
+    },
+    {
+      "id": "loc_grimhex",
+      "systemId": "stanton",
+      "bodyId": "yela",
+      "name": "GrimHEX",
+      "category": "station",
+      "surface": null,
+      "orbitPos": [
+        -17.4,
+        0.4,
+        9.8
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Gesetzlose Asteroiden-Station im Yela-Gürtel mit Dumpers Depot und No-Questions-Asked Terminal."
+    },
+    {
+      "id": "loc_area18",
+      "systemId": "stanton",
+      "bodyId": "arccorp",
+      "name": "Area18 (Riker Memorial)",
+      "category": "city",
+      "surface": {
+        "lat": -12.0,
+        "lon": 96.0,
+        "altKm": 0.3,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "armistice",
+        "ship_dealer",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Zentrale Landezone von ArcCorp mit Astro Armada, Centermass und Dumpers Depot."
+    },
+    {
+      "id": "loc_arccorp_045",
+      "systemId": "stanton",
+      "bodyId": "wala",
+      "name": "ArcCorp Mining Area 045",
+      "category": "mining",
+      "surface": {
+        "lat": 11.4,
+        "lon": -74.2,
+        "altKm": 0.0,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "garage",
+        "armistice"
+      ],
+      "padSizes": [
+        "S",
+        "M"
+      ],
+      "description": "Laranite- und Titanium-Handelsposten mit Platinum Bay Fahrzeugpads."
+    },
+    {
+      "id": "loc_new_babbage",
+      "systemId": "stanton",
+      "bodyId": "microtech",
+      "name": "New Babbage",
+      "category": "city",
+      "surface": {
+        "lat": 38.5,
+        "lon": -118.2,
+        "altKm": 0.4,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "armistice",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Hightech-Metropole auf microTech mit Omega Pro (Komponenten) und Trade & Development Division."
+    },
+    {
+      "id": "loc_hurl1",
+      "systemId": "stanton",
+      "bodyId": null,
+      "name": "HUR-L1 Green Glade Station",
+      "category": "lagrange",
+      "surface": null,
+      "orbitPos": [
+        9.6,
+        0.2,
+        5.1
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "refinery",
+        "hangar",
+        "medbay",
+        "armistice",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Wichtige Raffinerie- und Rest-Stop-Station mit hoher Quantainium-Ausbeute und Platinum Bay."
+    },
+    {
+      "id": "loc_checkmate",
+      "systemId": "pyro",
+      "bodyId": "pyro_iii_bloom",
+      "name": "Checkmate Station",
+      "category": "station",
+      "surface": null,
+      "orbitPos": [
+        11.2,
+        0.5,
+        16.4
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "refinery",
+        "hangar",
+        "medbay",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Zentrale Umschlag- und Raffinerie-Station in Pyro mit Zugang zu militärischen/seltenen Komponenten."
+    },
+    {
+      "id": "loc_bloom_outpost",
+      "systemId": "pyro",
+      "bodyId": "pyro_iii_bloom",
+      "name": "Shepherd's Rest",
+      "category": "outpost",
+      "surface": {
+        "lat": 27.6,
+        "lon": -52.3,
+        "altKm": 0.1,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "garage"
+      ],
+      "padSizes": [
+        "S",
+        "M"
+      ],
+      "description": "Siedlung auf Bloom – beliebter Handelsknoten für Stileron und lokale Handelsgüter (kein Armistice)."
+    },
+    {
+      "id": "loc_ruin_station",
+      "systemId": "pyro",
+      "bodyId": "terminus",
+      "name": "Ruin Station",
+      "category": "station",
+      "surface": null,
+      "orbitPos": [
+        24.8,
+        -1.2,
+        -29.1
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Gesetzlose Großstation im Orbit von Terminus – Schwarzmarkt und Hochrisiko-Handel."
+    },
+    {
+      "id": "loc_levski",
+      "systemId": "nyx",
+      "bodyId": "delamar",
+      "name": "Levski (Grand Barter)",
+      "category": "city",
+      "surface": {
+        "lat": -16.4,
+        "lon": 88.2,
+        "altKm": 0.0,
+        "coordSource": "verified"
+      },
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "refinery",
+        "hangar",
+        "medbay",
+        "ship_dealer",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Legendäre unterirdische Freistadt in Delamar mit Teach's Ship Shop und Dumper's Depot."
+    },
+    {
+      "id": "loc_seraphim",
+      "systemId": "stanton",
+      "bodyId": "crusader",
+      "name": "Seraphim Station",
+      "category": "station",
+      "surface": null,
+      "orbitPos": [
+        -15.8,
+        0.9,
+        9.4
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "armistice",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Orbitalstation über Orison mit Kel-To, Platinum Bay und Waffenläden."
+    },
+    {
+      "id": "loc_baijini",
+      "systemId": "stanton",
+      "bodyId": "arccorp",
+      "name": "Baijini Point",
+      "category": "station",
+      "surface": null,
+      "orbitPos": [
+        -6.9,
+        0.7,
+        -27.2
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "armistice",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Orbitalstation über Area18 mit Cubby Blast und Cargo Deck."
+    },
+    {
+      "id": "loc_tressler",
+      "systemId": "stanton",
+      "bodyId": "microtech",
+      "name": "Port Tressler",
+      "category": "station",
+      "surface": null,
+      "orbitPos": [
+        40.9,
+        0.9,
+        -12.6
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "hangar",
+        "medbay",
+        "armistice",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Orbitalstation über New Babbage mit Centermass-Zugang, Cargo Deck und FPS-Ausrüstung."
+    },
+    {
+      "id": "loc_cru_l1",
+      "systemId": "stanton",
+      "bodyId": null,
+      "name": "CRU-L1 Ambitious Dream",
+      "category": "lagrange",
+      "surface": null,
+      "orbitPos": [
+        -13.4,
+        -0.3,
+        6.9
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "refinery",
+        "hangar",
+        "medbay",
+        "armistice",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Lagrange-Station im Crusader-Sektor mit Raffinerie und Live Fire Weapons."
+    },
+    {
+      "id": "loc_orbituary",
+      "systemId": "pyro",
+      "bodyId": "pyro_iii_bloom",
+      "name": "Orbituary",
+      "category": "station",
+      "surface": null,
+      "orbitPos": [
+        6.8,
+        0.8,
+        17.9
+      ],
+      "caveType": null,
+      "amenities": [
+        "trade",
+        "refinery",
+        "hangar",
+        "medbay",
+        "components",
+        "weapons"
+      ],
+      "padSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Große Rough-&-Ready-Station im Orbit von Bloom mit Waffen-, Rüstungs- und Komponenten-Händlern."
+    }
+  ],
+  "shops": [
+    {
+      "id": "shop_cousin_crows",
+      "locationId": "loc_orison",
+      "name": "Cousin Crows Custom Craft",
+      "type": "components"
+    },
+    {
+      "id": "shop_omega_pro",
+      "locationId": "loc_new_babbage",
+      "name": "Omega Pro",
+      "type": "components"
+    },
+    {
+      "id": "shop_dumpers_a18",
+      "locationId": "loc_area18",
+      "name": "Dumpers Depot (Area18)",
+      "type": "components"
+    },
+    {
+      "id": "shop_dumpers_gh",
+      "locationId": "loc_grimhex",
+      "name": "Dumpers Depot (GrimHEX)",
+      "type": "components"
+    },
+    {
+      "id": "shop_platbay_hurl1",
+      "locationId": "loc_hurl1",
+      "name": "Platinum Bay (HUR-L1)",
+      "type": "components"
+    },
+    {
+      "id": "shop_checkmate_comp",
+      "locationId": "loc_checkmate",
+      "name": "Checkmate Ship Parts",
+      "type": "components"
+    },
+    {
+      "id": "shop_levski_comp",
+      "locationId": "loc_levski",
+      "name": "Grand Barter Components",
+      "type": "components"
+    },
+    {
+      "id": "shop_new_deal",
+      "locationId": "loc_lorville",
+      "name": "New Deal",
+      "type": "ships"
+    },
+    {
+      "id": "shop_astro_armada",
+      "locationId": "loc_area18",
+      "name": "Astro Armada",
+      "type": "ships"
+    },
+    {
+      "id": "shop_crusader_show",
+      "locationId": "loc_orison",
+      "name": "Crusader Showroom",
+      "type": "ships"
+    },
+    {
+      "id": "shop_teachs",
+      "locationId": "loc_levski",
+      "name": "Teach's Ship Shop",
+      "type": "ships"
+    },
+    {
+      "id": "shop_centermass_a18",
+      "locationId": "loc_area18",
+      "name": "Centermass (Area18)",
+      "type": "ship_weapons"
+    },
+    {
+      "id": "shop_centermass_nb",
+      "locationId": "loc_new_babbage",
+      "name": "Centermass (New Babbage)",
+      "type": "ship_weapons"
+    },
+    {
+      "id": "shop_hurston_dyn",
+      "locationId": "loc_lorville",
+      "name": "Hurston Dynamics Showcase",
+      "type": "ship_weapons"
+    },
+    {
+      "id": "shop_cubby_blast",
+      "locationId": "loc_area18",
+      "name": "Cubby Blast (Area18)",
+      "type": "fps_weapons"
+    },
+    {
+      "id": "shop_live_fire_tressler",
+      "locationId": "loc_tressler",
+      "name": "Live Fire Weapons (Port Tressler)",
+      "type": "fps_weapons"
+    },
+    {
+      "id": "shop_live_fire_crul1",
+      "locationId": "loc_cru_l1",
+      "name": "Live Fire Weapons (CRU-L1)",
+      "type": "fps_weapons"
+    },
+    {
+      "id": "shop_skutters",
+      "locationId": "loc_grimhex",
+      "name": "Skutters (GrimHEX)",
+      "type": "fps_weapons"
+    },
+    {
+      "id": "shop_tammany",
+      "locationId": "loc_lorville",
+      "name": "Tammany and Sons",
+      "type": "fps_weapons"
+    },
+    {
+      "id": "shop_kelto_orison",
+      "locationId": "loc_orison",
+      "name": "Kel-To / Crusader Armory",
+      "type": "fps_weapons"
+    },
+    {
+      "id": "shop_checkmate_armory",
+      "locationId": "loc_checkmate",
+      "name": "Checkmate Armory",
+      "type": "fps_weapons"
+    },
+    {
+      "id": "shop_orbituary_armory",
+      "locationId": "loc_orbituary",
+      "name": "Orbituary Weapons & Parts",
+      "type": "weapons"
+    },
+    {
+      "id": "shop_ruin_armory",
+      "locationId": "loc_ruin_station",
+      "name": "Ruin Station Black Market",
+      "type": "weapons"
+    },
+    {
+      "id": "shop_conscientious",
+      "locationId": "loc_levski",
+      "name": "Conscientious Objects (Levski)",
+      "type": "fps_weapons"
+    }
+  ],
+  "components": [
+    {
+      "id": "qd_xl1",
+      "name": "XL-1",
+      "category": "quantum_drive",
+      "size": 2,
+      "grade": "A",
+      "class": "Military",
+      "manufacturer": "Wei-Tek",
+      "stats": {
+        "speedMms": 260,
+        "spoolSec": 4.0,
+        "fuelEfficiency": "Mittel"
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 94900
+        },
+        {
+          "shopId": "shop_checkmate_comp",
+          "price": 98500
+        },
+        {
+          "shopId": "shop_levski_comp",
+          "price": 96200
+        }
+      ]
+    },
+    {
+      "id": "qd_vk00",
+      "name": "VK-00",
+      "category": "quantum_drive",
+      "size": 1,
+      "grade": "A",
+      "class": "Military",
+      "manufacturer": "Wei-Tek",
+      "stats": {
+        "speedMms": 283,
+        "spoolSec": 3.5,
+        "fuelEfficiency": "Niedrig"
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 43800
+        },
+        {
+          "shopId": "shop_dumpers_gh",
+          "price": 45200
+        }
+      ]
+    },
+    {
+      "id": "qd_atlas",
+      "name": "Atlas",
+      "category": "quantum_drive",
+      "size": 1,
+      "grade": "A",
+      "class": "Civilian",
+      "manufacturer": "ArcCorp",
+      "stats": {
+        "speedMms": 152,
+        "spoolSec": 4.0,
+        "fuelEfficiency": "Sehr hoch"
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_platbay_hurl1",
+          "price": 17900
+        },
+        {
+          "shopId": "shop_omega_pro",
+          "price": 17900
+        },
+        {
+          "shopId": "shop_dumpers_a18",
+          "price": 18200
+        }
+      ]
+    },
+    {
+      "id": "qd_ts2",
+      "name": "TS-2",
+      "category": "quantum_drive",
+      "size": 3,
+      "grade": "A",
+      "class": "Military",
+      "manufacturer": "Wei-Tek",
+      "stats": {
+        "speedMms": 244,
+        "spoolSec": 5.5,
+        "fuelEfficiency": "Mittel"
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 146800
+        },
+        {
+          "shopId": "shop_checkmate_comp",
+          "price": 152000
+        }
+      ]
+    },
+    {
+      "id": "sh_fr76",
+      "name": "FR-76",
+      "category": "shield",
+      "size": 2,
+      "grade": "A",
+      "class": "Military",
+      "manufacturer": "Yorm",
+      "stats": {
+        "hp": 11500,
+        "regen": 460,
+        "delaySec": 5.0
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 57200
+        },
+        {
+          "shopId": "shop_omega_pro",
+          "price": 57200
+        },
+        {
+          "shopId": "shop_dumpers_gh",
+          "price": 58900
+        }
+      ]
+    },
+    {
+      "id": "pp_js400",
+      "name": "JS-400",
+      "category": "power_plant",
+      "size": 2,
+      "grade": "A",
+      "class": "Military",
+      "manufacturer": "Juno Starwerk",
+      "stats": {
+        "powerOutput": 8900,
+        "drawTime": 2.0
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 51400
+        },
+        {
+          "shopId": "shop_dumpers_a18",
+          "price": 51400
+        },
+        {
+          "shopId": "shop_levski_comp",
+          "price": 52800
+        }
+      ]
+    }
+  ],
+  "ships": [
+    {
+      "id": "ship_cutlass_black",
+      "name": "Cutlass Black",
+      "manufacturer": "Drake Interplanetary",
+      "role": "Medium Freight / Fighter",
+      "size": "Medium",
+      "crew": "1–2",
+      "cargoScu": 46,
+      "qdSize": 2,
+      "soldAt": [
+        {
+          "shopId": "shop_new_deal",
+          "price": 2116800
+        },
+        {
+          "shopId": "shop_teachs",
+          "price": 2095000
+        }
+      ]
+    },
+    {
+      "id": "ship_c2_hercules",
+      "name": "C2 Hercules Starlifter",
+      "manufacturer": "Crusader Industries",
+      "role": "Heavy Freight",
+      "size": "Large",
+      "crew": "1–2",
+      "cargoScu": 696,
+      "qdSize": 3,
+      "soldAt": [
+        {
+          "shopId": "shop_crusader_show",
+          "price": 18900000
+        },
+        {
+          "shopId": "shop_new_deal",
+          "price": 18900000
+        }
+      ]
+    },
+    {
+      "id": "ship_prospector",
+      "name": "Prospector",
+      "manufacturer": "MISC",
+      "role": "Light Mining",
+      "size": "Small",
+      "crew": "1",
+      "cargoScu": 32,
+      "qdSize": 1,
+      "soldAt": [
+        {
+          "shopId": "shop_new_deal",
+          "price": 2929500
+        }
+      ]
+    },
+    {
+      "id": "ship_vulture",
+      "name": "Vulture",
+      "manufacturer": "Drake Interplanetary",
+      "role": "Light Salvage",
+      "size": "Small",
+      "crew": "1",
+      "cargoScu": 12,
+      "qdSize": 1,
+      "soldAt": [
+        {
+          "shopId": "shop_new_deal",
+          "price": 2646000
+        },
+        {
+          "shopId": "shop_teachs",
+          "price": 2610000
+        }
+      ]
+    },
+    {
+      "id": "ship_zeus_cl",
+      "name": "Zeus Mk II CL",
+      "manufacturer": "RSI",
+      "role": "Medium Freight",
+      "size": "Medium",
+      "crew": "1–3",
+      "cargoScu": 128,
+      "qdSize": 2,
+      "soldAt": [
+        {
+          "shopId": "shop_astro_armada",
+          "price": 6804000
+        }
+      ]
+    }
+  ],
+  "commodities": [
+    {
+      "id": "cmd_gold",
+      "name": "Gold",
+      "category": "Metals",
+      "illegal": false,
+      "avgBuy": 6120,
+      "avgSell": 7480,
+      "markets": [
+        {
+          "locationId": "loc_shubin_scd1",
+          "buy": 6080,
+          "sell": null
+        },
+        {
+          "locationId": "loc_hdms_edmond",
+          "buy": 6150,
+          "sell": null
+        },
+        {
+          "locationId": "loc_area18",
+          "buy": null,
+          "sell": 7490
+        },
+        {
+          "locationId": "loc_new_babbage",
+          "buy": null,
+          "sell": 7520
+        },
+        {
+          "locationId": "loc_lorville",
+          "buy": null,
+          "sell": 7410
+        }
+      ]
+    },
+    {
+      "id": "cmd_beryl",
+      "name": "Beryl",
+      "category": "Minerals",
+      "illegal": false,
+      "avgBuy": 2250,
+      "avgSell": 2840,
+      "markets": [
+        {
+          "locationId": "loc_hdms_edmond",
+          "buy": 2220,
+          "sell": null
+        },
+        {
+          "locationId": "loc_arccorp_045",
+          "buy": 2260,
+          "sell": null
+        },
+        {
+          "locationId": "loc_orison",
+          "buy": null,
+          "sell": 2850
+        },
+        {
+          "locationId": "loc_new_babbage",
+          "buy": null,
+          "sell": 2820
+        }
+      ]
+    },
+    {
+      "id": "cmd_rmc",
+      "name": "Recycled Material Composite (RMC)",
+      "category": "Salvage",
+      "illegal": false,
+      "avgBuy": 10800,
+      "avgSell": 13950,
+      "markets": [
+        {
+          "locationId": "loc_brios",
+          "buy": 10650,
+          "sell": 12900
+        },
+        {
+          "locationId": "loc_orison",
+          "buy": null,
+          "sell": 14100
+        },
+        {
+          "locationId": "loc_area18",
+          "buy": null,
+          "sell": 13980
+        },
+        {
+          "locationId": "loc_checkmate",
+          "buy": 10400,
+          "sell": 13400
+        }
+      ]
+    },
+    {
+      "id": "cmd_stileron",
+      "name": "Stileron",
+      "category": "Minerals",
+      "illegal": false,
+      "avgBuy": 24500,
+      "avgSell": 31800,
+      "markets": [
+        {
+          "locationId": "loc_bloom_outpost",
+          "buy": 24100,
+          "sell": null
+        },
+        {
+          "locationId": "loc_checkmate",
+          "buy": 24900,
+          "sell": 28900
+        },
+        {
+          "locationId": "loc_new_babbage",
+          "buy": null,
+          "sell": 32100
+        },
+        {
+          "locationId": "loc_levski",
+          "buy": null,
+          "sell": 31400
+        }
+      ]
+    },
+    {
+      "id": "cmd_laranite",
+      "name": "Laranite",
+      "category": "Minerals",
+      "illegal": false,
+      "avgBuy": 2780,
+      "avgSell": 3290,
+      "markets": [
+        {
+          "locationId": "loc_arccorp_045",
+          "buy": 2750,
+          "sell": null
+        },
+        {
+          "locationId": "loc_lorville",
+          "buy": null,
+          "sell": 3310
+        },
+        {
+          "locationId": "loc_area18",
+          "buy": null,
+          "sell": 3280
+        }
+      ]
+    }
+  ],
+  "miningOres": [
+    {
+      "id": "quantainium",
+      "name": "Quantainium",
+      "method": "Ship",
+      "valuePerScu": 25800,
+      "instability": "Extrem"
+    },
+    {
+      "id": "stileron",
+      "name": "Stileron",
+      "method": "Ship",
+      "valuePerScu": 31800,
+      "instability": "Hoch"
+    },
+    {
+      "id": "riccite",
+      "name": "Riccite",
+      "method": "Ship",
+      "valuePerScu": 27400,
+      "instability": "Hoch"
+    },
+    {
+      "id": "bexalite",
+      "name": "Bexalite",
+      "method": "Ship",
+      "valuePerScu": 7850,
+      "instability": "Mittel"
+    },
+    {
+      "id": "laranite",
+      "name": "Laranite",
+      "method": "Ship",
+      "valuePerScu": 3290,
+      "instability": "Niedrig"
+    },
+    {
+      "id": "beryl",
+      "name": "Beryl",
+      "method": "Ship",
+      "valuePerScu": 2840,
+      "instability": "Niedrig"
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "method": "Ship",
+      "valuePerScu": 7480,
+      "instability": "Niedrig"
+    },
+    {
+      "id": "hadanite",
+      "name": "Hadanite",
+      "method": "ROC / Hand",
+      "valuePerScu": 275000,
+      "instability": "Mittel"
+    },
+    {
+      "id": "aphorite",
+      "name": "Aphorite",
+      "method": "ROC / Hand",
+      "valuePerScu": 152500,
+      "instability": "Niedrig"
+    },
+    {
+      "id": "janalite",
+      "name": "Janalite",
+      "method": "Hand (Höhlen)",
+      "valuePerScu": 850000,
+      "instability": "Sehr hoch"
+    }
+  ],
+  "shipWeapons": [
+    {
+      "id": "sw_cf337_panther",
+      "name": "CF-337 Panther Repeater",
+      "weaponType": "Laser Repeater",
+      "damageClass": "laser",
+      "size": 3,
+      "manufacturer": "Klaus & Werner",
+      "stats": {
+        "damage": 72,
+        "dps": 580,
+        "rangeM": 2400,
+        "muzzleVelocityMs": 1800,
+        "rpm": 480
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_centermass_a18",
+          "price": 25800
+        },
+        {
+          "shopId": "shop_centermass_nb",
+          "price": 25800
+        },
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 26100
+        },
+        {
+          "shopId": "shop_orbituary_armory",
+          "price": 27400
+        }
+      ]
+    },
+    {
+      "id": "sw_cf447_rhino",
+      "name": "CF-447 Rhino Repeater",
+      "weaponType": "Laser Repeater",
+      "damageClass": "laser",
+      "size": 4,
+      "manufacturer": "Klaus & Werner",
+      "stats": {
+        "damage": 120,
+        "dps": 840,
+        "rangeM": 2600,
+        "muzzleVelocityMs": 1800,
+        "rpm": 420
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_centermass_a18",
+          "price": 38900
+        },
+        {
+          "shopId": "shop_centermass_nb",
+          "price": 38900
+        },
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 39500
+        }
+      ]
+    },
+    {
+      "id": "sw_attrition_3",
+      "name": "Attrition-3 Repeater",
+      "weaponType": "Laser Repeater",
+      "damageClass": "laser",
+      "size": 3,
+      "manufacturer": "Hurston Dynamics",
+      "stats": {
+        "damage": 145,
+        "dps": 725,
+        "rangeM": 1950,
+        "muzzleVelocityMs": 1000,
+        "rpm": 300
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_hurston_dyn",
+          "price": 29400
+        },
+        {
+          "shopId": "shop_checkmate_comp",
+          "price": 31200
+        }
+      ]
+    },
+    {
+      "id": "sw_attrition_4",
+      "name": "Attrition-4 Repeater",
+      "weaponType": "Laser Repeater",
+      "damageClass": "laser",
+      "size": 4,
+      "manufacturer": "Hurston Dynamics",
+      "stats": {
+        "damage": 240,
+        "dps": 1120,
+        "rangeM": 2150,
+        "muzzleVelocityMs": 1000,
+        "rpm": 280
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_hurston_dyn",
+          "price": 46200
+        },
+        {
+          "shopId": "shop_ruin_armory",
+          "price": 48900
+        }
+      ]
+    },
+    {
+      "id": "sw_ndb30",
+      "name": "NDB-30 Neutron Repeater",
+      "weaponType": "Neutron Repeater",
+      "damageClass": "laser",
+      "size": 3,
+      "manufacturer": "MaxOx",
+      "stats": {
+        "damage": 112,
+        "dps": 670,
+        "rangeM": 2100,
+        "muzzleVelocityMs": 1400,
+        "rpm": 360
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 28500
+        },
+        {
+          "shopId": "shop_levski_comp",
+          "price": 27900
+        }
+      ]
+    },
+    {
+      "id": "sw_omnisky_ix",
+      "name": "Omnisky IX Cannon",
+      "weaponType": "Laser Cannon",
+      "damageClass": "laser",
+      "size": 3,
+      "manufacturer": "A&R",
+      "stats": {
+        "damage": 290,
+        "dps": 610,
+        "rangeM": 2500,
+        "muzzleVelocityMs": 1600,
+        "rpm": 125
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_centermass_a18",
+          "price": 27100
+        },
+        {
+          "shopId": "shop_centermass_nb",
+          "price": 27100
+        }
+      ]
+    },
+    {
+      "id": "sw_m7a",
+      "name": "M7A Laser Cannon",
+      "weaponType": "Laser Cannon",
+      "damageClass": "laser",
+      "size": 5,
+      "manufacturer": "Behring",
+      "stats": {
+        "damage": 980,
+        "dps": 1480,
+        "rangeM": 3200,
+        "muzzleVelocityMs": 1050,
+        "rpm": 90
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_centermass_a18",
+          "price": 76800
+        },
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 77500
+        }
+      ]
+    },
+    {
+      "id": "sw_revenant",
+      "name": "Revenant Ballistic Gatling",
+      "weaponType": "Ballistic Gatling",
+      "damageClass": "ballistic",
+      "size": 4,
+      "manufacturer": "Apocalypse Arms",
+      "stats": {
+        "damage": 52,
+        "dps": 1240,
+        "rangeM": 2400,
+        "muzzleVelocityMs": 1600,
+        "rpm": 1450
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_centermass_a18",
+          "price": 42400
+        },
+        {
+          "shopId": "shop_dumpers_gh",
+          "price": 43800
+        },
+        {
+          "shopId": "shop_orbituary_armory",
+          "price": 44500
+        }
+      ]
+    },
+    {
+      "id": "sw_mantis_gt220",
+      "name": "Mantis GT-220 Gatling",
+      "weaponType": "Ballistic Gatling",
+      "damageClass": "ballistic",
+      "size": 3,
+      "manufacturer": "Gallenson Tactical",
+      "stats": {
+        "damage": 36,
+        "dps": 790,
+        "rangeM": 2200,
+        "muzzleVelocityMs": 1600,
+        "rpm": 1320
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_centermass_nb",
+          "price": 24900
+        },
+        {
+          "shopId": "shop_dumpers_gh",
+          "price": 25400
+        }
+      ]
+    },
+    {
+      "id": "sw_deadbolt_iv",
+      "name": "Deadbolt IV Cannon",
+      "weaponType": "Ballistic Cannon",
+      "damageClass": "ballistic",
+      "size": 4,
+      "manufacturer": "Tarantula / Gallenson",
+      "stats": {
+        "damage": 810,
+        "dps": 1080,
+        "rangeM": 2600,
+        "muzzleVelocityMs": 1150,
+        "rpm": 80
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_centermass_a18",
+          "price": 39800
+        },
+        {
+          "shopId": "shop_ruin_armory",
+          "price": 41200
+        }
+      ]
+    },
+    {
+      "id": "sw_dr_model_xj3",
+      "name": "DR Model-XJ3 Repeater",
+      "weaponType": "Distortion Repeater",
+      "damageClass": "distortion",
+      "size": 3,
+      "manufacturer": "Joker Engineering",
+      "stats": {
+        "damage": 78,
+        "dps": 510,
+        "rangeM": 2000,
+        "muzzleVelocityMs": 1400,
+        "rpm": 390
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 23600
+        },
+        {
+          "shopId": "shop_dumpers_gh",
+          "price": 24100
+        }
+      ]
+    },
+    {
+      "id": "sw_rattler_ii",
+      "name": "Rattler II Cluster Missile",
+      "weaponType": "Cluster Missile (IR)",
+      "damageClass": "missile",
+      "size": 2,
+      "manufacturer": "Firestorm Kinetics",
+      "stats": {
+        "damage": 3180,
+        "rangeM": 10000,
+        "muzzleVelocityMs": 540,
+        "tracking": "IR"
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_centermass_a18",
+          "price": 1240
+        },
+        {
+          "shopId": "shop_centermass_nb",
+          "price": 1240
+        },
+        {
+          "shopId": "shop_dumpers_gh",
+          "price": 1310
+        }
+      ]
+    },
+    {
+      "id": "sw_taskforce_i",
+      "name": "Taskforce I Missile",
+      "weaponType": "Strike Missile (EM)",
+      "damageClass": "missile",
+      "size": 1,
+      "manufacturer": "Behring",
+      "stats": {
+        "damage": 2150,
+        "rangeM": 10000,
+        "muzzleVelocityMs": 620,
+        "tracking": "EM"
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_centermass_a18",
+          "price": 620
+        },
+        {
+          "shopId": "shop_cousin_crows",
+          "price": 640
+        }
+      ]
+    }
+  ],
+  "fpsWeapons": [
+    {
+      "id": "fps_p4ar",
+      "name": "P4-AR Rifle",
+      "weaponClass": "assault_rifle",
+      "classLabel": "Sturmgewehr",
+      "damageType": "Ballistic",
+      "manufacturer": "Behring",
+      "stats": {
+        "damage": 14.5,
+        "dps": 157,
+        "rangeM": 50,
+        "muzzleVelocityMs": 720,
+        "rpm": 650,
+        "magSize": 30
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cubby_blast",
+          "price": 4650
+        },
+        {
+          "shopId": "shop_live_fire_tressler",
+          "price": 4650
+        },
+        {
+          "shopId": "shop_kelto_orison",
+          "price": 4720
+        },
+        {
+          "shopId": "shop_checkmate_armory",
+          "price": 4890
+        }
+      ]
+    },
+    {
+      "id": "fps_karna",
+      "name": "Karna Plasma Rifle",
+      "weaponClass": "assault_rifle",
+      "classLabel": "Sturmgewehr",
+      "damageType": "Plasma",
+      "manufacturer": "Kastak Arms",
+      "stats": {
+        "damage": 16.0,
+        "dps": 160,
+        "rangeM": 45,
+        "muzzleVelocityMs": 680,
+        "rpm": 600,
+        "magSize": 35
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_skutters",
+          "price": 5320
+        },
+        {
+          "shopId": "shop_cubby_blast",
+          "price": 5200
+        },
+        {
+          "shopId": "shop_orbituary_armory",
+          "price": 5450
+        }
+      ]
+    },
+    {
+      "id": "fps_gallant",
+      "name": "Gallant Energy Rifle",
+      "weaponClass": "assault_rifle",
+      "classLabel": "Sturmgewehr",
+      "damageType": "Energy",
+      "manufacturer": "Klaus & Werner",
+      "stats": {
+        "damage": 13.5,
+        "dps": 162,
+        "rangeM": 55,
+        "muzzleVelocityMs": 820,
+        "rpm": 720,
+        "magSize": 60
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_live_fire_tressler",
+          "price": 4980
+        },
+        {
+          "shopId": "shop_live_fire_crul1",
+          "price": 4980
+        },
+        {
+          "shopId": "shop_conscientious",
+          "price": 5100
+        }
+      ]
+    },
+    {
+      "id": "fps_c54",
+      "name": "C54 SMG",
+      "weaponClass": "smg",
+      "classLabel": "SMG",
+      "damageType": "Ballistic",
+      "manufacturer": "Gemini",
+      "stats": {
+        "damage": 8.5,
+        "dps": 142,
+        "rangeM": 25,
+        "muzzleVelocityMs": 450,
+        "rpm": 1000,
+        "magSize": 50
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cubby_blast",
+          "price": 3450
+        },
+        {
+          "shopId": "shop_live_fire_tressler",
+          "price": 3450
+        },
+        {
+          "shopId": "shop_checkmate_armory",
+          "price": 3620
+        }
+      ]
+    },
+    {
+      "id": "fps_p8sc",
+      "name": "P8-SC SMG",
+      "weaponClass": "smg",
+      "classLabel": "SMG",
+      "damageType": "Ballistic",
+      "manufacturer": "Behring",
+      "stats": {
+        "damage": 11.2,
+        "dps": 140,
+        "rangeM": 30,
+        "muzzleVelocityMs": 510,
+        "rpm": 750,
+        "magSize": 45
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_live_fire_crul1",
+          "price": 3290
+        },
+        {
+          "shopId": "shop_kelto_orison",
+          "price": 3290
+        },
+        {
+          "shopId": "shop_skutters",
+          "price": 3410
+        }
+      ]
+    },
+    {
+      "id": "fps_fs9",
+      "name": "FS-9 LMG",
+      "weaponClass": "lmg",
+      "classLabel": "LMG",
+      "damageType": "Ballistic",
+      "manufacturer": "Behring",
+      "stats": {
+        "damage": 12.0,
+        "dps": 150,
+        "rangeM": 50,
+        "muzzleVelocityMs": 750,
+        "rpm": 750,
+        "magSize": 75
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_checkmate_armory",
+          "price": 7800
+        },
+        {
+          "shopId": "shop_ruin_armory",
+          "price": 8200
+        }
+      ]
+    },
+    {
+      "id": "fps_demeco",
+      "name": "Demeco LMG",
+      "weaponClass": "lmg",
+      "classLabel": "LMG",
+      "damageType": "Energy",
+      "manufacturer": "Klaus & Werner",
+      "stats": {
+        "damage": 17.5,
+        "dps": 146,
+        "rangeM": 55,
+        "muzzleVelocityMs": 800,
+        "rpm": 500,
+        "magSize": 100
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_live_fire_tressler",
+          "price": 7250
+        },
+        {
+          "shopId": "shop_orbituary_armory",
+          "price": 7600
+        }
+      ]
+    },
+    {
+      "id": "fps_p6lr",
+      "name": "P6-LR Ballistic Sniper",
+      "weaponClass": "sniper",
+      "classLabel": "Sniper",
+      "damageType": "Ballistic",
+      "manufacturer": "Behring",
+      "stats": {
+        "damage": 69.0,
+        "dps": 63,
+        "rangeM": 150,
+        "muzzleVelocityMs": 1050,
+        "rpm": 55,
+        "magSize": 8
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_checkmate_armory",
+          "price": 9400
+        },
+        {
+          "shopId": "shop_conscientious",
+          "price": 9100
+        }
+      ]
+    },
+    {
+      "id": "fps_a03",
+      "name": "A03 Sniper Rifle",
+      "weaponClass": "sniper",
+      "classLabel": "Sniper",
+      "damageType": "Ballistic",
+      "manufacturer": "Gemini",
+      "stats": {
+        "damage": 31.0,
+        "dps": 93,
+        "rangeM": 120,
+        "muzzleVelocityMs": 920,
+        "rpm": 180,
+        "magSize": 15
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cubby_blast",
+          "price": 6850
+        },
+        {
+          "shopId": "shop_live_fire_tressler",
+          "price": 6850
+        }
+      ]
+    },
+    {
+      "id": "fps_br2",
+      "name": "BR-2 Shotgun",
+      "weaponClass": "shotgun",
+      "classLabel": "Shotgun",
+      "damageType": "Ballistic",
+      "manufacturer": "Behring",
+      "stats": {
+        "damage": 48.0,
+        "dps": 144,
+        "rangeM": 18,
+        "muzzleVelocityMs": 420,
+        "rpm": 180,
+        "magSize": 12
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cubby_blast",
+          "price": 4120
+        },
+        {
+          "shopId": "shop_skutters",
+          "price": 4250
+        },
+        {
+          "shopId": "shop_tammany",
+          "price": 4120
+        }
+      ]
+    },
+    {
+      "id": "fps_coda",
+      "name": "Coda Revolver",
+      "weaponClass": "pistol",
+      "classLabel": "Pistole",
+      "damageType": "Ballistic",
+      "manufacturer": "Kastak Arms",
+      "stats": {
+        "damage": 34.0,
+        "dps": 91,
+        "rangeM": 35,
+        "muzzleVelocityMs": 580,
+        "rpm": 160,
+        "magSize": 6
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_skutters",
+          "price": 2380
+        },
+        {
+          "shopId": "shop_conscientious",
+          "price": 2290
+        },
+        {
+          "shopId": "shop_ruin_armory",
+          "price": 2450
+        }
+      ]
+    },
+    {
+      "id": "fps_arclight",
+      "name": "Arclight Energy Pistol",
+      "weaponClass": "pistol",
+      "classLabel": "Pistole",
+      "damageType": "Energy",
+      "manufacturer": "Klaus & Werner",
+      "stats": {
+        "damage": 13.0,
+        "dps": 82,
+        "rangeM": 30,
+        "muzzleVelocityMs": 620,
+        "rpm": 380,
+        "magSize": 30
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_cubby_blast",
+          "price": 1720
+        },
+        {
+          "shopId": "shop_live_fire_tressler",
+          "price": 1720
+        },
+        {
+          "shopId": "shop_kelto_orison",
+          "price": 1720
+        }
+      ]
+    },
+    {
+      "id": "fps_scourge",
+      "name": "Scourge Railgun",
+      "weaponClass": "heavy",
+      "classLabel": "Schwer / Tool",
+      "damageType": "Ballistic / Charge",
+      "manufacturer": "Apocalypse Arms",
+      "stats": {
+        "damage": 480,
+        "dps": 200,
+        "rangeM": 200,
+        "muzzleVelocityMs": 1400,
+        "rpm": 25,
+        "magSize": 5
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_ruin_armory",
+          "price": 28500
+        },
+        {
+          "shopId": "shop_checkmate_armory",
+          "price": 27900
+        }
+      ]
+    },
+    {
+      "id": "fps_maxlift",
+      "name": "MaxLift Tractor Beam",
+      "weaponClass": "heavy",
+      "classLabel": "Schwer / Tool",
+      "damageType": "Utility (Cargo)",
+      "manufacturer": "Greycat Industrial",
+      "stats": {
+        "rangeM": 25,
+        "maxMassScu": 32
+      },
+      "soldAt": [
+        {
+          "shopId": "shop_platbay_hurl1",
+          "price": 19500
+        },
+        {
+          "shopId": "shop_tammany",
+          "price": 19500
+        },
+        {
+          "shopId": "shop_kelto_orison",
+          "price": 19500
+        },
+        {
+          "shopId": "shop_orbituary_armory",
+          "price": 20400
+        }
+      ]
+    }
+  ]
+}

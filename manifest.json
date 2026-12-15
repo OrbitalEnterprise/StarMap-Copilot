@@ -1,0 +1,37 @@
+{
+  "name": "STARMAP // Citizen 3D Navigator",
+  "short_name": "StarMap SC",
+  "description": "Interaktive 3D-Sternenkarte für Star Citizen (Stanton, Pyro, Nyx) mit POIs, Planeten-Globus, Komponenten, Schiffs- & FPS-Waffen und Handelsrechner.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b151c",
+  "theme_color": "#111f29",
+  "lang": "de",
+  "categories": [
+    "games",
+    "utilities",
+    "navigation"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

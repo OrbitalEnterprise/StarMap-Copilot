@@ -1,0 +1,909 @@
+/**
+ * store.js — Zentraler Zustand, Daten-Index, Filter- & Routenlogik (Schema v1.1)
+ * Unterstützt Systeme, Planeten/Monde, POIs, Shops, Komponenten, Schiffswaffen,
+ * FPS-Spielerwaffen, Schiffe, Waren und Mining-Rohstoffe.
+ */
+
+const IDB_NAME = 'starmap_citizen_db';
+const IDB_STORE = 'snapshots';
+const IDB_KEY = 'active_world';
+const IDB_IMG_KEY = 'custom_images';
+
+const FALLBACK_WORLD = {
+  meta: { schemaVersion: '1.1.0', gameVersion: 'Fallback (offline)', generatedAt: 'lokal' },
+  systems: [
+    { id: 'stanton', name: 'Stanton', affiliation: 'UEE / Megacorporations', security: 'high', starClass: 'G2V', pos: [0, 0, 0], description: 'Fallback-Datensatz aktiv. Lade data/world.json über den lokalen Server oder im Tab „Daten“.' },
+    { id: 'pyro', name: 'Pyro', affiliation: 'Unclaimed / Outlaw Gangs', security: 'lawless', starClass: 'M-Flare', pos: [95, 18, -28], description: 'Gesetzloses Nachbarsystem.' },
+    { id: 'nyx', name: 'Nyx', affiliation: "People's Alliance", security: 'frontier', starClass: 'F-Type', pos: [-88, -14, 34], description: 'Grenzsystem rund um Delamar & Levski.' }
+  ],
+  jumpGates: [
+    { id: 'jg_stanton_pyro', name: 'Stanton ↔ Pyro Jump Point', fromSystemId: 'stanton', toSystemId: 'pyro', fromPos: [48, 0, -14], toPos: [-46, 0, 14], size: 'L' },
+    { id: 'jg_stanton_nyx', name: 'Stanton ↔ Nyx Jump Point', fromSystemId: 'stanton', toSystemId: 'nyx', fromPos: [-44, 0, 22], toPos: [38, 0, 16], size: 'L' }
+  ],
+  bodies: [
+    { id: 'hurston', systemId: 'stanton', parentBodyId: null, type: 'planet', name: 'Hurston', orbitRadiusMkm: 12.85, orbitAngleDeg: 28, radiusKm: 1000, atmosphere: true, gravityG: 1.0, jurisdiction: 'Hurston Dynamics', omMarkers: true, mining: [{ oreId: 'beryl', density: 70 }], description: 'Industrieplanet (Fallback).' },
+    { id: 'crusader', systemId: 'stanton', parentBodyId: null, type: 'planet', name: 'Crusader', orbitRadiusMkm: 19.14, orbitAngleDeg: 152, radiusKm: 7450, atmosphere: true, gravityG: 0.9, jurisdiction: 'Crusader Industries', omMarkers: true, mining: [], description: 'Gasriese mit Orison (Fallback).' },
+    { id: 'arccorp', systemId: 'stanton', parentBodyId: null, type: 'planet', name: 'ArcCorp', orbitRadiusMkm: 28.91, orbitAngleDeg: 255, radiusKm: 800, atmosphere: true, gravityG: 1.0, jurisdiction: 'ArcCorp', omMarkers: true, mining: [], description: 'Stadtplanet mit Area18 (Fallback).' }
+  ],
+  locations: [
+    { id: 'loc_orison', systemId: 'stanton', bodyId: 'crusader', name: 'Orison', category: 'city', surface: { lat: 4, lon: 15, altKm: 82, coordSource: 'verified' }, amenities: ['trade', 'components', 'weapons', 'ship_dealer', 'medbay'], padSizes: ['S', 'M', 'L', 'XL'], description: 'Wolkenstadt auf Crusader.' },
+    { id: 'loc_area18', systemId: 'stanton', bodyId: 'arccorp', name: 'Area18', category: 'city', surface: { lat: -12, lon: 96, altKm: 0.3, coordSource: 'verified' }, amenities: ['trade', 'components', 'weapons', 'ship_dealer', 'medbay'], padSizes: ['S', 'M', 'L', 'XL'], description: 'Landezone auf ArcCorp.' }
+  ],
+  shops: [
+    { id: 'shop_cousin_crows', locationId: 'loc_orison', name: 'Cousin Crows Custom Craft', type: 'components' },
+    { id: 'shop_centermass_a18', locationId: 'loc_area18', name: 'Centermass (Area18)', type: 'ship_weapons' },
+    { id: 'shop_cubby_blast', locationId: 'loc_area18', name: 'Cubby Blast (Area18)', type: 'fps_weapons' }
+  ],
+  components: [{ id: 'qd_xl1', name: 'XL-1', category: 'quantum_drive', size: 2, grade: 'A', class: 'Military', manufacturer: 'Wei-Tek', stats: { speedMms: 260, spoolSec: 4.0 }, soldAt: [{ shopId: 'shop_cousin_crows', price: 94900 }] }],
+  shipWeapons: [{ id: 'sw_cf337_panther', name: 'CF-337 Panther Repeater', weaponType: 'Laser Repeater', damageClass: 'laser', size: 3, manufacturer: 'Klaus & Werner', stats: { damage: 72, dps: 580, rangeM: 2400, muzzleVelocityMs: 1800, rpm: 480 }, soldAt: [{ shopId: 'shop_centermass_a18', price: 25800 }] }],
+  fpsWeapons: [{ id: 'fps_p4ar', name: 'P4-AR Rifle', weaponClass: 'assault_rifle', classLabel: 'Sturmgewehr', damageType: 'Ballistic', manufacturer: 'Behring', stats: { damage: 14.5, dps: 157, rangeM: 50, muzzleVelocityMs: 720, rpm: 650, magSize: 30 }, soldAt: [{ shopId: 'shop_cubby_blast', price: 4650 }] }],
+  ships: [{ id: 'ship_cutlass_black', name: 'Cutlass Black', manufacturer: 'Drake Interplanetary', role: 'Medium Freight', size: 'Medium', crew: '1–2', cargoScu: 46, qdSize: 2, soldAt: [] }],
+  commodities: [{ id: 'cmd_gold', name: 'Gold', category: 'Metals', illegal: false, avgBuy: 6120, avgSell: 7480, markets: [{ locationId: 'loc_orison', buy: 6100, sell: null }, { locationId: 'loc_area18', buy: null, sell: 7490 }] }],
+  miningOres: [{ id: 'beryl', name: 'Beryl', method: 'Ship', valuePerScu: 2840, instability: 'Niedrig' }]
+};
+
+const OM_DIRS = [
+  { name: 'OM-1 (Nordpol)', vec: [0, 1, 0] },
+  { name: 'OM-2 (Südpol)', vec: [0, -1, 0] },
+  { name: 'OM-3 (Äquator 0°)', vec: [1, 0, 0] },
+  { name: 'OM-4 (Äquator 180°)', vec: [-1, 0, 0] },
+  { name: 'OM-5 (Äquator +90°)', vec: [0, 0, 1] },
+  { name: 'OM-6 (Äquator -90°)', vec: [0, 0, -1] }
+];
+
+const DE_COLLATOR = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+export function sortByName(arr, getter = x => x?.name || x?.title || '') {
+  return [...(arr || [])].sort((a, b) => DE_COLLATOR.compare(String(getter(a) || ''), String(getter(b) || '')));
+}
+
+export class StarmapStore {
+  constructor() {
+    this.listeners = new Set();
+    this.world = null;
+    this.dataSource = 'Initialisiere…';
+    this.customImages = {};
+    this.index = {
+      systems: new Map(),
+      bodies: new Map(),
+      locations: new Map(),
+      shops: new Map(),
+      components: new Map(),
+      shipWeapons: new Map(),
+      fpsWeapons: new Map(),
+      ships: new Map(),
+      commodities: new Map(),
+      ores: new Map(),
+      locationsByBody: new Map(),
+      shopsByLocation: new Map()
+    };
+
+    this.state = {
+      viewMode: 'stanton',       // 'galaxy' | 'stanton' | 'pyro' | 'nyx' | 'globe'
+      activeSystemId: 'stanton',
+      globeBodyId: null,
+      finderMode: 'locations',   // 'locations' | 'components' | 'shipWeapons' | 'fpsWeapons' | 'ships' | 'commodities' | 'mining'
+      systemFilter: 'all',
+      amenities: new Set(),
+      caveFilter: 'all',         // 'all' | 'none' | 'ship' | 'vehicle' | 'foot'
+      compCatFilter: 'all',      // 'all' | 'quantum_drive' | 'shield' | 'power_plant' | 'cooler'
+      sizeFilter: 'all',         // 'all' | '1' | '2' | '3' | '4' | '5'
+      swDamageFilter: 'all',     // 'all' | 'laser' | 'ballistic' | 'distortion' | 'missile'
+      fpsClassFilter: 'all',     // 'all' | 'assault_rifle' | 'smg' | 'lmg' | 'sniper' | 'shotgun' | 'pistol' | 'heavy'
+      query: '',
+      layers: {
+        grid: true,
+        orbits: true,
+        labels: true,
+        om: true
+      },
+      selected: null,            // { kind, id }
+      highlight: null,           // { title, subtitle, targetBodyIds: Map, targetLocIds: Map }
+      route: {
+        startLocId: 'loc_orison',
+        endLocId: 'loc_area18',
+        shipId: 'ship_cutlass_black',
+        commodityId: ''
+      }
+    };
+  }
+
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  emit(reason = 'change') {
+    for (const fn of this.listeners) fn(this, reason);
+  }
+
+  // --- Boot & Persistence (Web-First mit automatischer Nacht-Sync-Erkennung) ---
+  async loadInitialData() {
+    await this._loadCustomImages();
+    const cached = await this._idbGet(IDB_KEY).catch(() => null);
+    const cachedData = (cached && cached.data && Array.isArray(cached.data.systems)) ? cached.data : null;
+    const cachedTs = Date.parse(cachedData?.meta?.generatedAt || '') || 0;
+    const isManualCache = Boolean(cached?.isManualImport);
+
+    // 1. Im Web-Betrieb (GitHub Pages / eigene Domain): zuerst aktuelle Server-world.json pruefen
+    const isHttp = typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:');
+    if (isHttp) {
+      for (const url of ['./data/world.json', './world.json']) {
+        try {
+          const res = await fetch(url, { cache: 'no-cache' });
+          if (res.ok) {
+            const serverJson = await res.json();
+            const serverTs = Date.parse(serverJson?.meta?.generatedAt || '') || 0;
+            // Manuell importierten Snapshot nur behalten, wenn er neuer ist als der Server-Stand
+            if (cachedData && isManualCache && cachedTs > serverTs) {
+              this.setWorldData(cachedData, `Manueller Cache (${cached.sourceName || 'Import'})`, false);
+              return;
+            }
+            // Server-Snapshot nutzen & als Offline-Cache fuer die PWA sichern
+            this.setWorldData(serverJson, `Live-Snapshot (${url})`, true, false);
+            return;
+          }
+        } catch (_) {
+          // Offline oder Pfad nicht vorhanden -> naechster Pfad / Offline-Cache
+        }
+      }
+    }
+
+    // 2. Gespeicherter Browser-Cache (Offline-Betrieb oder manuell importierte world.json)
+    if (cachedData) {
+      this.setWorldData(cachedData, `Browser-Cache (${cached.sourceName || 'gespeicherter Snapshot'})`, false);
+      return;
+    }
+
+    // 3. Embedded Portable Snapshot (wird von build_portable.py gesetzt)
+    if (typeof window !== 'undefined' && window.__EMBEDDED_WORLD__ && window.__EMBEDDED_WORLD__.systems) {
+      this.setWorldData(window.__EMBEDDED_WORLD__, window.__EMBEDDED_WORLD_SOURCE__ || 'Portable-Snapshot', false);
+      return;
+    }
+
+    // 4. Minimaler Notfall-Fallback
+    this.setWorldData(FALLBACK_WORLD, 'Minimaler Fallback (world.json nicht gefunden)', false);
+  }
+
+  setWorldData(data, sourceLabel = 'Snapshot', persist = true, isManualImport = true) {
+    if (!data || !Array.isArray(data.systems) || !Array.isArray(data.bodies) || !Array.isArray(data.locations)) {
+      throw new Error('Ungültiges world.json-Schema (systems, bodies oder locations fehlen).');
+    }
+
+    // Backwards compatibility with v1.0 snapshots
+    data.shipWeapons = Array.isArray(data.shipWeapons) ? data.shipWeapons : [];
+    data.fpsWeapons = Array.isArray(data.fpsWeapons) ? data.fpsWeapons : [];
+    data.components = Array.isArray(data.components) ? data.components : [];
+    data.ships = Array.isArray(data.ships) ? data.ships : [];
+    data.commodities = Array.isArray(data.commodities) ? data.commodities : [];
+    data.miningOres = Array.isArray(data.miningOres) ? data.miningOres : [];
+    data.shops = Array.isArray(data.shops) ? data.shops : [];
+
+    this.world = data;
+    this.dataSource = sourceLabel;
+    this._rebuildIndex();
+
+    if (!this.index.locations.has(this.state.route.startLocId)) {
+      this.state.route.startLocId = data.locations[0]?.id || null;
+    }
+    if (!this.index.locations.has(this.state.route.endLocId)) {
+      this.state.route.endLocId = data.locations[1]?.id || data.locations[0]?.id || null;
+    }
+    if (!this.index.ships.has(this.state.route.shipId)) {
+      this.state.route.shipId = data.ships[0]?.id || null;
+    }
+
+    if (!this.state.selected && data.bodies.length > 0) {
+      this.state.selected = { kind: 'body', id: data.bodies[0].id };
+    }
+
+    if (persist) {
+      this._idbSet(IDB_KEY, { data, sourceName: sourceLabel, isManualImport: Boolean(isManualImport), savedAt: new Date().toISOString() }).catch(() => {});
+    }
+
+    this.emit('world');
+  }
+
+  async clearCachedSnapshot() {
+    await this._idbDelete(IDB_KEY).catch(() => {});
+    await this.loadInitialData();
+  }
+
+  exportCleanWorldJson() {
+    return JSON.stringify(this.world, (k, v) => (k.startsWith('_') ? undefined : v), 2);
+  }
+
+  async _loadCustomImages() {
+    const merged = {};
+    // 1. Embedded custom-images.json (portable build)
+    if (typeof window !== 'undefined' && window.__EMBEDDED_CUSTOM_IMAGES__) {
+      Object.assign(merged, window.__EMBEDDED_CUSTOM_IMAGES__.overrides || window.__EMBEDDED_CUSTOM_IMAGES__);
+    } else {
+      // 2. Relative file data/custom-images.json or custom-images.json
+      for (const url of ['./data/custom-images.json', './custom-images.json']) {
+        try {
+          const res = await fetch(url, { cache: 'no-cache' });
+          if (res.ok) {
+            const json = await res.json();
+            Object.assign(merged, json.overrides || json);
+            break;
+          }
+        } catch (_) {}
+      }
+    }
+    // 3. Browser IndexedDB user edits (highest priority)
+    const saved = await this._idbGet(IDB_IMG_KEY).catch(() => null);
+    if (saved && typeof saved === 'object') {
+      Object.assign(merged, saved);
+    }
+    // Strip meta keys starting with '_'
+    const clean = {};
+    for (const [k, v] of Object.entries(merged)) {
+      if (!k.startsWith('_') && typeof v === 'string' && v.trim()) clean[k] = v.trim();
+    }
+    this.customImages = clean;
+  }
+
+  getEntityImage(entity) {
+    if (!entity || !entity.id) return '';
+    return this.customImages[entity.id] || entity.image || '';
+  }
+
+  hasCustomImage(id) {
+    return Boolean(id && this.customImages[id]);
+  }
+
+  setCustomImage(id, src) {
+    if (!id) return;
+    const val = String(src || '').trim();
+    if (!val) delete this.customImages[id];
+    else this.customImages[id] = val;
+    this._idbSet(IDB_IMG_KEY, this.customImages).catch(() => {});
+    this.emit('media');
+  }
+
+  removeCustomImage(id) {
+    if (!id) return;
+    delete this.customImages[id];
+    this._idbSet(IDB_IMG_KEY, this.customImages).catch(() => {});
+    this.emit('media');
+  }
+
+  exportCustomImagesJson() {
+    return JSON.stringify({
+      _anleitung: "Trage hier eigene Bilder als 'id': 'assets/...' (oder https://-URL) ein. Wird von sync_world.py nicht überschrieben.",
+      overrides: this.customImages
+    }, null, 2);
+  }
+
+  _rebuildIndex() {
+    const idx = this.index;
+    Object.values(idx).forEach(m => m.clear());
+    const w = this.world;
+
+    (w.systems || []).forEach(s => idx.systems.set(s.id, s));
+    (w.bodies || []).forEach(b => idx.bodies.set(b.id, b));
+
+    (w.bodies || []).filter(b => !b.parentBodyId).forEach(b => {
+      const a = ((b.orbitAngleDeg || 0) * Math.PI) / 180;
+      b._pos = [Math.cos(a) * (b.orbitRadiusMkm || 10), 0, Math.sin(a) * (b.orbitRadiusMkm || 10)];
+    });
+    (w.bodies || []).filter(b => b.parentBodyId).forEach(b => {
+      const parent = idx.bodies.get(b.parentBodyId);
+      const pPos = parent?._pos || [0, 0, 0];
+      const a = ((b.orbitAngleDeg || 0) * Math.PI) / 180;
+      b._pos = [
+        pPos[0] + Math.cos(a) * (b.orbitRadiusMkm || 2),
+        0.35,
+        pPos[2] + Math.sin(a) * (b.orbitRadiusMkm || 2)
+      ];
+    });
+
+    (w.locations || []).forEach(l => {
+      idx.locations.set(l.id, l);
+      if (l.bodyId) {
+        if (!idx.locationsByBody.has(l.bodyId)) idx.locationsByBody.set(l.bodyId, []);
+        idx.locationsByBody.get(l.bodyId).push(l);
+      }
+    });
+
+    (w.shops || []).forEach(s => {
+      idx.shops.set(s.id, s);
+      if (!idx.shopsByLocation.has(s.locationId)) idx.shopsByLocation.set(s.locationId, []);
+      idx.shopsByLocation.get(s.locationId).push(s);
+    });
+
+    (w.components || []).forEach(c => idx.components.set(c.id, c));
+    (w.shipWeapons || []).forEach(x => idx.shipWeapons.set(x.id, x));
+    (w.fpsWeapons || []).forEach(x => idx.fpsWeapons.set(x.id, x));
+    (w.ships || []).forEach(s => idx.ships.set(s.id, s));
+    (w.commodities || []).forEach(c => idx.commodities.set(c.id, c));
+    (w.miningOres || []).forEach(o => idx.ores.set(o.id, o));
+
+    // Keep per-body locations and per-location shops alphabetically sorted
+    for (const [k, list] of idx.locationsByBody.entries()) {
+      idx.locationsByBody.set(k, sortByName(list, x => x.name));
+    }
+    for (const [k, list] of idx.shopsByLocation.entries()) {
+      idx.shopsByLocation.set(k, sortByName(list, x => x.name));
+    }
+  }
+
+  // --- Lookup Helpers ---
+  getSystem(id) { return this.index.systems.get(id) || null; }
+  getBody(id) { return this.index.bodies.get(id) || null; }
+  getLocation(id) { return this.index.locations.get(id) || null; }
+  getShop(id) { return this.index.shops.get(id) || null; }
+  getComponent(id) { return this.index.components.get(id) || null; }
+  getShipWeapon(id) { return this.index.shipWeapons.get(id) || null; }
+  getFpsWeapon(id) { return this.index.fpsWeapons.get(id) || null; }
+  getShip(id) { return this.index.ships.get(id) || null; }
+  getCommodity(id) { return this.index.commodities.get(id) || null; }
+  getOre(id) { return this.index.ores.get(id) || null; }
+
+  getBodyLocations(bodyId) { return this.index.locationsByBody.get(bodyId) || []; }
+  getLocationShops(locId) { return this.index.shopsByLocation.get(locId) || []; }
+
+  getShopInventory(shopId) {
+    const pick = (arr, kind, kindLabel) => sortByName(
+      (arr || [])
+        .map(item => {
+          const offer = (item.soldAt || []).find(o => o.shopId === shopId);
+          return offer ? { ...item, price: offer.price, _kind: kind, _kindLabel: kindLabel } : null;
+        })
+        .filter(Boolean),
+      x => x.name
+    );
+
+    const components = pick(this.world?.components, 'component', 'Teil');
+    const shipWeapons = pick(this.world?.shipWeapons, 'shipWeapon', 'Schiffswaffe');
+    const fpsWeapons = pick(this.world?.fpsWeapons, 'fpsWeapon', 'FPS-Waffe');
+    const ships = pick(this.world?.ships, 'ship', 'Schiff');
+    const all = sortByName([...components, ...shipWeapons, ...fpsWeapons, ...ships], x => x.name);
+
+    return { components, shipWeapons, fpsWeapons, ships, all };
+  }
+
+  getLocationCommodities(locId) {
+    const rows = [];
+    for (const c of (this.world?.commodities || [])) {
+      const m = (c.markets || []).find(x => x.locationId === locId);
+      if (m && (m.buy || m.sell)) {
+        rows.push({
+          id: c.id,
+          name: c.name,
+          category: c.category || 'Commodity',
+          illegal: Boolean(c.illegal),
+          buy: m.buy || null,
+          sell: m.sell || null
+        });
+      }
+    }
+    return sortByName(rows, x => x.name);
+  }
+
+  getLocationSystemPos(loc) {
+    if (!loc) return [0, 0, 0];
+    if (Array.isArray(loc.orbitPos)) return loc.orbitPos;
+    const body = this.getBody(loc.bodyId);
+    return body?._pos || [0, 0, 0];
+  }
+
+  // --- State Mutators ---
+  setViewMode(mode) {
+    this.state.viewMode = mode;
+    if (mode !== 'galaxy' && mode !== 'globe') {
+      this.state.activeSystemId = mode;
+      this.state.globeBodyId = null;
+    }
+    this.emit('view');
+  }
+
+  enterGlobeMode(bodyId) {
+    const body = this.getBody(bodyId);
+    if (!body) return;
+    this.state.viewMode = 'globe';
+    this.state.globeBodyId = bodyId;
+    this.state.activeSystemId = body.systemId;
+    this.state.selected = { kind: 'body', id: bodyId };
+    this.emit('view');
+  }
+
+  exitGlobeMode() {
+    this.setViewMode(this.state.activeSystemId || 'stanton');
+  }
+
+  select(kind, id) {
+    if (!id) return;
+    this.state.selected = { kind, id };
+    this.emit('select');
+  }
+
+  setFinderMode(mode) {
+    this.state.finderMode = mode;
+    this.state.sizeFilter = 'all';
+    this.emit('filter');
+  }
+
+  setSystemFilter(sys) { this.state.systemFilter = sys; this.emit('filter'); }
+  setCaveFilter(val) { this.state.caveFilter = val; this.emit('filter'); }
+  setCompCatFilter(val) { this.state.compCatFilter = val; this.emit('filter'); }
+  setSizeFilter(val) { this.state.sizeFilter = val; this.emit('filter'); }
+  setSwDamageFilter(val) { this.state.swDamageFilter = val; this.emit('filter'); }
+  setFpsClassFilter(val) { this.state.fpsClassFilter = val; this.emit('filter'); }
+
+  toggleAmenity(am) {
+    if (this.state.amenities.has(am)) this.state.amenities.delete(am);
+    else this.state.amenities.add(am);
+    this.emit('filter');
+  }
+
+  setQuery(q) { this.state.query = String(q || '').trim().toLowerCase(); this.emit('filter'); }
+  setLayer(key, enabled) { this.state.layers[key] = Boolean(enabled); this.emit('layer'); }
+
+  resetFilters() {
+    this.state.query = '';
+    this.state.systemFilter = 'all';
+    this.state.amenities.clear();
+    this.state.caveFilter = 'all';
+    this.state.compCatFilter = 'all';
+    this.state.sizeFilter = 'all';
+    this.state.swDamageFilter = 'all';
+    this.state.fpsClassFilter = 'all';
+    this.state.highlight = null;
+    this.emit('filter');
+  }
+
+  clearHighlight() {
+    this.state.highlight = null;
+    this.emit('highlight');
+  }
+
+  // --- Filtering & Smart Pass-Through ---
+  matchesLocationFilter(loc) {
+    const { systemFilter, amenities, caveFilter, query } = this.state;
+    if (systemFilter !== 'all' && loc.systemId !== systemFilter) return false;
+
+    if (loc.category === 'cave') {
+      if (caveFilter === 'none') return false;
+      if (caveFilter !== 'all' && loc.caveType !== caveFilter) return false;
+    }
+
+    for (const am of amenities) {
+      if (am === 'bunker' && loc.category !== 'bunker') return false;
+      else if (am === 'cave' && loc.category !== 'cave') return false;
+      else if (am !== 'bunker' && am !== 'cave' && !(loc.amenities || []).includes(am)) return false;
+    }
+
+    if (query && this.state.finderMode === 'locations') {
+      const bodyName = this.getBody(loc.bodyId)?.name || '';
+      const hay = `${loc.name} ${loc.category} ${loc.systemId} ${bodyName} ${(loc.amenities || []).join(' ')}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  }
+
+  _itemMatchesSystem(soldAt) {
+    if (this.state.systemFilter === 'all') return true;
+    return (soldAt || []).some(o => {
+      const shop = this.getShop(o.shopId);
+      const loc = shop ? this.getLocation(shop.locationId) : null;
+      return loc && loc.systemId === this.state.systemFilter;
+    });
+  }
+
+  getFilteredLocations() {
+    return (this.world?.locations || []).filter(l => this.matchesLocationFilter(l));
+  }
+
+  getGlobeVisibleLocations(bodyId) {
+    return this.getBodyLocations(bodyId).filter(l => l.surface && this.matchesLocationFilter(l));
+  }
+
+  hasActiveLocationFilter() {
+    return (
+      this.state.amenities.size > 0 ||
+      this.state.caveFilter !== 'all' ||
+      (this.state.finderMode === 'locations' && this.state.query.length > 0)
+    );
+  }
+
+  getBodyMatchCounts() {
+    const counts = new Map();
+    if (!this.hasActiveLocationFilter()) return counts;
+    for (const loc of this.getFilteredLocations()) {
+      if (loc.bodyId) counts.set(loc.bodyId, (counts.get(loc.bodyId) || 0) + 1);
+    }
+    return counts;
+  }
+
+  getFinderResults() {
+    if (!this.world) return [];
+    const { finderMode, query, compCatFilter, sizeFilter, swDamageFilter, fpsClassFilter } = this.state;
+    let results = [];
+
+    if (finderMode === 'locations') {
+      results = this.getFilteredLocations().map(l => ({
+        kind: 'location',
+        id: l.id,
+        title: l.name,
+        sub: `${l.systemId.toUpperCase()} • ${l.category.toUpperCase()}${l.bodyId ? ' • ' + (this.getBody(l.bodyId)?.name || '') : ''}`
+      }));
+    } else if (finderMode === 'components') {
+      results = (this.world.components || [])
+        .filter(c => {
+          if (compCatFilter !== 'all' && c.category !== compCatFilter) return false;
+          if (sizeFilter !== 'all' && String(c.size) !== sizeFilter) return false;
+          if (!this._itemMatchesSystem(c.soldAt)) return false;
+          return !query || `${c.name} ${c.category} ${c.class} s${c.size} grade ${c.grade} ${c.manufacturer}`.toLowerCase().includes(query);
+        })
+        .map(c => ({
+          kind: 'component',
+          id: c.id,
+          title: `${c.name} (S${c.size} · Grade ${c.grade})`,
+          sortKey: c.name,
+          sub: `${c.category.replace('_', ' ')} • ${c.class} • ${(c.soldAt || []).length} Händler`
+        }));
+    } else if (finderMode === 'shipWeapons') {
+      results = (this.world.shipWeapons || [])
+        .filter(w => {
+          if (swDamageFilter !== 'all' && w.damageClass !== swDamageFilter) return false;
+          if (sizeFilter !== 'all' && String(w.size) !== sizeFilter) return false;
+          if (!this._itemMatchesSystem(w.soldAt)) return false;
+          return !query || `${w.name} ${w.weaponType} ${w.damageClass} s${w.size} ${w.manufacturer}`.toLowerCase().includes(query);
+        })
+        .map(w => ({
+          kind: 'shipWeapon',
+          id: w.id,
+          title: `${w.name} (S${w.size})`,
+          sortKey: w.name,
+          sub: `${w.weaponType}${w.stats?.dps ? ` • ${fmtNum(w.stats.dps)} DPS` : ''} • ${(w.soldAt || []).length} Händler`
+        }));
+    } else if (finderMode === 'fpsWeapons') {
+      results = (this.world.fpsWeapons || [])
+        .filter(w => {
+          if (fpsClassFilter !== 'all' && w.weaponClass !== fpsClassFilter) return false;
+          if (!this._itemMatchesSystem(w.soldAt)) return false;
+          return !query || `${w.name} ${w.classLabel} ${w.weaponClass} ${w.damageType} ${w.manufacturer}`.toLowerCase().includes(query);
+        })
+        .map(w => ({
+          kind: 'fpsWeapon',
+          id: w.id,
+          title: w.name,
+          sub: `${w.classLabel}${w.stats?.dps ? ` • ${fmtNum(w.stats.dps)} DPS` : ''} • ${w.damageType} • ${(w.soldAt || []).length} Händler`
+        }));
+    } else if (finderMode === 'ships') {
+      results = (this.world.ships || [])
+        .filter(s => {
+          if (!this._itemMatchesSystem(s.soldAt)) return false;
+          return !query || `${s.name} ${s.manufacturer} ${s.role} ${s.size}`.toLowerCase().includes(query);
+        })
+        .map(s => ({
+          kind: 'ship',
+          id: s.id,
+          title: s.name,
+          sub: `${s.manufacturer} • ${s.cargoScu} SCU • QD S${s.qdSize}`
+        }));
+    } else if (finderMode === 'commodities') {
+      results = (this.world.commodities || [])
+        .filter(c => !query || `${c.name} ${c.category}`.toLowerCase().includes(query))
+        .map(c => ({
+          kind: 'commodity',
+          id: c.id,
+          title: c.name,
+          sub: `${c.category} • Ø K ${fmtNum(c.avgBuy)} / V ${fmtNum(c.avgSell)} aUEC`
+        }));
+    } else if (finderMode === 'mining') {
+      results = (this.world.miningOres || [])
+        .filter(o => !query || `${o.name} ${o.method} ${o.instability}`.toLowerCase().includes(query))
+        .map(o => ({
+          kind: 'ore',
+          id: o.id,
+          title: o.name,
+          sub: `${o.method} • ~${fmtNum(o.valuePerScu)} aUEC/SCU • Instab.: ${o.instability}`
+        }));
+    }
+
+    return sortByName(results, r => r.sortKey || r.title);
+  }
+
+  // --- Highlight Actions ---
+  _highlightOffers(soldAt, formatPrice) {
+    const bodyMap = new Map();
+    const locMap = new Map();
+    (soldAt || []).forEach(o => {
+      const shop = this.getShop(o.shopId);
+      const loc = shop ? this.getLocation(shop.locationId) : null;
+      if (!loc) return;
+      const tag = formatPrice(o.price);
+      locMap.set(loc.id, tag);
+      if (loc.bodyId && !bodyMap.has(loc.bodyId)) bodyMap.set(loc.bodyId, tag);
+    });
+    return { bodyMap, locMap };
+  }
+
+  highlightItem(kind, id) {
+    if (kind === 'component') {
+      const c = this.getComponent(id);
+      if (!c) return;
+      const { bodyMap, locMap } = this._highlightOffers(c.soldAt, p => `${fmtNum(p)} aUEC`);
+      this.state.highlight = {
+        title: `${c.name} (S${c.size} · Grade ${c.grade} ${c.class})`,
+        subtitle: `Verfügbar bei ${(c.soldAt || []).length} Händlern`,
+        targetBodyIds: bodyMap,
+        targetLocIds: locMap
+      };
+      this.state.selected = { kind: 'component', id };
+    } else if (kind === 'shipWeapon') {
+      const w = this.getShipWeapon(id);
+      if (!w) return;
+      const { bodyMap, locMap } = this._highlightOffers(w.soldAt, p => `${fmtNum(p)} aUEC`);
+      this.state.highlight = {
+        title: `${w.name} (S${w.size} ${w.weaponType})`,
+        subtitle: `Schiffswaffe • ${(w.soldAt || []).length} Händler markiert`,
+        targetBodyIds: bodyMap,
+        targetLocIds: locMap
+      };
+      this.state.selected = { kind: 'shipWeapon', id };
+    } else if (kind === 'fpsWeapon') {
+      const w = this.getFpsWeapon(id);
+      if (!w) return;
+      const { bodyMap, locMap } = this._highlightOffers(w.soldAt, p => `${fmtNum(p)} aUEC`);
+      this.state.highlight = {
+        title: `${w.name} (${w.classLabel})`,
+        subtitle: `FPS-Waffe (${w.damageType}) • ${(w.soldAt || []).length} Händler markiert`,
+        targetBodyIds: bodyMap,
+        targetLocIds: locMap
+      };
+      this.state.selected = { kind: 'fpsWeapon', id };
+    } else if (kind === 'ship') {
+      const s = this.getShip(id);
+      if (!s) return;
+      const { bodyMap, locMap } = this._highlightOffers(s.soldAt, p => `${fmtNum(p / 1e6, 2)}M aUEC`);
+      this.state.highlight = {
+        title: s.name,
+        subtitle: `${s.manufacturer} • ${s.cargoScu} SCU • ${(s.soldAt || []).length} Händler`,
+        targetBodyIds: bodyMap,
+        targetLocIds: locMap
+      };
+      this.state.selected = { kind: 'ship', id };
+    } else if (kind === 'commodity') {
+      const c = this.getCommodity(id);
+      if (!c) return;
+      const bodyMap = new Map(), locMap = new Map();
+      (c.markets || []).forEach(m => {
+        const loc = this.getLocation(m.locationId);
+        if (!loc) return;
+        const tag = m.buy && m.sell
+          ? `K ${fmtNum(m.buy)} / V ${fmtNum(m.sell)}`
+          : (m.buy ? `K: ${fmtNum(m.buy)}` : `V: ${fmtNum(m.sell)}`);
+        locMap.set(loc.id, tag);
+        if (loc.bodyId) bodyMap.set(loc.bodyId, tag);
+      });
+      this.state.highlight = {
+        title: c.name,
+        subtitle: `${(c.markets || []).length} Handelsmärkte (K = Kauf, V = Verkauf)`,
+        targetBodyIds: bodyMap,
+        targetLocIds: locMap
+      };
+      this.state.selected = { kind: 'commodity', id };
+    } else if (kind === 'ore') {
+      const ore = this.getOre(id);
+      if (!ore) return;
+      const bodyMap = new Map();
+      (this.world?.bodies || []).forEach(b => {
+        const hit = (b.mining || []).find(m => m.oreId === id);
+        if (hit) bodyMap.set(b.id, `${ore.name} ${hit.density}%`);
+      });
+      this.state.highlight = {
+        title: `Mining: ${ore.name}`,
+        subtitle: `${ore.method} • ~${fmtNum(ore.valuePerScu)} aUEC/SCU • ${bodyMap.size} Vorkommen`,
+        targetBodyIds: bodyMap,
+        targetLocIds: new Map()
+      };
+      this.state.selected = { kind: 'ore', id };
+    }
+
+    this.emit('highlight');
+  }
+
+  // --- Routing ---
+  setRoute(patch) {
+    this.state.route = { ...this.state.route, ...patch };
+    this.emit('route');
+  }
+
+  swapRoute() {
+    this.setRoute({
+      startLocId: this.state.route.endLocId,
+      endLocId: this.state.route.startLocId
+    });
+  }
+
+  getNearestOM(latDeg, lonDeg) {
+    const lat = (latDeg * Math.PI) / 180;
+    const lon = (lonDeg * Math.PI) / 180;
+    const v = [Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)];
+    let best = OM_DIRS[0], bestDot = -2;
+    for (const om of OM_DIRS) {
+      const dot = v[0] * om.vec[0] + v[1] * om.vec[1] + v[2] * om.vec[2];
+      if (dot > bestDot) { bestDot = dot; best = om; }
+    }
+    return best.name;
+  }
+
+  computeRouteSummary() {
+    const a = this.getLocation(this.state.route.startLocId);
+    const b = this.getLocation(this.state.route.endLocId);
+    const ship = this.getShip(this.state.route.shipId) || this.world?.ships?.[0] || { name: 'Standard', cargoScu: 46, qdSize: 2 };
+    if (!a || !b) return null;
+
+    const isSameSurface = Boolean(a.bodyId && a.bodyId === b.bodyId && a.surface && b.surface);
+    let surfaceNav = null;
+    if (isSameSurface) {
+      const body = this.getBody(a.bodyId);
+      const R = body?.radiusKm || 300;
+      const lat1 = (a.surface.lat * Math.PI) / 180;
+      const lon1 = (a.surface.lon * Math.PI) / 180;
+      const lat2 = (b.surface.lat * Math.PI) / 180;
+      const lon2 = (b.surface.lon * Math.PI) / 180;
+      const dLat = lat2 - lat1;
+      const dLon = lon2 - lon1;
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+      const distKm = 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      const headingDeg = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+
+      surfaceNav = {
+        bodyName: body?.name || a.bodyId,
+        distKm,
+        headingDeg: Math.round(headingDeg),
+        scmSec: Math.round((distKm * 1000) / 220),
+        navSec: Math.round((distKm * 1000) / 1100),
+        omStart: this.getNearestOM(a.surface.lat, a.surface.lon),
+        omEnd: this.getNearestOM(b.surface.lat, b.surface.lon)
+      };
+    }
+
+    const sameSystem = a.systemId === b.systemId;
+    let distMkm = 0;
+    let jumpGate = null;
+
+    if (sameSystem) {
+      const pA = this.getLocationSystemPos(a);
+      const pB = this.getLocationSystemPos(b);
+      distMkm = Math.hypot(pA[0] - pB[0], pA[1] - pB[1], pA[2] - pB[2]);
+    } else {
+      jumpGate = (this.world?.jumpGates || []).find(
+        jg => (jg.fromSystemId === a.systemId && jg.toSystemId === b.systemId) ||
+              (jg.toSystemId === a.systemId && jg.fromSystemId === b.systemId)
+      ) || null;
+
+      const pA = this.getLocationSystemPos(a);
+      const pB = this.getLocationSystemPos(b);
+      if (jumpGate) {
+        const gA = jumpGate.fromSystemId === a.systemId ? jumpGate.fromPos : jumpGate.toPos;
+        const gB = jumpGate.fromSystemId === b.systemId ? jumpGate.fromPos : jumpGate.toPos;
+        distMkm =
+          Math.hypot(pA[0] - gA[0], pA[1] - gA[1], pA[2] - gA[2]) +
+          Math.hypot(pB[0] - gB[0], pB[1] - gB[1], pB[2] - gB[2]);
+      } else {
+        distMkm = 72.0;
+      }
+    }
+
+    const qdSpeedKms = ship.qdSize === 3 ? 244000 : (ship.qdSize === 2 ? 220000 : 165000);
+    const travelSec = isSameSurface
+      ? surfaceNav.navSec
+      : Math.round((distMkm * 1e6) / qdSpeedKms + (sameSystem ? 14 : 85));
+
+    const trades = [];
+    (this.world?.commodities || []).forEach(c => {
+      const mA = (c.markets || []).find(m => m.locationId === a.id && m.buy);
+      const mB = (c.markets || []).find(m => m.locationId === b.id && m.sell);
+      if (mA && mB && mB.sell > mA.buy) {
+        const profitScu = mB.sell - mA.buy;
+        const investment = mA.buy * (ship.cargoScu || 0);
+        const totalProfit = profitScu * (ship.cargoScu || 0);
+        const roiPct = investment > 0 ? (totalProfit / investment) * 100 : 0;
+        trades.push({ id: c.id, name: c.name, buy: mA.buy, sell: mB.sell, profitScu, totalProfit, roiPct });
+      }
+    });
+    trades.sort((x, y) => y.totalProfit - x.totalProfit);
+
+    let selectedCommodity = null;
+    if (this.state.route.commodityId) {
+      const cmd = this.getCommodity(this.state.route.commodityId);
+      if (cmd) {
+        const mA = (cmd.markets || []).find(m => m.locationId === a.id) || null;
+        const mB = (cmd.markets || []).find(m => m.locationId === b.id) || null;
+        const canTrade = Boolean(mA?.buy && mB?.sell);
+        const profitScu = canTrade ? (mB.sell - mA.buy) : null;
+        const totalProfit = canTrade ? profitScu * (ship.cargoScu || 0) : null;
+        const roiPct = canTrade && mA.buy > 0 ? (profitScu / mA.buy) * 100 : null;
+
+        const bestBuys = (cmd.markets || [])
+          .filter(m => m.buy > 0)
+          .map(m => ({ location: this.getLocation(m.locationId), locationId: m.locationId, price: m.buy }))
+          .filter(x => x.location)
+          .sort((x, y) => x.price - y.price)
+          .slice(0, 3);
+
+        const bestSells = (cmd.markets || [])
+          .filter(m => m.sell > 0)
+          .map(m => ({ location: this.getLocation(m.locationId), locationId: m.locationId, price: m.sell }))
+          .filter(x => x.location)
+          .sort((x, y) => y.price - x.price)
+          .slice(0, 3);
+
+        selectedCommodity = {
+          commodity: cmd,
+          atStart: mA,
+          atEnd: mB,
+          canTrade,
+          profitScu,
+          totalProfit,
+          roiPct,
+          bestBuys,
+          bestSells
+        };
+      }
+    }
+
+    return { start: a, end: b, ship, sameSystem, isSameSurface, surfaceNav, jumpGate, distMkm, travelSec, trades, selectedCommodity };
+  }
+
+  // --- IndexedDB Helpers ---
+  _openIdb() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async _idbGet(key) {
+    const db = await this._openIdb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async _idbSet(key, val) {
+    const db = await this._openIdb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async _idbDelete(key) {
+    const db = await this._openIdb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+}
+
+export function fmtNum(val, dec = 0) {
+  if (val == null || Number.isNaN(Number(val))) return '–';
+  return Number(val).toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+export function fmtDuration(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m > 0 ? `${m}m ${r}s` : `${r}s`;
+}
