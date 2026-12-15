@@ -485,6 +485,72 @@ def probe_wiki_endpoint(path: str, params: Optional[Dict[str, Any]] = None) -> O
     return None
 
 
+
+def _format_patch_version(raw: str) -> str:
+    """Normalisiert API-Buildstrings wie '4.1.1-LIVE.9712345' zu '4.1.1 LIVE'."""
+    s = str(raw or "").strip()
+    if not s:
+        return ""
+    # Strip long numeric build suffix after channel (e.g. -LIVE.9712345 or .9712345)
+    m = re.match(r"^(\d+\.\d+(?:\.\d+)?)(?:[-_\s]?(LIVE|PTU|EPTU|HOTFIX|TECH-PREVIEW))?", s, flags=re.IGNORECASE)
+    if m:
+        ver = m.group(1)
+        ch = (m.group(2) or "LIVE").upper()
+        return f"{ver} {ch}"
+    return s[:24]
+
+
+def fetch_live_game_version(uex_token: Optional[str] = None) -> str:
+    """
+    Ermittelt die aktuellste Star Citizen LIVE-Patch-Version automatisch:
+      1. Star Citizen Wiki API: /game-versions/default bzw. /game-versions
+      2. Fallback: UEX Corp API 2.0: /game_versions
+    """
+    # 1. Star Citizen Wiki API /game-versions/default
+    probed = probe_wiki_endpoint("/game-versions/default")
+    if probed:
+        _, payload = probed
+        obj = payload.get("data", payload) if isinstance(payload, dict) else {}
+        if isinstance(obj, dict):
+            code = extract_text(obj.get("code") or obj.get("version") or obj.get("name"))
+            if code:
+                return _format_patch_version(code)
+
+    # 1b. Star Citizen Wiki API /game-versions (Liste)
+    probed_list = probe_wiki_endpoint("/game-versions", {"limit": 20})
+    if probed_list:
+        _, payload = probed_list
+        rows = payload.get("data", payload) if isinstance(payload, dict) else payload
+        if isinstance(rows, list) and rows:
+            chosen = next((r for r in rows if isinstance(r, dict) and r.get("is_default")), None)
+            if not chosen:
+                chosen = next(
+                    (r for r in rows if isinstance(r, dict) and str(r.get("channel") or "").lower() == "live"),
+                    rows[0],
+                )
+            if isinstance(chosen, dict):
+                code = extract_text(chosen.get("code") or chosen.get("version") or chosen.get("name"))
+                if code:
+                    return _format_patch_version(code)
+
+    # 2. Fallback: UEX Corp API 2.0 /game_versions
+    headers = {"Authorization": f"Bearer {uex_token}"} if uex_token else {}
+    uex_ver = http_get_json(f"{UEX_BASE}/game_versions", headers=headers)
+    if isinstance(uex_ver, dict):
+        data = uex_ver.get("data", uex_ver)
+        if isinstance(data, dict):
+            live = extract_text(data.get("live") or data.get("version") or data.get("ptu"))
+            if live:
+                return _format_patch_version(live)
+        elif isinstance(data, list) and data:
+            first = data[0]
+            live = extract_text(first.get("live") or first.get("version") or first.get("name")) if isinstance(first, dict) else extract_text(first)
+            if live:
+                return _format_patch_version(live)
+
+    return ""
+
+
 def paginate_wiki(
     path: str,
     params: Optional[Dict[str, Any]] = None,
@@ -555,6 +621,7 @@ class WorldBuilder:
         self.world.setdefault("ships", [])
         self.world.setdefault("commodities", [])
         self.world.setdefault("miningOres", [])
+        self.world.setdefault("blueprints", [])
 
         # Fast lookup maps by canonical ID and normalized name
         self.body_by_id = {b["id"]: b for b in self.world["bodies"]}
@@ -574,6 +641,8 @@ class WorldBuilder:
         self.fps_by_norm = {self._norm(w["name"]): w for w in self.world["fpsWeapons"]}
         self.ship_by_norm = {self._norm(s["name"]): s for s in self.world["ships"]}
         self.cmd_by_norm = {self._norm(c["name"]): c for c in self.world["commodities"]}
+        self.ore_by_norm = {self._norm(o["name"]): o for o in self.world["miningOres"]}
+        self.bp_by_norm = {self._norm(bp["name"]): bp for bp in self.world["blueprints"]}
 
     @staticmethod
     def _norm(text: str) -> str:
@@ -1060,6 +1129,220 @@ class WorldBuilder:
 
         return stats
 
+
+    # --- Ingest Wiki Blueprints (Crafting) ---
+    def _extract_bp_ingredients(self, raw_bp: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Extrahiert Zutaten / Ressourcen robust aus flachen oder verschachtelten Blueprint-Strukturen."""
+        collected: List[Dict[str, Any]] = []
+        seen_names: Dict[str, Dict[str, Any]] = {}
+
+        def add_ing(name: str, qty_scu: Optional[float], qty_units: Optional[float], min_qual: Optional[float]) -> None:
+            clean = str(name or "").strip()
+            if not clean:
+                return
+            norm = self._norm(clean)
+            if not norm:
+                return
+            # Match to known mining ore or commodity ID for 3D map highlighting
+            ore_match = self.ore_by_norm.get(norm)
+            cmd_match = self.cmd_by_norm.get(norm)
+            res_id = ore_match["id"] if ore_match else (cmd_match["id"] if cmd_match else None)
+            res_kind = "ore" if ore_match else ("commodity" if cmd_match else None)
+
+            if norm in seen_names:
+                existing = seen_names[norm]
+                if qty_scu and qty_scu > 0:
+                    existing["quantityScu"] = round((existing.get("quantityScu") or 0) + qty_scu, 3)
+                if qty_units and qty_units > 0:
+                    existing["quantityUnits"] = int(round((existing.get("quantityUnits") or 0) + qty_units))
+                if min_qual and (not existing.get("minQuality") or min_qual > existing["minQuality"]):
+                    existing["minQuality"] = int(round(min_qual))
+                return
+
+            item: Dict[str, Any] = {"name": clean}
+            if res_id:
+                item["resourceId"] = res_id
+                item["resourceKind"] = res_kind
+            if qty_scu is not None and qty_scu > 0:
+                item["quantityScu"] = round(qty_scu, 3)
+            elif qty_units is not None and qty_units > 0:
+                item["quantityUnits"] = int(round(qty_units))
+            if min_qual is not None and min_qual > 0:
+                item["minQuality"] = int(round(min_qual))
+            seen_names[norm] = item
+            collected.append(item)
+
+        def walk(node: Any, depth: int = 0) -> None:
+            if depth > 6 or node is None:
+                return
+            if isinstance(node, list):
+                for el in node:
+                    walk(el, depth + 1)
+                return
+            if not isinstance(node, dict):
+                return
+
+            # Check if this node represents a resource/material leaf
+            kind = str(node.get("kind") or node.get("type") or "").lower()
+            res_name = extract_text(
+                node.get("resource_name")
+                or node.get("material_name")
+                or node.get("commodity_name")
+                or node.get("item_name")
+                or node.get("resource")
+                or node.get("material")
+                or node.get("commodity")
+                or (node.get("name") if kind in ("resource", "material", "commodity", "item", "ore", "ingredient", "") else "")
+            )
+            qty_scu = safe_float(
+                node.get("quantity_scu")
+                or node.get("scu")
+                or node.get("amount_scu")
+                or (node.get("quantity") if str(node.get("unit") or "").lower() == "scu" else None)
+            )
+            qty_units = safe_float(
+                node.get("quantity_units")
+                or node.get("count")
+                or node.get("amount")
+                or (node.get("quantity") if qty_scu is None else None)
+            )
+            min_qual = safe_float(node.get("min_quality") or node.get("minimum_quality") or node.get("quality"))
+
+            # Recurse into child containers first if this is a group/tier/slot node
+            child_keys = ("children", "inputs", "ingredients", "requirements", "materials", "resources", "parts", "costs", "items")
+            has_children = any(isinstance(node.get(k), (list, dict)) and node.get(k) for k in child_keys)
+            if has_children:
+                for k in child_keys:
+                    if node.get(k):
+                        walk(node[k], depth + 1)
+                # Only also add self if it explicitly carries a resource_name & quantity
+                if node.get("resource_name") or node.get("material_name"):
+                    add_ing(res_name, qty_scu, qty_units, min_qual)
+            elif res_name and (qty_scu is not None or qty_units is not None or kind in ("resource", "material", "commodity", "ore", "ingredient")):
+                add_ing(res_name, qty_scu, qty_units, min_qual)
+
+        # Inspect top-level ingredient fields & first tier (Tier 1 base recipe)
+        tiers = raw_bp.get("tiers")
+        if isinstance(tiers, list) and tiers:
+            walk(tiers[0], 0)
+        for key in ("ingredients", "requirements", "materials", "resources", "aspects", "costs"):
+            if raw_bp.get(key):
+                walk(raw_bp[key], 0)
+
+        return collected
+
+    def ingest_wiki_blueprints(self, rows: List[Dict[str, Any]]) -> int:
+        added = 0
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            try:
+                out_obj = r.get("output") if isinstance(r.get("output"), dict) else {}
+                name = extract_text(
+                    r.get("output_name")
+                    or out_obj.get("name")
+                    or r.get("name")
+                    or r.get("title")
+                    or r.get("key")
+                )
+                if not name:
+                    continue
+
+                raw_cat = extract_text(
+                    r.get("category_name")
+                    or r.get("category")
+                    or out_obj.get("type")
+                    or out_obj.get("sub_type")
+                    or r.get("type")
+                )
+                comb = f"{name} {raw_cat} {extract_text(r.get('output_class'))}".lower()
+
+                if any(k in comb for k in ("armor", "armour", "helmet", "core", "arms", "legs", "undersuit", "backpack", "clothing", "jacket")):
+                    cat, cat_lbl = "armor", "Rüstung"
+                elif any(k in comb for k in ("weaponpersonal", "rifle", "smg", "lmg", "sniper", "shotgun", "pistol", "revolver", "railgun", "launcher", "fps", "optic", "barrel", "underbarrel", "magazine", "knife")):
+                    cat, cat_lbl = "fps_weapon", "FPS-Waffe"
+                elif any(k in comb for k in ("weapongun", "repeater", "cannon", "gatling", "missile", "torpedo", "turret", "ship weapon", "vehicle weapon")):
+                    cat, cat_lbl = "ship_weapon", "Schiffswaffe"
+                elif any(k in comb for k in ("quantum", "shield", "powerplant", "power plant", "cooler", "thruster", "component")):
+                    cat, cat_lbl = "component", "Komponente"
+                elif any(k in comb for k in ("medpen", "hemozal", "multi-tool", "multitool", "tractor", "maxlift", "medgun", "mining", "gadget", "tool", "salvage", "utility")):
+                    cat, cat_lbl = "utility", "Tool & Utility"
+                else:
+                    cat, cat_lbl = "other", "Sonstiges"
+
+                tiers = r.get("tiers") if isinstance(r.get("tiers"), list) else []
+                t0 = tiers[0] if (tiers and isinstance(tiers[0], dict)) else {}
+
+                craft_sec = safe_int(
+                    r.get("craft_time_seconds")
+                    or r.get("craft_time")
+                    or t0.get("craft_time_seconds")
+                    or t0.get("craft_time"),
+                    0,
+                )
+                is_default = bool(r.get("is_default") or r.get("unlocked_by_default") or r.get("default"))
+                tier_count = len(tiers) if tiers else max(1, safe_int(r.get("tier") or r.get("max_tier"), 1))
+
+                # Unlock / Acquisition info
+                unlock_parts: List[str] = []
+                if is_default:
+                    unlock_parts.append("Standard (ab Start verfügbar)")
+                for uk in ("unlock_source", "obtainable_from", "acquisition", "source", "dismantle"):
+                    val = r.get(uk)
+                    if val:
+                        txt = extract_text(val)
+                        if txt and txt not in unlock_parts:
+                            unlock_parts.append(txt)
+                missions = r.get("missions") or r.get("mission_rewards") or r.get("rewards")
+                if isinstance(missions, list) and missions:
+                    mnames = [extract_text(m) for m in missions[:3] if extract_text(m)]
+                    if mnames:
+                        unlock_parts.append("Missionen: " + ", ".join(mnames))
+                unlock_source = " • ".join(unlock_parts) if unlock_parts else ("Standard (ab Start verfügbar)" if is_default else "Missionen / Reputation / Loot")
+
+                ingredients = self._extract_bp_ingredients(r)
+                mfr = extract_text(r.get("manufacturer") or out_obj.get("manufacturer")) or ""
+                img_url = extract_api_image(r) or extract_api_image(out_obj)
+                desc = extract_text(r.get("description") or out_obj.get("description"))[:260]
+                norm = self._norm(name)
+
+                if norm in self.bp_by_norm:
+                    bp = self.bp_by_norm[norm]
+                    if ingredients:
+                        bp["ingredients"] = ingredients
+                    if craft_sec > 0:
+                        bp["craftTimeSec"] = craft_sec
+                    if img_url and not bp.get("image"):
+                        bp["image"] = img_url
+                    if desc and not bp.get("description"):
+                        bp["description"] = desc
+                    if unlock_source:
+                        bp["unlockSource"] = unlock_source
+                    bp["isDefault"] = is_default
+                    bp["tiers"] = tier_count
+                else:
+                    bp = {
+                        "id": slugify(name, prefix="bp_"),
+                        "name": name,
+                        "category": cat,
+                        "categoryLabel": cat_lbl,
+                        "manufacturer": mfr,
+                        "isDefault": is_default,
+                        "tiers": tier_count,
+                        "craftTimeSec": craft_sec,
+                        "unlockSource": unlock_source,
+                        "ingredients": ingredients,
+                        "image": img_url or None,
+                        "description": desc or f"Crafting-Blueprint ({cat_lbl}) aus Star Citizen.",
+                    }
+                    self.world["blueprints"].append(bp)
+                    self.bp_by_norm[norm] = bp
+                    added += 1
+            except Exception as exc:
+                print(f"    [Warnung Blueprint übersprungen] {r.get('name') or r.get('output_name')}: {exc}")
+        return added
+
+
     # --- Ingest UEX Corp API 2.0 Live Prices (Commodities, Items/Weapons, Ships) ---
     def ingest_uex(self, token: Optional[str]) -> Dict[str, int]:
         headers = {"Authorization": f"Bearer {token}"} if token else {}
@@ -1201,6 +1484,7 @@ class WorldBuilder:
         targets.extend(self.world.get("ships", []))
         targets.extend(self.world.get("commodities", []))
         targets.extend(self.world.get("miningOres", []))
+        targets.extend(self.world.get("blueprints", []))
         targets.extend([
             l for l in self.world.get("locations", [])
             if l.get("category") in ("city", "station", "lagrange", "prison")
@@ -1291,6 +1575,10 @@ def main() -> int:
             f"+{tot_items['shipWeapons']} Schiffswaffen, +{tot_items['fpsWeapons']} FPS-Waffen"
         )
 
+        bp_rows = paginate_wiki("/blueprints", {"limit": 100}, max_pages=args.max_pages, label="Blueprints")
+        added_bps = builder.ingest_wiki_blueprints(bp_rows)
+        print(f"    -> +{added_bps} neue Blueprints integriert (gesamt: {len(builder.world['blueprints'])})")
+
     if args.only in ("all", "uex"):
         print("\n=== 2/2 UEX CORP API 2.0 (LIVE-PREISE) ===")
         uex_stats = builder.ingest_uex(args.uex_token or None)
@@ -1305,8 +1593,16 @@ def main() -> int:
         matched_imgs = builder.enrich_thumbnails(scope=args.images, thumb_size=args.thumb_size, refresh=args.refresh_images)
         print(f"    -> +{matched_imgs} niedrig aufgelöste Vorschaubilder ({args.thumb_size}px) zugeordnet")
 
+    # Aktuellen LIVE-Patch automatisch abfragen (Wiki API / UEX Fallback)
+    live_patch = fetch_live_game_version(args.uex_token or None)
+    if live_patch:
+        builder.world["meta"]["gameVersion"] = live_patch
+        print(f"\n[+] Aktueller LIVE-Patch erkannt: {live_patch}")
+    elif not builder.world["meta"].get("gameVersion"):
+        builder.world["meta"]["gameVersion"] = "4.x LIVE"
+
     # Update metadata & write atomically
-    builder.world["meta"]["schemaVersion"] = "1.3.0"
+    builder.world["meta"]["schemaVersion"] = "1.4.0"
     builder.world["meta"]["generatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     out_dir = os.path.dirname(args.out)
@@ -1323,7 +1619,8 @@ def main() -> int:
     print(
         f"Bestand: {len(w['bodies'])} Planeten/Monde | {len(w['locations'])} Orte/POIs | "
         f"{len(w['shops'])} Shops | {len(w['ships'])} Schiffe | {len(w['components'])} Komponenten | "
-        f"{len(w['shipWeapons'])} Schiffswaffen | {len(w['fpsWeapons'])} FPS-Waffen | {len(w['commodities'])} Waren"
+        f"{len(w['shipWeapons'])} Schiffswaffen | {len(w['fpsWeapons'])} FPS-Waffen | "
+        f"{len(w['blueprints'])} Blueprints | {len(w['commodities'])} Waren | Patch: {w['meta'].get('gameVersion')}"
     )
     return 0
 

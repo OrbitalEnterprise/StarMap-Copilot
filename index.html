@@ -76,8 +76,9 @@
           <button class="seg-btn" data-action="finder-mode" data-mode="ships">Schiffe</button>
           <button class="seg-btn" data-action="finder-mode" data-mode="commodities">Waren</button>
           <button class="seg-btn span-2" data-action="finder-mode" data-mode="shipWeapons">Schiffswaffen</button>
-          <button class="seg-btn" data-action="finder-mode" data-mode="fpsWeapons">FPS</button>
-          <button class="seg-btn" data-action="finder-mode" data-mode="mining">Mining</button>
+          <button class="seg-btn span-2" data-action="finder-mode" data-mode="fpsWeapons">FPS-Waffen</button>
+          <button class="seg-btn span-2" data-action="finder-mode" data-mode="mining">Mining</button>
+          <button class="seg-btn span-2" data-action="finder-mode" data-mode="blueprints">Blueprints</button>
         </div>
 
         <div class="search-row" style="margin-top:8px;">
@@ -155,6 +156,26 @@
           <button class="chip" data-action="fps-class" data-val="shotgun">Shotgun</button>
           <button class="chip" data-action="fps-class" data-val="pistol">Pistole</button>
           <button class="chip" data-action="fps-class" data-val="heavy">Schwer / Tool</button>
+        </div>
+      </div>
+
+      <!-- SUB-FILTER: BLUEPRINTS -->
+      <div class="section hidden" id="bpFilterSection">
+        <div class="section-title"><span>Blueprint-Kategorie</span></div>
+        <div class="chip-grid" style="margin-bottom:8px;">
+          <button class="chip active" data-action="bp-cat" data-val="all">Alle</button>
+          <button class="chip" data-action="bp-cat" data-val="fps_weapon">FPS-Waffen</button>
+          <button class="chip" data-action="bp-cat" data-val="armor">Rüstung</button>
+          <button class="chip" data-action="bp-cat" data-val="ship_weapon">Schiffswaffen</button>
+          <button class="chip" data-action="bp-cat" data-val="component">Teile</button>
+          <button class="chip" data-action="bp-cat" data-val="utility">Tools</button>
+          <button class="chip" data-action="bp-cat" data-val="other">Sonstige</button>
+        </div>
+        <div class="section-title"><span>Freischaltung</span></div>
+        <div class="seg-row">
+          <button class="seg-btn active" data-action="bp-unlock" data-val="all">Alle</button>
+          <button class="seg-btn" data-action="bp-unlock" data-val="default">Standard</button>
+          <button class="seg-btn" data-action="bp-unlock" data-val="unlockable">Freischaltbar</button>
         </div>
       </div>
 

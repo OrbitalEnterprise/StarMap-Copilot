@@ -4,7 +4,7 @@
  * - App-Shell (HTML, CSS, JS, Icons): Stale-While-Revalidate -> sofortiger Start + Hintergrund-Update
  */
 
-const CACHE_NAME = 'starmap-copilot-v1.5';
+const CACHE_NAME = 'starmap-copilot-v1.6';
 const APP_SHELL = [
   './',
   './index.html',
