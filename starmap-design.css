@@ -1559,3 +1559,88 @@ input[type="range"] {
     gap: 8px;
   }
 }
+
+/* ==========================================================================
+   AUDIO PLAYER & LIVE LANGUAGE TOGGLE (PAKET C)
+   ========================================================================== */
+.hud-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hud-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.music-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 7px 2px 3px;
+  background: rgba(11, 21, 28, 0.72);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.music-control .btn-icon {
+  padding: 3px 7px;
+  font-size: 10.5px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.music-control .btn-icon.is-playing {
+  background: rgba(53, 182, 236, 0.22);
+  border-color: var(--sc-sky);
+  color: var(--sc-sky);
+  box-shadow: var(--glow-sky-sm);
+}
+
+.music-slider {
+  width: 58px !important;
+  height: 4px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--sc-sky);
+  cursor: pointer;
+}
+
+.lang-btn {
+  padding: 5px 8px;
+  font-size: 10.5px;
+  color: var(--sc-muted);
+}
+
+.lang-btn strong {
+  color: var(--sc-sky);
+}
+
+.lang-sep {
+  opacity: 0.45;
+  margin: 0 2px;
+}
+
+@media (max-width: 760px) {
+  .hud-brand-row {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .music-control {
+    padding: 2px 5px 2px 2px;
+    gap: 4px;
+  }
+  .music-slider {
+    width: 44px !important;
+  }
+  .music-control .btn-icon,
+  .lang-btn {
+    padding: 3px 6px;
+    font-size: 9.5px;
+  }
+}

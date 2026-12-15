@@ -1,16 +1,18 @@
 /**
- * sw.js — Service Worker für STARMAP // CITIZEN (PWA & Offline-Support)
+ * sw.js — Service Worker für StarMap Copilot (PWA & Offline-Support)
  * - JSON-Daten (data/world.json, data/custom-images.json): Network-First -> immer frisch nach Nacht-Sync!
  * - App-Shell (HTML, CSS, JS, Icons): Stale-While-Revalidate -> sofortiger Start + Hintergrund-Update
  */
 
-const CACHE_NAME = 'starmap-copilot-v1.6';
+const CACHE_NAME = 'starmap-copilot-v1.7';
 const APP_SHELL = [
   './',
   './index.html',
   './starmap-design.css',
   './manifest.json',
   './js/main.js',
+  './js/i18n.js',
+  './js/audio.js',
   './js/media.js',
   './js/store.js',
   './js/map-engine.js',
@@ -42,7 +44,6 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Only handle same-origin requests; let external image CDNs pass straight through
   if (url.origin !== self.location.origin) return;
 
   // Network-First for dynamic world & custom image JSON snapshots
@@ -60,6 +61,9 @@ self.addEventListener('fetch', event => {
     );
     return;
   }
+
+  // Let large audio streams pass straight to network (range requests)
+  if (url.pathname.match(/\.(mp3|ogg|wav)$/i)) return;
 
   // Stale-While-Revalidate for static app shell & local assets
   event.respondWith(

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 build_portable.py — Erzeugt eine eigenständige starmap-portable.html für Doppelklick (file://)
-Bündelt starmap-design.css, js/media.js, js/store.js, js/map-engine.js, js/ui.js, js/main.js
-und bettet (falls vorhanden) data/world.json sowie data/custom-images.json direkt ein.
+Bündelt starmap-design.css, js/i18n.js, js/audio.js, js/media.js, js/store.js, js/map-engine.js,
+js/ui.js, js/main.js sowie data/world.json und data/custom-images.json.
 
 Verwendung:
   python build_portable.py
@@ -33,6 +33,8 @@ def strip_es_module_syntax(js_code: str) -> str:
 def main() -> int:
     _, html = read_first_existing(["index.html"])
     _, css = read_first_existing(["starmap-design.css"])
+    _, i18n_js = read_first_existing(["js/i18n.js", "i18n.js"])
+    _, audio_js = read_first_existing(["js/audio.js", "audio.js"])
     _, media_js = read_first_existing(["js/media.js", "media.js"])
     _, store_js = read_first_existing(["js/store.js", "store.js"])
     _, engine_js = read_first_existing(["js/map-engine.js", "map-engine.js"])
@@ -63,23 +65,13 @@ def main() -> int:
             break
 
     store_clean = strip_es_module_syntax(store_js)
-    if "__EMBEDDED_WORLD__" not in store_clean:
-        embedded_hook = """    // 1b. Check embedded snapshot (portable single-file build)
-    if (typeof window !== 'undefined' && window.__EMBEDDED_WORLD__ && window.__EMBEDDED_WORLD__.systems) {
-      this.setWorldData(window.__EMBEDDED_WORLD__, window.__EMBEDDED_WORLD_SOURCE__ || 'Portable-Snapshot', false);
-      return;
-    }
-"""
-        store_clean = store_clean.replace(
-            "for (const url of ['./data/world.json', './world.json'])",
-            embedded_hook.strip() + "\n    for (const url of ['./data/world.json', './world.json'])",
-            1,
-        )
 
     bundled_js = "\n\n// ==========================================================================\n".join([
         "(function () {",
         "'use strict';",
         "\n".join(embed_chunks),
+        "// --- MODULE: i18n.js ---\n" + strip_es_module_syntax(i18n_js),
+        "// --- MODULE: audio.js ---\n" + strip_es_module_syntax(audio_js),
         "// --- MODULE: media.js ---\n" + strip_es_module_syntax(media_js),
         "// --- MODULE: store.js ---\n" + store_clean,
         "// --- MODULE: map-engine.js ---\n" + strip_es_module_syntax(engine_js),
