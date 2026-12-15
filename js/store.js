@@ -39,7 +39,8 @@ const FALLBACK_WORLD = {
   fpsWeapons: [{ id: 'fps_p4ar', name: 'P4-AR Rifle', weaponClass: 'assault_rifle', classLabel: 'Sturmgewehr', damageType: 'Ballistic', manufacturer: 'Behring', stats: { damage: 14.5, dps: 157, rangeM: 50, muzzleVelocityMs: 720, rpm: 650, magSize: 30 }, soldAt: [{ shopId: 'shop_cubby_blast', price: 4650 }] }],
   ships: [{ id: 'ship_cutlass_black', name: 'Cutlass Black', manufacturer: 'Drake Interplanetary', role: 'Medium Freight', size: 'Medium', crew: '1–2', cargoScu: 46, qdSize: 2, soldAt: [] }],
   commodities: [{ id: 'cmd_gold', name: 'Gold', category: 'Metals', illegal: false, avgBuy: 6120, avgSell: 7480, markets: [{ locationId: 'loc_orison', buy: 6100, sell: null }, { locationId: 'loc_area18', buy: null, sell: 7490 }] }],
-  miningOres: [{ id: 'beryl', name: 'Beryl', method: 'Ship', valuePerScu: 2840, instability: 'Niedrig' }]
+  miningOres: [{ id: 'beryl', name: 'Beryl', method: 'Ship', valuePerScu: 2840, instability: 'Niedrig' }],
+  blueprints: [{ id: 'bp_p4ar_rifle', name: 'P4-AR Rifle', category: 'fps_weapon', categoryLabel: 'FPS-Waffe', manufacturer: 'Behring', isDefault: true, tiers: 3, craftTimeSec: 45, unlockSource: 'Standard (ab Start verfügbar)', ingredients: [{ name: 'Beryl', resourceId: 'beryl', resourceKind: 'ore', quantityScu: 0.25, minQuality: 300 }], description: 'Standard-Blueprint (Fallback).' }]
 };
 
 const OM_DIRS = [
@@ -79,6 +80,7 @@ export class StarmapStore {
       ships: new Map(),
       commodities: new Map(),
       ores: new Map(),
+      blueprints: new Map(),
       locationsByBody: new Map(),
       shopsByLocation: new Map()
     };
@@ -95,6 +97,8 @@ export class StarmapStore {
       sizeFilter: 'all',         // 'all' | '1' | '2' | '3' | '4' | '5'
       swDamageFilter: 'all',     // 'all' | 'laser' | 'ballistic' | 'distortion' | 'missile'
       fpsClassFilter: 'all',     // 'all' | 'assault_rifle' | 'smg' | 'lmg' | 'sniper' | 'shotgun' | 'pistol' | 'heavy'
+      bpCatFilter: 'all',        // 'all' | 'fps_weapon' | 'armor' | 'ship_weapon' | 'component' | 'utility' | 'other'
+      bpUnlockFilter: 'all',     // 'all' | 'default' | 'unlockable'
       query: '',
       layers: {
         grid: true,
@@ -183,6 +187,7 @@ export class StarmapStore {
     data.commodities = Array.isArray(data.commodities) ? data.commodities : [];
     data.miningOres = Array.isArray(data.miningOres) ? data.miningOres : [];
     data.shops = Array.isArray(data.shops) ? data.shops : [];
+    data.blueprints = Array.isArray(data.blueprints) ? data.blueprints : [];
 
     this.world = data;
     this.dataSource = sourceLabel;
@@ -324,6 +329,7 @@ export class StarmapStore {
     (w.ships || []).forEach(s => idx.ships.set(s.id, s));
     (w.commodities || []).forEach(c => idx.commodities.set(c.id, c));
     (w.miningOres || []).forEach(o => idx.ores.set(o.id, o));
+    (w.blueprints || []).forEach(bp => idx.blueprints.set(bp.id, bp));
 
     // Keep per-body locations and per-location shops alphabetically sorted
     for (const [k, list] of idx.locationsByBody.entries()) {
@@ -345,6 +351,7 @@ export class StarmapStore {
   getShip(id) { return this.index.ships.get(id) || null; }
   getCommodity(id) { return this.index.commodities.get(id) || null; }
   getOre(id) { return this.index.ores.get(id) || null; }
+  getBlueprint(id) { return this.index.blueprints.get(id) || null; }
 
   getBodyLocations(bodyId) { return (this.index.locationsByBody.get(bodyId) || []).filter(l => !isPlaceholderName(l.name)); }
   getLocationShops(locId) { return this.index.shopsByLocation.get(locId) || []; }
@@ -438,6 +445,8 @@ export class StarmapStore {
   setSizeFilter(val) { this.state.sizeFilter = val; this.emit('filter'); }
   setSwDamageFilter(val) { this.state.swDamageFilter = val; this.emit('filter'); }
   setFpsClassFilter(val) { this.state.fpsClassFilter = val; this.emit('filter'); }
+  setBpCatFilter(val) { this.state.bpCatFilter = val; this.emit('filter'); }
+  setBpUnlockFilter(val) { this.state.bpUnlockFilter = val; this.emit('filter'); }
 
   toggleAmenity(am) {
     if (this.state.amenities.has(am)) this.state.amenities.delete(am);
@@ -457,6 +466,8 @@ export class StarmapStore {
     this.state.sizeFilter = 'all';
     this.state.swDamageFilter = 'all';
     this.state.fpsClassFilter = 'all';
+    this.state.bpCatFilter = 'all';
+    this.state.bpUnlockFilter = 'all';
     this.state.highlight = null;
     this.emit('filter');
   }
@@ -527,7 +538,7 @@ export class StarmapStore {
 
   getFinderResults() {
     if (!this.world) return [];
-    const { finderMode, query, compCatFilter, sizeFilter, swDamageFilter, fpsClassFilter } = this.state;
+    const { finderMode, query, compCatFilter, sizeFilter, swDamageFilter, fpsClassFilter, bpCatFilter, bpUnlockFilter } = this.state;
     let results = [];
 
     if (finderMode === 'locations') {
@@ -614,6 +625,27 @@ export class StarmapStore {
           title: o.name,
           sub: `${o.method} • ~${fmtNum(o.valuePerScu)} aUEC/SCU • Instab.: ${o.instability}`
         }));
+    } else if (finderMode === 'blueprints') {
+      results = (this.world.blueprints || [])
+        .filter(bp => {
+          if (isPlaceholderName(bp.name)) return false;
+          if (bpCatFilter !== 'all' && bp.category !== bpCatFilter) return false;
+          if (bpUnlockFilter === 'default' && !bp.isDefault) return false;
+          if (bpUnlockFilter === 'unlockable' && bp.isDefault) return false;
+          if (!query) return true;
+          const ingText = (bp.ingredients || []).map(x => x.name).join(' ');
+          return `${bp.name} ${bp.categoryLabel || ''} ${bp.category || ''} ${bp.manufacturer || ''} ${bp.unlockSource || ''} ${ingText}`.toLowerCase().includes(query);
+        })
+        .map(bp => {
+          const ingCount = (bp.ingredients || []).length;
+          const unlockTag = bp.isDefault ? 'Standard' : 'Freischaltbar';
+          return {
+            kind: 'blueprint',
+            id: bp.id,
+            title: bp.name,
+            sub: `${bp.categoryLabel || 'Blueprint'} • ${unlockTag}${bp.craftTimeSec ? ` • ${fmtDuration(bp.craftTimeSec)}` : ''}${ingCount ? ` • ${ingCount} Mat.` : ''}`
+          };
+        });
     }
 
     return sortByName(results, r => r.sortKey || r.title);
@@ -714,6 +746,43 @@ export class StarmapStore {
         targetLocIds: new Map()
       };
       this.state.selected = { kind: 'ore', id };
+    } else if (kind === 'blueprint') {
+      const bp = this.getBlueprint(id);
+      if (!bp) return;
+      const bodyMap = new Map();
+      const locMap = new Map();
+      const matchedOres = [];
+      (bp.ingredients || []).forEach(ing => {
+        const normName = String(ing.name || '').toLowerCase();
+        const ore = (ing.resourceKind === 'ore' && ing.resourceId)
+          ? this.getOre(ing.resourceId)
+          : (this.world?.miningOres || []).find(o => o.name.toLowerCase() === normName);
+        if (ore) {
+          matchedOres.push(ore.name);
+          (this.world?.bodies || []).forEach(b => {
+            const hit = (b.mining || []).find(m => m.oreId === ore.id);
+            if (hit && !bodyMap.has(b.id)) bodyMap.set(b.id, `${ore.name} ${hit.density}%`);
+          });
+        }
+        const cmd = (ing.resourceKind === 'commodity' && ing.resourceId)
+          ? this.getCommodity(ing.resourceId)
+          : (this.world?.commodities || []).find(c => c.name.toLowerCase() === normName);
+        if (cmd) {
+          (cmd.markets || []).filter(m => m.buy > 0).forEach(m => {
+            const loc = this.getLocation(m.locationId);
+            if (loc && !locMap.has(loc.id)) locMap.set(loc.id, `K: ${fmtNum(m.buy)}`);
+          });
+        }
+      });
+      this.state.highlight = {
+        title: `Blueprint: ${bp.name}`,
+        subtitle: matchedOres.length
+          ? `Rohstoffe (${[...new Set(matchedOres)].join(', ')}) auf ${bodyMap.size} Planeten/Monden markiert`
+          : `${bp.categoryLabel || 'Blueprint'} • ${bp.unlockSource || ''}`,
+        targetBodyIds: bodyMap,
+        targetLocIds: locMap
+      };
+      this.state.selected = { kind: 'blueprint', id };
     }
 
     this.emit('highlight');

@@ -352,6 +352,19 @@ function buildOreSvg(ore) {
   return wrapWideHoloSvg(glyph, 'ORE');
 }
 
+
+// --- 9. Crafting Blueprints ---
+function buildBlueprintSvg(bp) {
+  const glyph = `
+    <rect x="14" y="10" width="56" height="42" rx="2" fill="rgba(28,77,110,0.45)" stroke="#35b6ec" stroke-width="1.5"/>
+    <path d="M14 21 H70 M14 31 H70 M14 41 H70 M28 10 V52 M42 10 V52 M56 10 V52" stroke="#35b6ec" stroke-opacity="0.22" stroke-width="0.8"/>
+    <polygon points="42,16 55,24 55,38 42,46 29,38 29,24" fill="rgba(53,182,236,0.16)" stroke="#ebebeb" stroke-width="1.4"/>
+    <circle cx="42" cy="31" r="5" fill="none" stroke="#35b6ec" stroke-width="1.4"/>
+    <line x1="22" y1="31" x2="29" y2="31" stroke="#9bc3d1" stroke-width="1.1"/>
+    <line x1="55" y1="31" x2="62" y2="31" stroke="#9bc3d1" stroke-width="1.1"/>`;
+  return wrapWideHoloSvg(glyph, bp?.tiers ? `BP·T${bp.tiers}` : 'BP');
+}
+
 function wrapWideHoloSvg(inner, cornerTag = '') {
   return `<svg viewBox="0 0 84 62" class="holo-svg" aria-hidden="true">
     <path d="M4 12 V4 H12 M72 4 H80 V12 M80 50 V58 H72 M12 58 H4 V50" fill="none" stroke="#35b6ec" stroke-width="1.2" stroke-opacity="0.55"/>
@@ -372,6 +385,7 @@ export function getFallbackSvg(kind, entity) {
   if (kind === 'component') return buildComponentSvg(entity);
   if (kind === 'commodity') return buildCommoditySvg(entity);
   if (kind === 'ore') return buildOreSvg(entity);
+  if (kind === 'blueprint') return buildBlueprintSvg(entity);
   return buildSystemSvg(entity);
 }
 
@@ -382,7 +396,7 @@ export function getFallbackSvg(kind, entity) {
  */
 export function renderEntityMedia(kind, entity, resolvedImageUrl, hasCustomOverride = false) {
   const isRound = kind === 'body' || kind === 'system';
-  const fitMode = (kind === 'shipWeapon' || kind === 'fpsWeapon' || kind === 'component') ? 'contain' : 'cover';
+  const fitMode = (kind === 'shipWeapon' || kind === 'fpsWeapon' || kind === 'component' || kind === 'blueprint') ? 'contain' : 'cover';
   const svgHtml = getFallbackSvg(kind, entity);
   const id = entity?.id || '';
   const alt = entity?.name || kind;

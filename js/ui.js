@@ -57,6 +57,7 @@ export class StarmapUI {
       compFilterSection: document.getElementById('compFilterSection'),
       swFilterSection: document.getElementById('swFilterSection'),
       fpsFilterSection: document.getElementById('fpsFilterSection'),
+      bpFilterSection: document.getElementById('bpFilterSection'),
       sizeFilterSection: document.getElementById('sizeFilterSection'),
       hlBanner: document.getElementById('activeHighlightBanner'),
       hlTitle: document.getElementById('highlightTitle'),
@@ -137,6 +138,14 @@ export class StarmapUI {
         this.store.setSwDamageFilter(target.dataset.val);
       } else if (act === 'fps-class') {
         this.store.setFpsClassFilter(target.dataset.val);
+      } else if (act === 'bp-cat') {
+        this.store.setBpCatFilter(target.dataset.val);
+      } else if (act === 'bp-unlock') {
+        this.store.setBpUnlockFilter(target.dataset.val);
+      } else if (act === 'inspect-ore') {
+        this.store.highlightItem('ore', target.dataset.id);
+        this.switchTab('tabInspector');
+        this.openRightPanel();
       } else if (act === 'reset-filters') {
         this.el.searchInput.value = '';
         this.store.resetFilters();
@@ -354,6 +363,7 @@ export class StarmapUI {
     this.el.compFilterSection.classList.toggle('hidden', m !== 'components');
     this.el.swFilterSection.classList.toggle('hidden', m !== 'shipWeapons');
     this.el.fpsFilterSection.classList.toggle('hidden', m !== 'fpsWeapons');
+    this.el.bpFilterSection.classList.toggle('hidden', m !== 'blueprints');
     this.el.sizeFilterSection.classList.toggle('hidden', m !== 'components' && m !== 'shipWeapons');
 
     // Placeholder hint matching current mode
@@ -364,7 +374,8 @@ export class StarmapUI {
       fpsWeapons: 'z. B. P4-AR, FS-9, Karna, P6-LR, Coda, MaxLift…',
       ships: 'z. B. Cutlass Black, C2 Hercules, Prospector, Zeus…',
       commodities: 'z. B. Gold, Beryl, RMC, Stileron, Laranite…',
-      mining: 'z. B. Quantainium, Hadanite, Janalite, Stileron…'
+      mining: 'z. B. Quantainium, Hadanite, Janalite, Stileron…',
+      blueprints: 'z. B. P4-AR, Morozov, XL-1, Stileron, Quantainium…'
     };
     this.el.searchInput.placeholder = placeholders[m] || 'Suchen…';
 
@@ -375,6 +386,8 @@ export class StarmapUI {
     document.querySelectorAll('[data-action="size-filter"]').forEach(c => c.classList.toggle('active', c.dataset.val === s.sizeFilter));
     document.querySelectorAll('[data-action="sw-damage"]').forEach(c => c.classList.toggle('active', c.dataset.val === s.swDamageFilter));
     document.querySelectorAll('[data-action="fps-class"]').forEach(c => c.classList.toggle('active', c.dataset.val === s.fpsClassFilter));
+    document.querySelectorAll('[data-action="bp-cat"]').forEach(c => c.classList.toggle('active', c.dataset.val === s.bpCatFilter));
+    document.querySelectorAll('[data-action="bp-unlock"]').forEach(c => c.classList.toggle('active', c.dataset.val === s.bpUnlockFilter));
 
     if (s.highlight) {
       this.el.hlTitle.textContent = s.highlight.title;
@@ -430,6 +443,7 @@ export class StarmapUI {
     else if (sel.kind === 'ship') this._renderItemInspector(box, this.store.getShip(sel.id), 'Raumschiff', 'ship');
     else if (sel.kind === 'commodity') this._renderCommodityInspector(box, this.store.getCommodity(sel.id));
     else if (sel.kind === 'ore') this._renderOreInspector(box, this.store.getOre(sel.id));
+    else if (sel.kind === 'blueprint') this._renderBlueprintInspector(box, this.store.getBlueprint(sel.id));
   }
 
   _renderBodyInspector(box, b) {
@@ -717,6 +731,101 @@ export class StarmapUI {
     `;
   }
 
+  _renderBlueprintInspector(box, bp) {
+    if (!bp) return;
+    const ings = bp.ingredients || [];
+
+    const ingRows = ings.map(ing => {
+      const normName = String(ing.name || '').toLowerCase();
+      const ore = (ing.resourceKind === 'ore' && ing.resourceId)
+        ? this.store.getOre(ing.resourceId)
+        : (this.store.world?.miningOres || []).find(o => o.name.toLowerCase() === normName);
+      const cmd = (ing.resourceKind === 'commodity' && ing.resourceId)
+        ? this.store.getCommodity(ing.resourceId)
+        : (this.store.world?.commodities || []).find(c => c.name.toLowerCase() === normName);
+
+      const clickAttr = ore
+        ? `style="cursor:pointer" data-action="inspect-ore" data-id="${esc(ore.id)}"`
+        : (cmd ? `style="cursor:pointer" data-action="inspect-commodity" data-id="${esc(cmd.id)}"` : '');
+
+      const qtyText = ing.quantityScu != null
+        ? `${fmtNum(ing.quantityScu, ing.quantityScu < 1 ? 2 : 1)} SCU`
+        : (ing.quantityUnits != null ? `${fmtNum(ing.quantityUnits)}×` : '–');
+
+      return `<tr ${clickAttr}>
+        <td><strong>${esc(ing.name)}</strong>${ore ? ' <span class="badge badge-sky">Mining</span>' : (cmd ? ' <span class="badge badge-deep">Handel</span>' : '')}</td>
+        <td class="num price-tag">${qtyText}</td>
+        <td class="num">${ing.minQuality ? `≥ ${fmtNum(ing.minQuality)}` : '–'}</td>
+      </tr>`;
+    }).join('');
+
+    // Gather best mining planets/moons for all matched ore ingredients
+    const planetMap = new Map();
+    ings.forEach(ing => {
+      const normName = String(ing.name || '').toLowerCase();
+      const ore = (ing.resourceKind === 'ore' && ing.resourceId)
+        ? this.store.getOre(ing.resourceId)
+        : (this.store.world?.miningOres || []).find(o => o.name.toLowerCase() === normName);
+      if (!ore) return;
+      (this.store.world?.bodies || []).forEach(b => {
+        const hit = (b.mining || []).find(m => m.oreId === ore.id);
+        if (hit) {
+          if (!planetMap.has(b.id)) planetMap.set(b.id, { body: b, ores: [], maxDensity: 0 });
+          const rec = planetMap.get(b.id);
+          rec.ores.push(`${ore.name} ${hit.density}%`);
+          rec.maxDensity = Math.max(rec.maxDensity, hit.density);
+        }
+      });
+    });
+    const bestPlanets = [...planetMap.values()]
+      .sort((a, b) => (b.ores.length - a.ores.length) || (b.maxDensity - a.maxDensity))
+      .slice(0, 6);
+
+    const planetsHtml = bestPlanets.length
+      ? `<div class="section-title" style="margin-top:12px;"><span>Rohstoff-Fundorte (${bestPlanets.length})</span><span class="section-meta">Klick = 3D-Globus</span></div>
+         ${bestPlanets.map(p => `
+           <div class="info-card" style="cursor:pointer" data-action="enter-globe" data-id="${esc(p.body.id)}">
+             <div class="info-card-head">
+               <span class="info-card-title">${esc(p.body.name)} (${p.body.systemId.toUpperCase()})</span>
+               <span class="price-tag">${p.ores.length} Erz${p.ores.length > 1 ? 'e' : ''}</span>
+             </div>
+             <div class="info-card-meta">${esc(p.ores.join(' • '))}</div>
+           </div>`).join('')}`
+      : '';
+
+    box.innerHTML = `
+      <div class="entity-hero">
+        ${this._mediaHtml('blueprint', bp)}
+        <div style="min-width:0; flex:1;">
+          <div class="entity-title">${esc(bp.name)}</div>
+          <div class="entity-breadcrumb">BLUEPRINT • ${(bp.categoryLabel || 'Crafting').toUpperCase()}${bp.manufacturer ? ' • ' + esc(bp.manufacturer) : ''}</div>
+          <span class="entity-id-tag">ID: ${esc(bp.id)}</span>
+          <div class="badge-row">
+            <span class="badge ${bp.isDefault ? 'badge-sky' : 'badge-deep'}">${bp.isDefault ? 'Standard-Blueprint' : 'Freischaltbar'}</span>
+            ${bp.tiers ? `<span class="badge badge-muted">Tier 1–${bp.tiers}</span>` : ''}
+            ${bp.craftTimeSec ? `<span class="badge badge-muted">⏱ ${fmtDuration(bp.craftTimeSec)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="kv-grid">
+        <div class="kv-box span-2">
+          <div class="kv-label">Freischaltung / Herkunft</div>
+          <div class="kv-val accent" style="font-size:11.5px; line-height:1.4;">${esc(bp.unlockSource || 'Standard / Missionen')}</div>
+        </div>
+      </div>
+
+      ${bp.description ? `<div class="callout-box">${esc(bp.description)}</div>` : ''}
+
+      <div class="section-title"><span>Benötigte Materialien (${ings.length})</span><span class="section-meta">Klick für Fundorte</span></div>
+      <table class="data-table">
+        <thead><tr><th>Material</th><th class="num">Menge</th><th class="num">Qualität</th></tr></thead>
+        <tbody>${ingRows || '<tr><td colspan="3" class="text-muted">Keine Zutaten in diesem Snapshot hinterlegt.</td></tr>'}</tbody>
+      </table>
+      ${planetsHtml}
+    `;
+  }
+
   _renderOreInspector(box, ore) {
     if (!ore) return;
     const spots = (this.store.world.bodies || [])
@@ -865,9 +974,12 @@ export class StarmapUI {
 
   _renderDataPanel() {
     const w = this.store.world;
+    const syncDate = w.meta?.generatedAt && !Number.isNaN(Date.parse(w.meta.generatedAt))
+      ? new Date(w.meta.generatedAt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })
+      : (w.meta?.generatedAt || '–');
     this.el.dataSourceCallout.innerHTML =
       `<strong>Datenquelle:</strong> ${esc(this.store.dataSource)}<br>
-       <span class="text-muted mono">Schema v${esc(w.meta?.schemaVersion || '1.1')} • Patch: ${esc(w.meta?.gameVersion || '–')}</span>`;
+       <span class="text-muted mono">Live-Patch: <strong class="text-sky">${esc(w.meta?.gameVersion || '–')}</strong> • Stand: ${esc(syncDate)}</span>`;
 
     const visCnt = arr => (arr || []).filter(x => !isPlaceholderName(x?.name)).length;
     this.el.schemaStats.innerHTML = `
@@ -879,6 +991,7 @@ export class StarmapUI {
       <div class="kv-box"><div class="kv-label">FPS-Waffen</div><div class="kv-val accent">${visCnt(w.fpsWeapons)}</div></div>
       <div class="kv-box"><div class="kv-label">Schiffe</div><div class="kv-val">${visCnt(w.ships)}</div></div>
       <div class="kv-box"><div class="kv-label">Waren</div><div class="kv-val">${visCnt(w.commodities)}</div></div>
+      <div class="kv-box span-2"><div class="kv-label">Crafting-Blueprints</div><div class="kv-val accent">${visCnt(w.blueprints)}</div></div>
     `;
   }
 
