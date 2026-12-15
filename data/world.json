@@ -2,7 +2,7 @@
   "meta": {
     "schemaVersion": "1.4.0",
     "gameVersion": "4.10.3 LIVE",
-    "generatedAt": "2026-12-15T18:19:51Z",
+    "generatedAt": "2026-12-15T19:56:01Z",
     "sources": [
       "https://api.star-citizen.wiki/api/v3",
       "https://api.uexcorp.space/2.0"
@@ -34750,7 +34750,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 3039,
-      "avgSell": 3547,
+      "avgSell": 3574,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -34860,7 +34860,7 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 3500
+          "sell": 4000
         },
         {
           "locationId": "loc_seraphim",
@@ -35268,7 +35268,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 2742,
-      "avgSell": 3495,
+      "avgSell": 3516,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -35358,7 +35358,7 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 3600
+          "sell": 4000
         },
         {
           "locationId": "loc_everus",
@@ -35529,7 +35529,7 @@
       "name": "Quartz",
       "category": "Commodity",
       "illegal": false,
-      "avgBuy": 3333,
+      "avgBuy": 3279,
       "avgSell": 4143,
       "markets": [
         {
@@ -35684,7 +35684,7 @@
         },
         {
           "locationId": "loc_stanton_shubin_mining_facility_sm0_18",
-          "buy": 2964,
+          "buy": 2954,
           "sell": null
         },
         {
@@ -35699,7 +35699,7 @@
         },
         {
           "locationId": "loc_stanton_shubin_mining_facility_sal_2",
-          "buy": 3705,
+          "buy": 3120,
           "sell": null
         }
       ],
@@ -36557,7 +36557,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 2784,
-      "avgSell": 3314,
+      "avgSell": 3295,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -36612,7 +36612,7 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 3500
+          "sell": 3100
         },
         {
           "locationId": "loc_pyro_pyro_gateway",
@@ -36738,7 +36738,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 1248,
-      "avgSell": 1473,
+      "avgSell": 1447,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -36763,7 +36763,7 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 1900
+          "sell": 1500
         },
         {
           "locationId": "loc_pyro_pyro_gateway",
@@ -37469,7 +37469,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 3232,
-      "avgSell": 3453,
+      "avgSell": 3432,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -37509,7 +37509,7 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 4100
+          "sell": 3700
         },
         {
           "locationId": "loc_pyro_pyro_gateway",
@@ -39058,7 +39058,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 2692,
-      "avgSell": 3335,
+      "avgSell": 3343,
       "markets": [
         {
           "locationId": "loc_new_babbage",
@@ -39073,7 +39073,7 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 3200
+          "sell": 3400
         },
         {
           "locationId": "loc_stanton_hdms_hahn",
@@ -41932,17 +41932,17 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 28528,
-      "avgSell": 30818,
+      "avgSell": 30795,
       "markets": [
         {
           "locationId": "loc_stanton_shubin_mining_facility_sm0_18",
           "buy": null,
-          "sell": 36000
+          "sell": 37000
         },
         {
           "locationId": "loc_stanton_shubin_mining_facility_sm0_22",
           "buy": null,
-          "sell": 37000
+          "sell": 35000
         },
         {
           "locationId": "loc_stanton_shubin_mining_facility_sm0_10",
@@ -42203,7 +42203,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 44350,
-      "avgSell": 59700,
+      "avgSell": 59900,
       "markets": [
         {
           "locationId": "loc_stanton_arc_l2",
@@ -42298,7 +42298,7 @@
         {
           "locationId": "loc_pyro_the_golden_riviera",
           "buy": null,
-          "sell": 59000
+          "sell": 63000
         },
         {
           "locationId": "loc_levski",
@@ -45555,7 +45555,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 18703,
-      "avgSell": 20818,
+      "avgSell": 20455,
       "markets": [
         {
           "locationId": "loc_pyro_rod_s_fuel_n_supplies",
@@ -45620,7 +45620,7 @@
         {
           "locationId": "loc_shubin_scd1",
           "buy": null,
-          "sell": 24000
+          "sell": 20000
         },
         {
           "locationId": "loc_orison",
