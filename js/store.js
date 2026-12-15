@@ -4,6 +4,8 @@
  * FPS-Spielerwaffen, Schiffe, Waren und Mining-Rohstoffe.
  */
 
+import { t, getLocale, translateValue } from './i18n.js';
+
 const IDB_NAME = 'starmap_citizen_db';
 const IDB_STORE = 'snapshots';
 const IDB_KEY = 'active_world';
@@ -44,12 +46,12 @@ const FALLBACK_WORLD = {
 };
 
 const OM_DIRS = [
-  { name: 'OM-1 (Nordpol)', vec: [0, 1, 0] },
-  { name: 'OM-2 (Südpol)', vec: [0, -1, 0] },
-  { name: 'OM-3 (Äquator 0°)', vec: [1, 0, 0] },
-  { name: 'OM-4 (Äquator 180°)', vec: [-1, 0, 0] },
-  { name: 'OM-5 (Äquator +90°)', vec: [0, 0, 1] },
-  { name: 'OM-6 (Äquator -90°)', vec: [0, 0, -1] }
+  { key: 'omNorth', vec: [0, 1, 0] },
+  { key: 'omSouth', vec: [0, -1, 0] },
+  { key: 'omEq0', vec: [1, 0, 0] },
+  { key: 'omEq180', vec: [-1, 0, 0] },
+  { key: 'omEqP90', vec: [0, 0, 1] },
+  { key: 'omEqM90', vec: [0, 0, -1] }
 ];
 
 const DE_COLLATOR = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
@@ -368,10 +370,10 @@ export class StarmapStore {
       x => x.name
     );
 
-    const components = pick(this.world?.components, 'component', 'Teil');
-    const shipWeapons = pick(this.world?.shipWeapons, 'shipWeapon', 'Schiffswaffe');
-    const fpsWeapons = pick(this.world?.fpsWeapons, 'fpsWeapon', 'FPS-Waffe');
-    const ships = pick(this.world?.ships, 'ship', 'Schiff');
+    const components = pick(this.world?.components, 'component', t('kindPartShort'));
+    const shipWeapons = pick(this.world?.shipWeapons, 'shipWeapon', t('kindShipWeaponShort'));
+    const fpsWeapons = pick(this.world?.fpsWeapons, 'fpsWeapon', t('kindFpsWeaponShort'));
+    const ships = pick(this.world?.ships, 'ship', t('kindShipShort'));
     const all = sortByName([...components, ...shipWeapons, ...fpsWeapons, ...ships], x => x.name);
 
     return { components, shipWeapons, fpsWeapons, ships, all };
@@ -562,7 +564,7 @@ export class StarmapStore {
           id: c.id,
           title: `${c.name} (S${c.size} · Grade ${c.grade})`,
           sortKey: c.name,
-          sub: `${c.category.replace('_', ' ')} • ${c.class} • ${(c.soldAt || []).length} Händler`
+          sub: `${c.category.replace('_', ' ')} • ${c.class} • ${t('vendorsCount', { n: (c.soldAt || []).length })}`
         }));
     } else if (finderMode === 'shipWeapons') {
       results = (this.world.shipWeapons || [])
@@ -578,7 +580,7 @@ export class StarmapStore {
           id: w.id,
           title: `${w.name} (S${w.size})`,
           sortKey: w.name,
-          sub: `${w.weaponType}${w.stats?.dps ? ` • ${fmtNum(w.stats.dps)} DPS` : ''} • ${(w.soldAt || []).length} Händler`
+          sub: `${w.weaponType}${w.stats?.dps ? ` • ${fmtNum(w.stats.dps)} DPS` : ''} • ${t('vendorsCount', { n: (w.soldAt || []).length })}`
         }));
     } else if (finderMode === 'fpsWeapons') {
       results = (this.world.fpsWeapons || [])
@@ -592,7 +594,7 @@ export class StarmapStore {
           kind: 'fpsWeapon',
           id: w.id,
           title: w.name,
-          sub: `${w.classLabel}${w.stats?.dps ? ` • ${fmtNum(w.stats.dps)} DPS` : ''} • ${w.damageType} • ${(w.soldAt || []).length} Händler`
+          sub: `${translateValue(w.classLabel)}${w.stats?.dps ? ` • ${fmtNum(w.stats.dps)} DPS` : ''} • ${w.damageType} • ${t('vendorsCount', { n: (w.soldAt || []).length })}`
         }));
     } else if (finderMode === 'ships') {
       results = (this.world.ships || [])
@@ -623,7 +625,7 @@ export class StarmapStore {
           kind: 'ore',
           id: o.id,
           title: o.name,
-          sub: `${o.method} • ~${fmtNum(o.valuePerScu)} aUEC/SCU • Instab.: ${o.instability}`
+          sub: `${translateValue(o.method)} • ~${fmtNum(o.valuePerScu)} aUEC/SCU • ${t('lblInstability', { val: translateValue(o.instability) })}`
         }));
     } else if (finderMode === 'blueprints') {
       results = (this.world.blueprints || [])
@@ -638,12 +640,12 @@ export class StarmapStore {
         })
         .map(bp => {
           const ingCount = (bp.ingredients || []).length;
-          const unlockTag = bp.isDefault ? 'Standard' : 'Freischaltbar';
+          const unlockTag = bp.isDefault ? t('bpDefault') : t('bpUnlockable');
           return {
             kind: 'blueprint',
             id: bp.id,
             title: bp.name,
-            sub: `${bp.categoryLabel || 'Blueprint'} • ${unlockTag}${bp.craftTimeSec ? ` • ${fmtDuration(bp.craftTimeSec)}` : ''}${ingCount ? ` • ${ingCount} Mat.` : ''}`
+            sub: `${translateValue(bp.categoryLabel || 'Blueprint')} • ${unlockTag}${bp.craftTimeSec ? ` • ${fmtDuration(bp.craftTimeSec)}` : ''}${ingCount ? ` • ${ingCount} Mat.` : ''}`
           };
         });
     }
@@ -673,7 +675,7 @@ export class StarmapStore {
       const { bodyMap, locMap } = this._highlightOffers(c.soldAt, p => `${fmtNum(p)} aUEC`);
       this.state.highlight = {
         title: `${c.name} (S${c.size} · Grade ${c.grade} ${c.class})`,
-        subtitle: `Verfügbar bei ${(c.soldAt || []).length} Händlern`,
+        subtitle: t('hlAvailableAt', { n: (c.soldAt || []).length }),
         targetBodyIds: bodyMap,
         targetLocIds: locMap
       };
@@ -684,7 +686,7 @@ export class StarmapStore {
       const { bodyMap, locMap } = this._highlightOffers(w.soldAt, p => `${fmtNum(p)} aUEC`);
       this.state.highlight = {
         title: `${w.name} (S${w.size} ${w.weaponType})`,
-        subtitle: `Schiffswaffe • ${(w.soldAt || []).length} Händler markiert`,
+        subtitle: t('hlShipWeapon', { n: (w.soldAt || []).length }),
         targetBodyIds: bodyMap,
         targetLocIds: locMap
       };
@@ -695,7 +697,7 @@ export class StarmapStore {
       const { bodyMap, locMap } = this._highlightOffers(w.soldAt, p => `${fmtNum(p)} aUEC`);
       this.state.highlight = {
         title: `${w.name} (${w.classLabel})`,
-        subtitle: `FPS-Waffe (${w.damageType}) • ${(w.soldAt || []).length} Händler markiert`,
+        subtitle: t('hlFpsWeapon', { dmg: w.damageType, n: (w.soldAt || []).length }),
         targetBodyIds: bodyMap,
         targetLocIds: locMap
       };
@@ -706,7 +708,7 @@ export class StarmapStore {
       const { bodyMap, locMap } = this._highlightOffers(s.soldAt, p => `${fmtNum(p / 1e6, 2)}M aUEC`);
       this.state.highlight = {
         title: s.name,
-        subtitle: `${s.manufacturer} • ${s.cargoScu} SCU • ${(s.soldAt || []).length} Händler`,
+        subtitle: `${s.manufacturer} • ${s.cargoScu} SCU • ${t('vendorsCount', { n: (s.soldAt || []).length })}`,
         targetBodyIds: bodyMap,
         targetLocIds: locMap
       };
@@ -726,7 +728,7 @@ export class StarmapStore {
       });
       this.state.highlight = {
         title: c.name,
-        subtitle: `${(c.markets || []).length} Handelsmärkte (K = Kauf, V = Verkauf)`,
+        subtitle: t('hlMarkets', { n: (c.markets || []).length }),
         targetBodyIds: bodyMap,
         targetLocIds: locMap
       };
@@ -741,7 +743,7 @@ export class StarmapStore {
       });
       this.state.highlight = {
         title: `Mining: ${ore.name}`,
-        subtitle: `${ore.method} • ~${fmtNum(ore.valuePerScu)} aUEC/SCU • ${bodyMap.size} Vorkommen`,
+        subtitle: t('hlMiningSpots', { method: translateValue(ore.method), val: fmtNum(ore.valuePerScu), n: bodyMap.size }),
         targetBodyIds: bodyMap,
         targetLocIds: new Map()
       };
@@ -777,8 +779,8 @@ export class StarmapStore {
       this.state.highlight = {
         title: `Blueprint: ${bp.name}`,
         subtitle: matchedOres.length
-          ? `Rohstoffe (${[...new Set(matchedOres)].join(', ')}) auf ${bodyMap.size} Planeten/Monden markiert`
-          : `${bp.categoryLabel || 'Blueprint'} • ${bp.unlockSource || ''}`,
+          ? t('hlBpResources', { ores: [...new Set(matchedOres)].join(', '), n: bodyMap.size })
+          : `${translateValue(bp.categoryLabel || 'Blueprint')} • ${translateValue(bp.unlockSource || '')}`,
         targetBodyIds: bodyMap,
         targetLocIds: locMap
       };
@@ -810,7 +812,7 @@ export class StarmapStore {
       const dot = v[0] * om.vec[0] + v[1] * om.vec[1] + v[2] * om.vec[2];
       if (dot > bestDot) { bestDot = dot; best = om; }
     }
-    return best.name;
+    return t(best.key);
   }
 
   computeRouteSummary() {
@@ -981,7 +983,7 @@ export class StarmapStore {
 
 export function fmtNum(val, dec = 0) {
   if (val == null || Number.isNaN(Number(val))) return '–';
-  return Number(val).toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  return Number(val).toLocaleString(getLocale(), { minimumFractionDigits: dec, maximumFractionDigits: dec });
 }
 
 export function fmtDuration(sec) {

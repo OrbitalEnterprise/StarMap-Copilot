@@ -5,6 +5,7 @@
  */
 
 import { fmtNum } from './store.js';
+import { t } from './i18n.js';
 
 export class StarmapEngine {
   constructor(canvas, store, callbacks = {}) {
@@ -219,9 +220,9 @@ export class StarmapEngine {
     if (this.cb.onTelemetry) {
       if (mode === 'globe') {
         const body = this.store.getBody(this.store.state.globeBodyId);
-        this.cb.onTelemetry(`GLOBUS: ${(body?.name || '').toUpperCase()} | RADIUS: ${fmtNum(body?.radiusKm || 0)} km | ZOOM: ${fmtNum(this.cam.dist, 1)}`);
+        this.cb.onTelemetry(t('telemetryGlobe', { name: (body?.name || '').toUpperCase(), radius: fmtNum(body?.radiusKm || 0), zoom: fmtNum(this.cam.dist, 1) }));
       } else {
-        this.cb.onTelemetry(`ANSICHT: ${mode.toUpperCase()} | ZOOM: ${fmtNum(this.cam.dist, 1)} ${mode === 'galaxy' ? 'Skala' : 'Mkm'}`);
+        this.cb.onTelemetry(t('telemetryView', { view: mode.toUpperCase(), zoom: fmtNum(this.cam.dist, 1), unit: mode === 'galaxy' ? t('unitScale') : 'Mkm' }));
       }
     }
   }
@@ -327,8 +328,8 @@ export class StarmapEngine {
       const locCount = (w.locations || []).filter(l => l.systemId === sys.id).length;
       this.screenNodes.push({
         kind: 'system', id: sys.id, label: sys.name,
-        meta: `${sys.affiliation} • ${locCount} Orte • Doppelklick zum Öffnen`,
-        accent: `Security: ${sys.security.toUpperCase()}`,
+        meta: t('ttSystemMeta', { affil: sys.affiliation, locs: locCount }),
+        accent: t('ttSecurity', { sec: sys.security.toUpperCase() }),
         sx: p.sx, sy: p.sy, r: 18
       });
     });
@@ -416,7 +417,7 @@ export class StarmapEngine {
       const poiCount = this.store.getBodyLocations(body.id).length;
       this.screenNodes.push({
         kind: 'body', id: body.id, label: body.name,
-        meta: `${isPlanet ? 'Planet' : 'Mond'} • ${poiCount} POIs • Doppelklick = 3D-Globus`,
+        meta: t('ttBodyMeta', { type: isPlanet ? t('ttPlanet') : t('ttMoon'), pois: poiCount }),
         accent: badge, sx: p.sx, sy: p.sy, r: Math.max(10, r + 4)
       });
     });
@@ -475,8 +476,8 @@ export class StarmapEngine {
       }
       this.screenNodes.push({
         kind: 'system', id: targetSys, label: jg.name,
-        meta: `Jump Gate → ${targetSys.toUpperCase()} (Doppelklick zum Springen)`,
-        accent: `Size ${jg.size}`, sx: p.sx, sy: p.sy, r: 12
+        meta: t('ttJumpGateMeta', { target: targetSys.toUpperCase() }),
+        accent: t('ttSize', { size: jg.size }), sx: p.sx, sy: p.sy, r: 12
       });
     });
   }

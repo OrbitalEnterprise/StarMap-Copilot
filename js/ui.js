@@ -1,37 +1,16 @@
 /**
- * ui.js — Komplette DOM-Steuerung, Event-Delegation, Inspektor & Waffen-Filter
+ * ui.js — Komplette DOM-Steuerung, Event-Delegation, Inspektor, Audio & DE/EN-Lokalisierung
  */
 
 import { fmtNum, fmtDuration, sortByName, isPlaceholderName } from './store.js';
 import { renderEntityMedia } from './media.js';
-
-const STAT_LABELS = {
-  speedMms: 'QT-Speed (Mm/s)',
-  spoolSec: 'Spoolzeit (s)',
-  fuelEfficiency: 'Treibstoff-Effizienz',
-  hp: 'Schild-HP',
-  regen: 'Regen / s',
-  delaySec: 'Verzögerung (s)',
-  powerOutput: 'Leistung',
-  drawTime: 'Hochlauf (s)',
-  damage: 'Damage',
-  alpha: 'Damage',
-  dps: 'DPS',
-  rangeM: 'Range (m)',
-  effectiveRangeM: 'Range (m)',
-  muzzleVelocityMs: 'Muzzle Velocity (m/s)',
-  speedMs: 'Muzzle Velocity (m/s)',
-  rpm: 'Feuerrate (RPM)',
-  fireRateRpm: 'Feuerrate (RPM)',
-  magSize: 'Magazin',
-  tracking: 'Zielsuche',
-  maxMassScu: 'Max. Fracht (SCU)'
-};
+import { t, getLocale, toggleLang, onLangChange, applyDomTranslations, translateStatLabel, translateValue } from './i18n.js';
 
 export class StarmapUI {
-  constructor(store, engine) {
+  constructor(store, engine, audio) {
     this.store = store;
     this.engine = engine;
+    this.audio = audio;
     this.toastTimer = null;
     this.finderLimit = 250;
     this.editingImageId = null;
@@ -42,6 +21,10 @@ export class StarmapUI {
       statItems: document.getElementById('statItems'),
       statWeapons: document.getElementById('statWeapons'),
       statShips: document.getElementById('statShips'),
+      btnMusicToggle: document.getElementById('btnMusicToggle'),
+      musicVolume: document.getElementById('musicVolume'),
+      btnLangToggle: document.getElementById('btnLangToggle'),
+      audioFileInput: document.getElementById('audioFileInput'),
       globeBanner: document.getElementById('globeBanner'),
       globeBannerTitle: document.getElementById('globeBannerTitle'),
       globeBannerSub: document.getElementById('globeBannerSub'),
@@ -86,8 +69,26 @@ export class StarmapUI {
       imgFileInput: document.getElementById('imgFileInput')
     };
 
+    if (this.el.musicVolume && this.audio) {
+      this.el.musicVolume.value = String(Math.round(this.audio.getVolume() * 100));
+    }
+
     this._bindEvents();
     this.store.subscribe((_, reason) => this.syncFromStore(reason));
+    onLangChange(() => {
+      if (this.store.world) {
+        this._renderTopStats();
+        this._renderDataPanel();
+        this._populateRouteSelects();
+        this._syncNavAndFilterControls();
+        this._renderFinderList();
+        this._renderInspector();
+        this._renderRoutePanel();
+      }
+      this._syncMusicUi();
+    });
+    applyDomTranslations();
+    this._syncMusicUi();
   }
 
   _bindEvents() {
@@ -100,12 +101,44 @@ export class StarmapUI {
       else this.closeRightPanel();
     });
 
-    document.addEventListener('click', e => {
+    if (this.el.musicVolume && this.audio) {
+      this.el.musicVolume.addEventListener('input', e => {
+        this.audio.setVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    if (this.el.audioFileInput && this.audio) {
+      this.el.audioFileInput.addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        this.audio.setLocalFile(file);
+        const res = await this.audio.play();
+        this._syncMusicUi();
+        if (res.playing) this.showToast(t('audioCustomLoaded', { name: file.name }));
+      });
+    }
+
+    document.addEventListener('click', async e => {
       const target = e.target.closest('[data-action]');
       if (!target) return;
       const act = target.dataset.action;
 
-      if (act === 'view') {
+      if (act === 'toggle-lang') {
+        toggleLang();
+        this.showToast(t('langSwitchedToast'));
+      } else if (act === 'toggle-music') {
+        if (!this.audio) return;
+        const res = await this.audio.toggle();
+        this._syncMusicUi();
+        if (res.playing) {
+          const srcLabel = res.mode === 'file' ? (res.label || t('musicFileSource')) : t('musicSynthSource');
+          this.showToast(t('musicOnToast', { source: srcLabel }));
+        } else {
+          this.showToast(t('musicOffToast'));
+        }
+      } else if (act === 'pick-local-audio') {
+        this.el.audioFileInput?.click();
+      } else if (act === 'view') {
         this.store.setViewMode(target.dataset.view);
         this.engine.syncCameraForView(target.dataset.view);
       } else if (act === 'exit-globe') {
@@ -119,7 +152,7 @@ export class StarmapUI {
         this.openRightPanel();
       } else if (act === 'finder-mode') {
         this.finderLimit = 250;
-    this.editingImageId = null;
+        this.editingImageId = null;
         this.store.setFinderMode(target.dataset.mode);
       } else if (act === 'show-more-finder') {
         this.finderLimit += 500;
@@ -149,7 +182,7 @@ export class StarmapUI {
       } else if (act === 'reset-filters') {
         this.el.searchInput.value = '';
         this.store.resetFilters();
-        this.showToast('Alle Filter zurückgesetzt');
+        this.showToast(t('toastFiltersReset'));
       } else if (act === 'clear-highlight') {
         this.store.clearHighlight();
       } else if (act === 'finder-pick') {
@@ -157,22 +190,25 @@ export class StarmapUI {
       } else if (act === 'inspect-commodity') {
         this.store.highlightItem('commodity', target.dataset.id);
         this.switchTab('tabInspector');
+        this.openRightPanel();
       } else if (act === 'focus-location') {
         this.focusLocation(target.dataset.id);
       } else if (act === 'set-route-start') {
         this.store.setRoute({ startLocId: target.dataset.id });
         this.switchTab('tabRoute');
-        this.showToast('Als Startpunkt (A) gesetzt');
+        this.openRightPanel();
+        this.showToast(t('toastStartSet'));
       } else if (act === 'set-route-end') {
         this.store.setRoute({ endLocId: target.dataset.id });
         this.switchTab('tabRoute');
-        this.showToast('Als Zielpunkt (B) gesetzt');
+        this.openRightPanel();
+        this.showToast(t('toastEndSet'));
       } else if (act === 'swap-route') {
         this.store.swapRoute();
       } else if (act === 'export-json') {
         this._downloadWorldJson();
       } else if (act === 'clear-cache') {
-        this.store.clearCachedSnapshot().then(() => this.showToast('Browser-Cache geleert'));
+        this.store.clearCachedSnapshot().then(() => this.showToast(t('toastCacheCleared')));
       } else if (act === 'export-custom-images') {
         this._downloadCustomImagesJson();
       } else if (act === 'edit-image') {
@@ -183,18 +219,18 @@ export class StarmapUI {
         if (this.editingImageId) {
           this.store.setCustomImage(this.editingImageId, this.el.imgUrlInput.value);
           this._closeImageModal();
-          this.showToast('Vorschaubild aktualisiert');
+          this.showToast(t('toastImgUpdated'));
         }
       } else if (act === 'reset-img-override') {
         if (this.editingImageId) {
           this.store.removeCustomImage(this.editingImageId);
           this._closeImageModal();
-          this.showToast('Standard-Grafik wiederhergestellt');
+          this.showToast(t('toastImgReset'));
         }
       } else if (act === 'copy-sync-cmd') {
         navigator.clipboard?.writeText('python sync_world.py').then(
-          () => this.showToast('Befehl kopiert: python sync_world.py'),
-          () => this.showToast('Befehl: python sync_world.py')
+          () => this.showToast(t('toastCmdCopied')),
+          () => this.showToast(t('toastCmdFallback'))
         );
       }
     });
@@ -228,6 +264,13 @@ export class StarmapUI {
     this.el.imageModal.addEventListener('click', e => {
       if (e.target === this.el.imageModal) this._closeImageModal();
     });
+  }
+
+  _syncMusicUi() {
+    if (!this.el.btnMusicToggle || !this.audio) return;
+    const on = this.audio.isPlaying;
+    this.el.btnMusicToggle.classList.toggle('is-playing', on);
+    this.el.btnMusicToggle.textContent = on ? '♫ ON' : '♫ OFF';
   }
 
   syncFromStore(reason) {
@@ -346,8 +389,11 @@ export class StarmapUI {
 
     if (s.viewMode === 'globe' && s.globeBodyId) {
       const body = this.store.getBody(s.globeBodyId);
-      this.el.globeBannerTitle.textContent = `${body?.name || ''} // 3D-Globus`;
-      this.el.globeBannerSub.textContent = `Radius ${fmtNum(body?.radiusKm || 0)} km • ${body?.jurisdiction || ''} • OM-1 bis OM-6`;
+      this.el.globeBannerTitle.textContent = t('globeBannerTitleFmt', { name: body?.name || '' });
+      this.el.globeBannerSub.textContent = t('globeBannerSubFmt', {
+        radius: fmtNum(body?.radiusKm || 0),
+        jurisdiction: body?.jurisdiction || ''
+      });
       this.el.globeBanner.classList.remove('hidden');
     } else {
       this.el.globeBanner.classList.add('hidden');
@@ -366,18 +412,17 @@ export class StarmapUI {
     this.el.bpFilterSection.classList.toggle('hidden', m !== 'blueprints');
     this.el.sizeFilterSection.classList.toggle('hidden', m !== 'components' && m !== 'shipWeapons');
 
-    // Placeholder hint matching current mode
-    const placeholders = {
-      locations: 'z. B. Lorville, Centermass, Bunker, Cave, Checkmate…',
-      components: 'z. B. XL-1, FR-76, Atlas, JS-400, Military…',
-      shipWeapons: 'z. B. Panther, Attrition-3, Revenant, NDB-30, Rattler…',
-      fpsWeapons: 'z. B. P4-AR, FS-9, Karna, P6-LR, Coda, MaxLift…',
-      ships: 'z. B. Cutlass Black, C2 Hercules, Prospector, Zeus…',
-      commodities: 'z. B. Gold, Beryl, RMC, Stileron, Laranite…',
-      mining: 'z. B. Quantainium, Hadanite, Janalite, Stileron…',
-      blueprints: 'z. B. P4-AR, Morozov, XL-1, Stileron, Quantainium…'
+    const phMap = {
+      locations: 'phLocations',
+      components: 'phComponents',
+      shipWeapons: 'phShipWeapons',
+      fpsWeapons: 'phFpsWeapons',
+      ships: 'phShips',
+      commodities: 'phCommodities',
+      mining: 'phMining',
+      blueprints: 'phBlueprints'
     };
-    this.el.searchInput.placeholder = placeholders[m] || 'Suchen…';
+    this.el.searchInput.placeholder = t(phMap[m] || 'phGeneric');
 
     document.querySelectorAll('[data-action="sys-filter"]').forEach(c => c.classList.toggle('active', c.dataset.sys === s.systemFilter));
     document.querySelectorAll('[data-action="amenity"]').forEach(c => c.classList.toggle('active', s.amenities.has(c.dataset.am)));
@@ -401,16 +446,16 @@ export class StarmapUI {
   _renderFinderList() {
     const items = this.store.getFinderResults();
     const sel = this.store.state.selected;
-    this.el.finderCount.textContent = `${fmtNum(items.length)} Treffer`;
+    this.el.finderCount.textContent = t('hitsCount', { n: fmtNum(items.length) });
 
     if (!items.length) {
-      this.el.resultList.innerHTML = `<div class="text-muted" style="padding:12px; text-align:center;">Keine Treffer für diese Filter.</div>`;
+      this.el.resultList.innerHTML = `<div class="text-muted" style="padding:12px; text-align:center;">${esc(t('noFilterMatches'))}</div>`;
       return;
     }
 
     const visible = items.slice(0, this.finderLimit);
     const moreBtn = items.length > visible.length
-      ? `<button class="list-more-btn" data-action="show-more-finder">Mehr anzeigen (${fmtNum(visible.length)} / ${fmtNum(items.length)})</button>`
+      ? `<button class="list-more-btn" data-action="show-more-finder">${esc(t('showMore', { shown: fmtNum(visible.length), total: fmtNum(items.length) }))}</button>`
       : '';
 
     this.el.resultList.innerHTML = visible.map(it => {
@@ -430,17 +475,17 @@ export class StarmapUI {
     const sel = this.store.state.selected;
     const box = this.el.inspectorContent;
     if (!sel) {
-      box.innerHTML = `<div class="callout-box">Klicke auf einen Planeten, eine Station oder suche links nach Komponenten, Schiffswaffen oder FPS-Waffen.</div>`;
+      box.innerHTML = `<div class="callout-box">${esc(t('inspectorEmpty'))}</div>`;
       return;
     }
 
     if (sel.kind === 'body') this._renderBodyInspector(box, this.store.getBody(sel.id));
     else if (sel.kind === 'location') this._renderLocationInspector(box, this.store.getLocation(sel.id));
     else if (sel.kind === 'system') this._renderSystemInspector(box, this.store.getSystem(sel.id));
-    else if (sel.kind === 'component') this._renderItemInspector(box, this.store.getComponent(sel.id), 'Schiffskomponente', 'component');
-    else if (sel.kind === 'shipWeapon') this._renderItemInspector(box, this.store.getShipWeapon(sel.id), 'Schiffswaffe', 'shipWeapon');
-    else if (sel.kind === 'fpsWeapon') this._renderItemInspector(box, this.store.getFpsWeapon(sel.id), 'FPS-Spielerwaffe', 'fpsWeapon');
-    else if (sel.kind === 'ship') this._renderItemInspector(box, this.store.getShip(sel.id), 'Raumschiff', 'ship');
+    else if (sel.kind === 'component') this._renderItemInspector(box, this.store.getComponent(sel.id), t('kindComponent'), 'component');
+    else if (sel.kind === 'shipWeapon') this._renderItemInspector(box, this.store.getShipWeapon(sel.id), t('kindShipWeapon'), 'shipWeapon');
+    else if (sel.kind === 'fpsWeapon') this._renderItemInspector(box, this.store.getFpsWeapon(sel.id), t('kindFpsWeapon'), 'fpsWeapon');
+    else if (sel.kind === 'ship') this._renderItemInspector(box, this.store.getShip(sel.id), t('kindShip'), 'ship');
     else if (sel.kind === 'commodity') this._renderCommodityInspector(box, this.store.getCommodity(sel.id));
     else if (sel.kind === 'ore') this._renderOreInspector(box, this.store.getOre(sel.id));
     else if (sel.kind === 'blueprint') this._renderBlueprintInspector(box, this.store.getBlueprint(sel.id));
@@ -466,31 +511,31 @@ export class StarmapUI {
           <span class="entity-id-tag">ID: ${esc(b.id)}</span>
           <div class="badge-row">
             <span class="badge badge-sky">${esc(b.jurisdiction)}</span>
-            <span class="badge badge-muted">${b.atmosphere ? 'Atmosphäre' : 'Vakuum'}</span>
+            <span class="badge badge-muted">${esc(b.atmosphere ? t('atmosphere') : t('vacuum'))}</span>
           </div>
         </div>
       </div>
       <div class="action-row">
-        <button class="btn-primary" data-action="enter-globe" data-id="${esc(b.id)}">🌍 3D-Globus öffnen</button>
-        <button class="btn-secondary" data-action="view" data-view="${esc(b.systemId)}">System</button>
+        <button class="btn-primary" data-action="enter-globe" data-id="${esc(b.id)}">${esc(t('btnOpenGlobe'))}</button>
+        <button class="btn-secondary" data-action="view" data-view="${esc(b.systemId)}">${esc(t('btnSystem'))}</button>
       </div>
       <div class="kv-grid">
-        <div class="kv-box"><div class="kv-label">Radius</div><div class="kv-val">${fmtNum(b.radiusKm)} km</div></div>
-        <div class="kv-box"><div class="kv-label">Gravitation</div><div class="kv-val">${b.gravityG} G</div></div>
-        <div class="kv-box"><div class="kv-label">Orbit</div><div class="kv-val">${b.orbitRadiusMkm} Mkm</div></div>
-        <div class="kv-box"><div class="kv-label">Kartierte POIs</div><div class="kv-val accent">${pois.length}</div></div>
+        <div class="kv-box"><div class="kv-label">${esc(t('lblRadius'))}</div><div class="kv-val">${fmtNum(b.radiusKm)} km</div></div>
+        <div class="kv-box"><div class="kv-label">${esc(t('lblGravity'))}</div><div class="kv-val">${b.gravityG} G</div></div>
+        <div class="kv-box"><div class="kv-label">${esc(t('lblOrbit'))}</div><div class="kv-val">${b.orbitRadiusMkm} Mkm</div></div>
+        <div class="kv-box"><div class="kv-label">${esc(t('lblMappedPois'))}</div><div class="kv-val accent">${pois.length}</div></div>
       </div>
       <div class="callout-box">${esc(b.description)}</div>
-      ${miningHtml ? `<div class="section-title"><span>Rohstoffe &amp; Mining</span></div>${miningHtml}` : ''}
-      <div class="section-title" style="margin-top:10px;"><span>Orte auf/bei ${esc(b.name)} (${pois.length})</span></div>
+      ${miningHtml ? `<div class="section-title"><span>${esc(t('secResourcesMining'))}</span></div>${miningHtml}` : ''}
+      <div class="section-title" style="margin-top:10px;"><span>${esc(t('secLocationsOn', { name: b.name, count: pois.length }))}</span></div>
       ${pois.map(l => `
         <div class="info-card" style="cursor:pointer" data-action="focus-location" data-id="${esc(l.id)}">
           <div class="info-card-head">
             <span class="info-card-title">${esc(l.name)}</span>
             <span class="badge badge-deep">${esc(l.category)}</span>
           </div>
-          <div class="info-card-meta">${(l.amenities || []).join(' · ') || 'Keine öffentlichen Terminals'}</div>
-        </div>`).join('') || '<div class="text-muted">Noch keine POIs hinterlegt.</div>'}
+          <div class="info-card-meta">${(l.amenities || []).join(' · ') || esc(t('noPublicTerminals'))}</div>
+        </div>`).join('') || `<div class="text-muted">${esc(t('noPoisYet'))}</div>`}
     `;
   }
 
@@ -498,7 +543,7 @@ export class StarmapUI {
     if (!l) return;
     const shops = this.store.getLocationShops(l.id);
     const commodities = this.store.getLocationCommodities(l.id);
-    const nearestOm = l.surface ? this.store.getNearestOM(l.surface.lat, l.surface.lon) : 'Orbital';
+    const nearestOm = l.surface ? this.store.getNearestOM(l.surface.lat, l.surface.lon) : t('lblOrbital');
 
     const shopsHtml = shops.map(s => {
       const inv = this.store.getShopInventory(s.id);
@@ -512,8 +557,8 @@ export class StarmapUI {
         </tr>`).join('');
 
       const bodyHtml = inv.all.length
-        ? `<table class="data-table"><thead><tr><th>Artikel (A–Z)</th><th class="num">Preis</th></tr></thead><tbody>${rows}</tbody></table>`
-        : `<div class="text-muted" style="padding:9px 10px; font-size:11px;">Keine Artikel in diesem Snapshot zugeordnet (${esc(s.type)}).</div>`;
+        ? `<table class="data-table"><thead><tr><th>${esc(t('thItemAZ'))}</th><th class="num">${esc(t('thPrice'))}</th></tr></thead><tbody>${rows}</tbody></table>`
+        : `<div class="text-muted" style="padding:9px 10px; font-size:11px;">${esc(t('noShopItems', { type: s.type }))}</div>`;
 
       return `
         <details class="shop-accordion">
@@ -525,7 +570,7 @@ export class StarmapUI {
                 <div class="text-muted mono" style="font-size:9.5px;">${esc(s.type)}</div>
               </div>
             </div>
-            <span class="badge badge-sky">${inv.all.length} Artikel</span>
+            <span class="badge badge-sky">${esc(t('badgeArticles', { count: inv.all.length }))}</span>
           </summary>
           <div class="shop-acc-body">${bodyHtml}</div>
         </details>`;
@@ -533,17 +578,17 @@ export class StarmapUI {
 
     const commoditiesHtml = commodities.length
       ? `<table class="data-table">
-           <thead><tr><th>Ware (A–Z)</th><th class="num">Kauf</th><th class="num">Verkauf</th></tr></thead>
+           <thead><tr><th>${esc(t('thCommodityAZ'))}</th><th class="num">${esc(t('thBuy'))}</th><th class="num">${esc(t('thSell'))}</th></tr></thead>
            <tbody>
              ${commodities.map(c => `
                <tr style="cursor:pointer" data-action="inspect-commodity" data-id="${esc(c.id)}">
-                 <td>${esc(c.name)}${c.illegal ? ' <span class="badge badge-muted">Illegal</span>' : ''}</td>
+                 <td>${esc(c.name)}${c.illegal ? ` <span class="badge badge-muted">${esc(t('badgeIllegal'))}</span>` : ''}</td>
                  <td class="num">${c.buy ? fmtNum(c.buy) : '–'}</td>
                  <td class="num price-tag">${c.sell ? fmtNum(c.sell) : '–'}</td>
                </tr>`).join('')}
            </tbody>
          </table>`
-      : `<div class="text-muted" style="font-size:11.5px; margin-bottom:10px;">Keine Handelswaren (Commodities) für diesen Ort im aktuellen Snapshot hinterlegt.</div>`;
+      : `<div class="text-muted" style="font-size:11.5px; margin-bottom:10px;">${esc(t('noCommoditiesHere'))}</div>`;
 
     box.innerHTML = `
       <div class="entity-hero">
@@ -554,28 +599,28 @@ export class StarmapUI {
           <span class="entity-id-tag">ID: ${esc(l.id)}</span>
           <div class="badge-row">
             ${(l.amenities || []).map(a => `<span class="badge badge-sky">${esc(a)}</span>`).join('')}
-            ${l.caveType ? `<span class="badge badge-deep">Höhle: ${esc(l.caveType)}</span>` : ''}
+            ${l.caveType ? `<span class="badge badge-deep">${esc(t('caveBadge', { type: l.caveType }))}</span>` : ''}
           </div>
         </div>
       </div>
       <div class="action-row">
-        <button class="btn-secondary" style="flex:1" data-action="set-route-start" data-id="${esc(l.id)}">Start (A)</button>
-        <button class="btn-secondary" style="flex:1" data-action="set-route-end" data-id="${esc(l.id)}">Ziel (B)</button>
-        ${l.bodyId ? `<button class="btn-primary" data-action="enter-globe" data-id="${esc(l.bodyId)}">Globus</button>` : ''}
+        <button class="btn-secondary" style="flex:1" data-action="set-route-start" data-id="${esc(l.id)}">${esc(t('btnStartA'))}</button>
+        <button class="btn-secondary" style="flex:1" data-action="set-route-end" data-id="${esc(l.id)}">${esc(t('btnEndB'))}</button>
+        ${l.bodyId ? `<button class="btn-primary" data-action="enter-globe" data-id="${esc(l.bodyId)}">${esc(t('btnGlobeShort'))}</button>` : ''}
       </div>
       <div class="kv-grid">
-        <div class="kv-box"><div class="kv-label">Landepads</div><div class="kv-val">${(l.padSizes || []).join(', ') || 'Keine'}</div></div>
-        <div class="kv-box"><div class="kv-label">Nächster OM</div><div class="kv-val accent">${esc(nearestOm)}</div></div>
-        ${l.surface ? `<div class="kv-box span-2"><div class="kv-label">Oberflächen-Koordinaten</div><div class="kv-val">${l.surface.lat}° Lat, ${l.surface.lon}° Lon (${esc(l.surface.coordSource || 'grid')})</div></div>` : ''}
+        <div class="kv-box"><div class="kv-label">${esc(t('lblLandingPads'))}</div><div class="kv-val">${(l.padSizes || []).join(', ') || esc(t('lblNone'))}</div></div>
+        <div class="kv-box"><div class="kv-label">${esc(t('lblNearestOm'))}</div><div class="kv-val accent">${esc(nearestOm)}</div></div>
+        ${l.surface ? `<div class="kv-box span-2"><div class="kv-label">${esc(t('lblSurfaceCoords'))}</div><div class="kv-val">${l.surface.lat}° Lat, ${l.surface.lon}° Lon (${esc(l.surface.coordSource || 'grid')})</div></div>` : ''}
       </div>
       <div class="callout-box">${esc(l.description)}</div>
 
-      <div class="section-title"><span>Händler vor Ort (${shops.length})</span><span class="section-meta">Klick zum Aufklappen</span></div>
+      <div class="section-title"><span>${esc(t('secShopsHere', { count: shops.length }))}</span><span class="section-meta">${esc(t('hintClickExpand'))}</span></div>
       <div style="margin-bottom:12px;">
-        ${shopsHtml || '<div class="text-muted" style="font-size:11.5px;">Keine gelisteten Shops.</div>'}
+        ${shopsHtml || `<div class="text-muted" style="font-size:11.5px;">${esc(t('noShopsListed'))}</div>`}
       </div>
 
-      <div class="section-title"><span>Waren / Commodities (${commodities.length})</span><span class="section-meta">aUEC / SCU</span></div>
+      <div class="section-title"><span>${esc(t('secCommoditiesHere', { count: commodities.length }))}</span><span class="section-meta">aUEC / SCU</span></div>
       ${commoditiesHtml}
     `;
   }
@@ -596,13 +641,13 @@ export class StarmapUI {
           </div>
         </div>
       </div>
-      <div class="action-row"><button class="btn-primary" data-action="view" data-view="${esc(sys.id)}">System öffnen</button></div>
+      <div class="action-row"><button class="btn-primary" data-action="view" data-view="${esc(sys.id)}">${esc(t('btnOpenSystem'))}</button></div>
       <div class="callout-box">${esc(sys.description)}</div>
-      <div class="section-title"><span>Planeten &amp; Monde (${bodies.length})</span></div>
+      <div class="section-title"><span>${esc(t('secPlanetsMoons', { count: bodies.length }))}</span></div>
       ${bodies.map(b => `
         <div class="info-card" style="cursor:pointer" data-action="enter-globe" data-id="${esc(b.id)}">
           <div class="info-card-head"><span class="info-card-title">${esc(b.name)}</span><span class="badge badge-deep">${esc(b.type)}</span></div>
-          <div class="info-card-meta">${esc(b.jurisdiction)} • Radius ${fmtNum(b.radiusKm)} km</div>
+          <div class="info-card-meta">${esc(b.jurisdiction)} • ${esc(t('metaRadius', { radius: fmtNum(b.radiusKm) }))}</div>
         </div>`).join('')}
     `;
   }
@@ -630,7 +675,6 @@ export class StarmapUI {
       const rangeVal = rawStats.rangeM ?? rawStats.effectiveRangeM ?? null;
       const velVal = rawStats.muzzleVelocityMs ?? rawStats.speedMs ?? null;
 
-      // Live fallback derivation for older snapshots
       if ((dpsVal == null || dpsVal <= 0) && dmgVal > 0 && rpmVal > 0) {
         dpsVal = Math.round(dmgVal * (rpmVal / 60));
       } else if ((dmgVal == null || dmgVal <= 0) && dpsVal > 0 && rpmVal > 0) {
@@ -644,7 +688,7 @@ export class StarmapUI {
       };
 
       const primaryBoxes = `
-        <div class="section-title"><span>Waffen-Telemetrie</span></div>
+        <div class="section-title"><span>${esc(t('secWeaponTelemetry'))}</span></div>
         <div class="kv-grid" style="margin-bottom:8px;">
           <div class="kv-box">
             <div class="kv-label">Damage</div>
@@ -668,13 +712,13 @@ export class StarmapUI {
       const primaryKeys = new Set(['damage', 'alpha', 'dps', 'rangeM', 'effectiveRangeM', 'muzzleVelocityMs', 'speedMs']);
       const extraEntries = Object.entries(rawStats).filter(([k, v]) => !primaryKeys.has(k) && v != null && v !== '');
       const extraBoxes = extraEntries.length
-        ? `<div class="kv-grid">${extraEntries.map(([k, v]) => `<div class="kv-box"><div class="kv-label">${esc(STAT_LABELS[k] || k)}</div><div class="kv-val">${typeof v === 'number' ? fmtNum(v) : esc(v)}</div></div>`).join('')}</div>`
+        ? `<div class="kv-grid">${extraEntries.map(([k, v]) => `<div class="kv-box"><div class="kv-label">${esc(translateStatLabel(k))}</div><div class="kv-val">${typeof v === 'number' ? fmtNum(v) : esc(translateValue(v))}</div></div>`).join('')}</div>`
         : '';
       statsHtml = primaryBoxes + extraBoxes;
     } else {
       const statsEntries = Object.entries(rawStats);
       if (statsEntries.length) {
-        statsHtml = `<div class="kv-grid">${statsEntries.map(([k, v]) => `<div class="kv-box"><div class="kv-label">${esc(STAT_LABELS[k] || k)}</div><div class="kv-val">${typeof v === 'number' ? fmtNum(v) : esc(v)}</div></div>`).join('')}</div>`;
+        statsHtml = `<div class="kv-grid">${statsEntries.map(([k, v]) => `<div class="kv-box"><div class="kv-label">${esc(translateStatLabel(k))}</div><div class="kv-val">${typeof v === 'number' ? fmtNum(v) : esc(translateValue(v))}</div></div>`).join('')}</div>`;
       }
     }
 
@@ -690,15 +734,15 @@ export class StarmapUI {
             ${item.grade ? `<span class="badge badge-deep">Grade ${esc(item.grade)}</span>` : ''}
             ${item.class ? `<span class="badge badge-muted">${esc(item.class)}</span>` : ''}
             ${item.weaponType ? `<span class="badge badge-deep">${esc(item.weaponType)}</span>` : ''}
-            ${item.classLabel ? `<span class="badge badge-sky">${esc(item.classLabel)}</span>` : ''}
+            ${item.classLabel ? `<span class="badge badge-sky">${esc(translateValue(item.classLabel))}</span>` : ''}
             ${item.damageType ? `<span class="badge badge-muted">${esc(item.damageType)}</span>` : ''}
             ${item.cargoScu != null ? `<span class="badge badge-sky">${item.cargoScu} SCU</span>` : ''}
           </div>
         </div>
       </div>
       ${statsHtml}
-      <div class="section-title"><span>Kaufmöglichkeiten (${sortedOffers.length})</span><span class="section-meta">günstigste zuerst</span></div>
-      <table class="data-table"><thead><tr><th>Shop / Ort</th><th class="num">Preis</th></tr></thead><tbody>${rows || '<tr><td colspan="2" class="text-muted">Kein Händler gelistet (z. B. Loot-only / noch nicht gesynct)</td></tr>'}</tbody></table>
+      <div class="section-title"><span>${esc(t('secBuyLocations', { count: sortedOffers.length }))}</span><span class="section-meta">${esc(t('hintCheapestFirst'))}</span></div>
+      <table class="data-table"><thead><tr><th>${esc(t('thShopLocation'))}</th><th class="num">${esc(t('thPrice'))}</th></tr></thead><tbody>${rows || `<tr><td colspan="2" class="text-muted">${esc(t('noVendorsListed'))}</td></tr>`}</tbody></table>
     `;
   }
 
@@ -721,13 +765,13 @@ export class StarmapUI {
           <div class="entity-breadcrumb">COMMODITY • ${esc(cmd.category)}</div>
           <span class="entity-id-tag">ID: ${esc(cmd.id)}</span>
           <div class="badge-row">
-            <span class="badge badge-sky">Ø Kauf: ${fmtNum(cmd.avgBuy)}</span>
-            <span class="badge badge-deep">Ø Verkauf: ${fmtNum(cmd.avgSell)}</span>
+            <span class="badge badge-sky">${esc(t('avgBuy', { val: fmtNum(cmd.avgBuy) }))}</span>
+            <span class="badge badge-deep">${esc(t('avgSell', { val: fmtNum(cmd.avgSell) }))}</span>
           </div>
         </div>
       </div>
-      <div class="section-title"><span>Handelsmärkte (aUEC / SCU)</span></div>
-      <table class="data-table"><thead><tr><th>Standort</th><th class="num">Kauf</th><th class="num">Verkauf</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="section-title"><span>${esc(t('secTradeMarkets'))}</span></div>
+      <table class="data-table"><thead><tr><th>${esc(t('thLocation'))}</th><th class="num">${esc(t('thBuy'))}</th><th class="num">${esc(t('thSell'))}</th></tr></thead><tbody>${rows}</tbody></table>
     `;
   }
 
@@ -753,13 +797,12 @@ export class StarmapUI {
         : (ing.quantityUnits != null ? `${fmtNum(ing.quantityUnits)}×` : '–');
 
       return `<tr ${clickAttr}>
-        <td><strong>${esc(ing.name)}</strong>${ore ? ' <span class="badge badge-sky">Mining</span>' : (cmd ? ' <span class="badge badge-deep">Handel</span>' : '')}</td>
+        <td><strong>${esc(ing.name)}</strong>${ore ? ` <span class="badge badge-sky">${esc(t('badgeMining'))}</span>` : (cmd ? ` <span class="badge badge-deep">${esc(t('badgeTrade'))}</span>` : '')}</td>
         <td class="num price-tag">${qtyText}</td>
         <td class="num">${ing.minQuality ? `≥ ${fmtNum(ing.minQuality)}` : '–'}</td>
       </tr>`;
     }).join('');
 
-    // Gather best mining planets/moons for all matched ore ingredients
     const planetMap = new Map();
     ings.forEach(ing => {
       const normName = String(ing.name || '').toLowerCase();
@@ -782,12 +825,12 @@ export class StarmapUI {
       .slice(0, 6);
 
     const planetsHtml = bestPlanets.length
-      ? `<div class="section-title" style="margin-top:12px;"><span>Rohstoff-Fundorte (${bestPlanets.length})</span><span class="section-meta">Klick = 3D-Globus</span></div>
+      ? `<div class="section-title" style="margin-top:12px;"><span>${esc(t('secResourceLocations', { count: bestPlanets.length }))}</span><span class="section-meta">${esc(t('hintClickGlobe'))}</span></div>
          ${bestPlanets.map(p => `
            <div class="info-card" style="cursor:pointer" data-action="enter-globe" data-id="${esc(p.body.id)}">
              <div class="info-card-head">
                <span class="info-card-title">${esc(p.body.name)} (${p.body.systemId.toUpperCase()})</span>
-               <span class="price-tag">${p.ores.length} Erz${p.ores.length > 1 ? 'e' : ''}</span>
+               <span class="price-tag">${esc(p.ores.length === 1 ? t('oreCountSingular') : t('oreCountPlural', { n: p.ores.length }))}</span>
              </div>
              <div class="info-card-meta">${esc(p.ores.join(' • '))}</div>
            </div>`).join('')}`
@@ -798,10 +841,10 @@ export class StarmapUI {
         ${this._mediaHtml('blueprint', bp)}
         <div style="min-width:0; flex:1;">
           <div class="entity-title">${esc(bp.name)}</div>
-          <div class="entity-breadcrumb">BLUEPRINT • ${(bp.categoryLabel || 'Crafting').toUpperCase()}${bp.manufacturer ? ' • ' + esc(bp.manufacturer) : ''}</div>
+          <div class="entity-breadcrumb">BLUEPRINT • ${esc(translateValue(bp.categoryLabel || 'Crafting')).toUpperCase()}${bp.manufacturer ? ' • ' + esc(bp.manufacturer) : ''}</div>
           <span class="entity-id-tag">ID: ${esc(bp.id)}</span>
           <div class="badge-row">
-            <span class="badge ${bp.isDefault ? 'badge-sky' : 'badge-deep'}">${bp.isDefault ? 'Standard-Blueprint' : 'Freischaltbar'}</span>
+            <span class="badge ${bp.isDefault ? 'badge-sky' : 'badge-deep'}">${esc(bp.isDefault ? t('badgeDefaultBp') : t('badgeUnlockableBp'))}</span>
             ${bp.tiers ? `<span class="badge badge-muted">Tier 1–${bp.tiers}</span>` : ''}
             ${bp.craftTimeSec ? `<span class="badge badge-muted">⏱ ${fmtDuration(bp.craftTimeSec)}</span>` : ''}
           </div>
@@ -810,17 +853,17 @@ export class StarmapUI {
 
       <div class="kv-grid">
         <div class="kv-box span-2">
-          <div class="kv-label">Freischaltung / Herkunft</div>
-          <div class="kv-val accent" style="font-size:11.5px; line-height:1.4;">${esc(bp.unlockSource || 'Standard / Missionen')}</div>
+          <div class="kv-label">${esc(t('lblUnlockSource'))}</div>
+          <div class="kv-val accent" style="font-size:11.5px; line-height:1.4;">${esc(translateValue(bp.unlockSource || t('lblUnlockFallback')))}</div>
         </div>
       </div>
 
       ${bp.description ? `<div class="callout-box">${esc(bp.description)}</div>` : ''}
 
-      <div class="section-title"><span>Benötigte Materialien (${ings.length})</span><span class="section-meta">Klick für Fundorte</span></div>
+      <div class="section-title"><span>${esc(t('secRequiredMaterials', { count: ings.length }))}</span><span class="section-meta">${esc(t('hintClickSpots'))}</span></div>
       <table class="data-table">
-        <thead><tr><th>Material</th><th class="num">Menge</th><th class="num">Qualität</th></tr></thead>
-        <tbody>${ingRows || '<tr><td colspan="3" class="text-muted">Keine Zutaten in diesem Snapshot hinterlegt.</td></tr>'}</tbody>
+        <thead><tr><th>${esc(t('thMaterial'))}</th><th class="num">${esc(t('thAmount'))}</th><th class="num">${esc(t('thQuality'))}</th></tr></thead>
+        <tbody>${ingRows || `<tr><td colspan="3" class="text-muted">${esc(t('noBpIngredients'))}</td></tr>`}</tbody>
       </table>
       ${planetsHtml}
     `;
@@ -841,20 +884,20 @@ export class StarmapUI {
         ${this._mediaHtml('ore', ore)}
         <div style="min-width:0; flex:1;">
           <div class="entity-title">${esc(ore.name)}</div>
-          <div class="entity-breadcrumb">MINING-ROHSTOFF • ${esc(ore.method)}</div>
+          <div class="entity-breadcrumb">${esc(t('lblMiningResource'))} • ${esc(translateValue(ore.method))}</div>
           <span class="entity-id-tag">ID: ${esc(ore.id)}</span>
           <div class="badge-row">
             <span class="badge badge-sky">~${fmtNum(ore.valuePerScu)} aUEC/SCU</span>
-            <span class="badge badge-muted">Instabilität: ${esc(ore.instability)}</span>
+            <span class="badge badge-muted">${esc(t('lblInstability', { val: translateValue(ore.instability) }))}</span>
           </div>
         </div>
       </div>
-      <div class="section-title"><span>Beste Fundorte (${spots.length})</span></div>
+      <div class="section-title"><span>${esc(t('secBestSpots', { count: spots.length }))}</span></div>
       ${spots.map(sp => `
         <div class="info-card" style="cursor:pointer" data-action="enter-globe" data-id="${esc(sp.body.id)}">
           <div class="info-card-head"><span class="info-card-title">${esc(sp.body.name)} (${sp.body.systemId.toUpperCase()})</span><span class="price-tag">${sp.density}%</span></div>
           <div class="progress-track"><div class="progress-fill" style="width:${sp.density}%"></div></div>
-        </div>`).join('') || '<div class="text-muted">Keine Vorkommen im Snapshot.</div>'}
+        </div>`).join('') || `<div class="text-muted">${esc(t('noOreSpots'))}</div>`}
     `;
   }
 
@@ -870,8 +913,8 @@ export class StarmapUI {
 
     const commodities = sortByName(vis(this.store.world.commodities), c => c.name);
     this.el.routeCommodity.innerHTML =
-      `<option value="">— Alle profitablen Waren (Auto) —</option>` +
-      commodities.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.category || 'Ware')})</option>`).join('');
+      `<option value="">${esc(t('optAllProfitable'))}</option>` +
+      commodities.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.category || 'Commodity')})</option>`).join('');
   }
 
   _renderRoutePanel() {
@@ -883,7 +926,7 @@ export class StarmapUI {
 
     const summary = this.store.computeRouteSummary();
     if (!summary) {
-      this.el.routeOutput.innerHTML = `<div class="callout-box">Wähle Start (A) und Ziel (B).</div>`;
+      this.el.routeOutput.innerHTML = `<div class="callout-box">${esc(t('routeSelectPrompt'))}</div>`;
       return;
     }
 
@@ -892,30 +935,34 @@ export class StarmapUI {
       : `${fmtNum(summary.distMkm, 1)} Mkm`;
 
     const subMetric = summary.isSameSurface
-      ? `Oberflächenflug (${summary.surfaceNav.bodyName}) • Kurs ${summary.surfaceNav.headingDeg}° • NAV ${fmtDuration(summary.surfaceNav.navSec)} / SCM ${fmtDuration(summary.surfaceNav.scmSec)}`
-      : `${summary.sameSystem ? 'Direkter Quantum-Sprung' : `Interstellar via ${summary.jumpGate?.name || 'Jump Gate'}`} • Flugzeit ~${fmtDuration(summary.travelSec)}`;
+      ? t('routeSurfaceSub', {
+          body: summary.surfaceNav.bodyName,
+          hdg: summary.surfaceNav.headingDeg,
+          nav: fmtDuration(summary.surfaceNav.navSec),
+          scm: fmtDuration(summary.surfaceNav.scmSec)
+        })
+      : `${summary.sameSystem ? t('routeDirectQt') : t('routeInterstellar', { gate: summary.jumpGate?.name || 'Jump Gate' })} • ${t('routeTravelTime', { time: fmtDuration(summary.travelSec) })}`;
 
     const omBlock = summary.isSameSurface
       ? `<div class="kv-grid" style="margin-top:10px; margin-bottom:0;">
-          <div class="kv-box"><div class="kv-label">OM über Start</div><div class="kv-val accent">${esc(summary.surfaceNav.omStart)}</div></div>
-          <div class="kv-box"><div class="kv-label">OM über Ziel</div><div class="kv-val accent">${esc(summary.surfaceNav.omEnd)}</div></div>
+          <div class="kv-box"><div class="kv-label">${esc(t('lblOmStart'))}</div><div class="kv-val accent">${esc(summary.surfaceNav.omStart)}</div></div>
+          <div class="kv-box"><div class="kv-label">${esc(t('lblOmEnd'))}</div><div class="kv-val accent">${esc(summary.surfaceNav.omEnd)}</div></div>
          </div>`
       : '';
 
-    // Optional selected commodity check & best markets across the verse
     let cmdBlock = '';
     if (summary.selectedCommodity) {
       const sc = summary.selectedCommodity;
       const statusHtml = sc.canTrade
         ? `<div class="kv-grid" style="margin-bottom:8px;">
-             <div class="kv-box"><div class="kv-label">Kauf an (A)</div><div class="kv-val">${fmtNum(sc.atStart.buy)} aUEC</div></div>
-             <div class="kv-box"><div class="kv-label">Verkauf an (B)</div><div class="kv-val accent">${fmtNum(sc.atEnd.sell)} aUEC</div></div>
-             <div class="kv-box"><div class="kv-label">Gewinn / SCU</div><div class="kv-val ${sc.profitScu > 0 ? 'accent' : ''}">${sc.profitScu > 0 ? '+' : ''}${fmtNum(sc.profitScu)} aUEC</div></div>
-             <div class="kv-box"><div class="kv-label">Gesamt (${summary.ship.cargoScu} SCU)</div><div class="kv-val ${sc.totalProfit > 0 ? 'accent' : ''}">${sc.totalProfit > 0 ? '+' : ''}${fmtNum(sc.totalProfit)} aUEC</div></div>
+             <div class="kv-box"><div class="kv-label">${esc(t('lblBuyAtA'))}</div><div class="kv-val">${fmtNum(sc.atStart.buy)} aUEC</div></div>
+             <div class="kv-box"><div class="kv-label">${esc(t('lblSellAtB'))}</div><div class="kv-val accent">${fmtNum(sc.atEnd.sell)} aUEC</div></div>
+             <div class="kv-box"><div class="kv-label">${esc(t('lblProfitScu'))}</div><div class="kv-val ${sc.profitScu > 0 ? 'accent' : ''}">${sc.profitScu > 0 ? '+' : ''}${fmtNum(sc.profitScu)} aUEC</div></div>
+             <div class="kv-box"><div class="kv-label">${esc(t('lblTotalScu', { scu: summary.ship.cargoScu }))}</div><div class="kv-val ${sc.totalProfit > 0 ? 'accent' : ''}">${sc.totalProfit > 0 ? '+' : ''}${fmtNum(sc.totalProfit)} aUEC</div></div>
            </div>`
         : `<div class="text-muted" style="font-size:11px; margin-bottom:8px;">
-             ${sc.atStart?.buy ? `✓ Kaufbar an (A): ${fmtNum(sc.atStart.buy)} aUEC/SCU` : '✕ Nicht an Start (A) kaufbar'}<br>
-             ${sc.atEnd?.sell ? `✓ Verkaufbar an (B): ${fmtNum(sc.atEnd.sell)} aUEC/SCU` : '✕ Nicht an Ziel (B) verkaufbar'}
+             ${sc.atStart?.buy ? esc(t('canBuyAtA', { price: fmtNum(sc.atStart.buy) })) : esc(t('cannotBuyAtA'))}<br>
+             ${sc.atEnd?.sell ? esc(t('canSellAtB', { price: fmtNum(sc.atEnd.sell) })) : esc(t('cannotSellAtB'))}
            </div>`;
 
       const buysList = sc.bestBuys.map(x => `
@@ -924,7 +971,7 @@ export class StarmapUI {
             <span style="font-size:11px;">${esc(x.location.name)} <span class="text-muted">(${x.location.systemId.toUpperCase()})</span></span>
             <span class="price-tag" style="font-size:11px;">${fmtNum(x.price)}</span>
           </div>
-        </div>`).join('') || '<div class="text-muted" style="font-size:10.5px;">Keine Kaufmärkte im Snapshot.</div>';
+        </div>`).join('') || `<div class="text-muted" style="font-size:10.5px;">${esc(t('noBuyMarkets'))}</div>`;
 
       const sellsList = sc.bestSells.map(x => `
         <div class="info-card" style="padding:5px 8px; margin-bottom:4px; cursor:pointer;" data-action="set-route-end" data-id="${esc(x.locationId)}">
@@ -932,31 +979,31 @@ export class StarmapUI {
             <span style="font-size:11px;">${esc(x.location.name)} <span class="text-muted">(${x.location.systemId.toUpperCase()})</span></span>
             <span class="price-tag" style="font-size:11px;">${fmtNum(x.price)}</span>
           </div>
-        </div>`).join('') || '<div class="text-muted" style="font-size:10.5px;">Keine Verkaufsmärkte im Snapshot.</div>';
+        </div>`).join('') || `<div class="text-muted" style="font-size:10.5px;">${esc(t('noSellMarkets'))}</div>`;
 
       cmdBlock = `
         <hr class="route-divider">
         <div class="section-title" style="margin-bottom:6px;">
-          <span>Waren-Check: ${esc(sc.commodity.name)}</span>
+          <span>${esc(t('secCommodityCheck', { name: sc.commodity.name }))}</span>
           <span class="section-meta">${sc.roiPct != null ? `ROI ${fmtNum(sc.roiPct, 1)}%` : esc(sc.commodity.category || '')}</span>
         </div>
         ${statusHtml}
-        <div class="kv-label" style="margin-bottom:4px;">Günstigster Einkauf (Klick = Start A)</div>
+        <div class="kv-label" style="margin-bottom:4px;">${esc(t('lblBestBuyHint'))}</div>
         ${buysList}
-        <div class="kv-label" style="margin:7px 0 4px;">Bester Verkauf (Klick = Ziel B)</div>
+        <div class="kv-label" style="margin:7px 0 4px;">${esc(t('lblBestSellHint'))}</div>
         ${sellsList}
       `;
     }
 
     const tradesHtml = summary.trades.length
-      ? `<table class="data-table"><thead><tr><th>Ware</th><th class="num">+aUEC/SCU</th><th class="num">Gesamt</th></tr></thead><tbody>
-          ${summary.trades.map(t => `<tr>
-            <td>${esc(t.name)}<br><span class="text-muted">ROI ${fmtNum(t.roiPct, 1)}%</span></td>
-            <td class="num">+${fmtNum(t.profitScu)}</td>
-            <td class="num price-tag">+${fmtNum(t.totalProfit)}</td>
+      ? `<table class="data-table"><thead><tr><th>${esc(t('thCommodity'))}</th><th class="num">+aUEC/SCU</th><th class="num">${esc(t('thTotal'))}</th></tr></thead><tbody>
+          ${summary.trades.map(tRow => `<tr>
+            <td>${esc(tRow.name)}<br><span class="text-muted">ROI ${fmtNum(tRow.roiPct, 1)}%</span></td>
+            <td class="num">+${fmtNum(tRow.profitScu)}</td>
+            <td class="num price-tag">+${fmtNum(tRow.totalProfit)}</td>
           </tr>`).join('')}
         </tbody></table>`
-      : `<div class="text-muted" style="font-size:11.5px;">Keine direkten Arbitrage-Waren zwischen A und B im aktuellen Snapshot.</div>`;
+      : `<div class="text-muted" style="font-size:11.5px;">${esc(t('noArbitrage'))}</div>`;
 
     this.el.routeOutput.innerHTML = `
       <div class="route-card">
@@ -966,7 +1013,7 @@ export class StarmapUI {
         ${omBlock}
         ${cmdBlock}
         <hr class="route-divider">
-        <div class="section-title" style="margin-bottom:6px;"><span>Profitable Waren (${summary.ship.cargoScu} SCU)</span></div>
+        <div class="section-title" style="margin-bottom:6px;"><span>${esc(t('secProfitableGoods', { scu: summary.ship.cargoScu }))}</span></div>
         ${tradesHtml}
       </div>
     `;
@@ -975,23 +1022,23 @@ export class StarmapUI {
   _renderDataPanel() {
     const w = this.store.world;
     const syncDate = w.meta?.generatedAt && !Number.isNaN(Date.parse(w.meta.generatedAt))
-      ? new Date(w.meta.generatedAt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })
+      ? new Date(w.meta.generatedAt).toLocaleString(getLocale(), { dateStyle: 'short', timeStyle: 'short' })
       : (w.meta?.generatedAt || '–');
     this.el.dataSourceCallout.innerHTML =
-      `<strong>Datenquelle:</strong> ${esc(this.store.dataSource)}<br>
-       <span class="text-muted mono">Live-Patch: <strong class="text-sky">${esc(w.meta?.gameVersion || '–')}</strong> • Stand: ${esc(syncDate)}</span>`;
+      `<strong>${esc(t('lblDataSource'))}</strong> ${esc(this.store.dataSource)}<br>
+       <span class="text-muted mono">${esc(t('lblLivePatch'))} <strong class="text-sky">${esc(w.meta?.gameVersion || '–')}</strong> • ${esc(t('lblUpdated'))} ${esc(syncDate)}</span>`;
 
     const visCnt = arr => (arr || []).filter(x => !isPlaceholderName(x?.name)).length;
     this.el.schemaStats.innerHTML = `
-      <div class="kv-box"><div class="kv-label">Planeten &amp; Monde</div><div class="kv-val accent">${(w.bodies || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">Orte &amp; POIs</div><div class="kv-val accent">${visCnt(w.locations)}</div></div>
-      <div class="kv-box"><div class="kv-label">Shops</div><div class="kv-val">${(w.shops || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">Komponenten</div><div class="kv-val">${visCnt(w.components)}</div></div>
-      <div class="kv-box"><div class="kv-label">Schiffswaffen</div><div class="kv-val accent">${visCnt(w.shipWeapons)}</div></div>
-      <div class="kv-box"><div class="kv-label">FPS-Waffen</div><div class="kv-val accent">${visCnt(w.fpsWeapons)}</div></div>
-      <div class="kv-box"><div class="kv-label">Schiffe</div><div class="kv-val">${visCnt(w.ships)}</div></div>
-      <div class="kv-box"><div class="kv-label">Waren</div><div class="kv-val">${visCnt(w.commodities)}</div></div>
-      <div class="kv-box span-2"><div class="kv-label">Crafting-Blueprints</div><div class="kv-val accent">${visCnt(w.blueprints)}</div></div>
+      <div class="kv-box"><div class="kv-label">${esc(t('statBodies'))}</div><div class="kv-val accent">${(w.bodies || []).length}</div></div>
+      <div class="kv-box"><div class="kv-label">${esc(t('statLocations'))}</div><div class="kv-val accent">${visCnt(w.locations)}</div></div>
+      <div class="kv-box"><div class="kv-label">${esc(t('statShops'))}</div><div class="kv-val">${(w.shops || []).length}</div></div>
+      <div class="kv-box"><div class="kv-label">${esc(t('statComponents'))}</div><div class="kv-val">${visCnt(w.components)}</div></div>
+      <div class="kv-box"><div class="kv-label">${esc(t('statShipWeapons'))}</div><div class="kv-val accent">${visCnt(w.shipWeapons)}</div></div>
+      <div class="kv-box"><div class="kv-label">${esc(t('statFpsWeapons'))}</div><div class="kv-val accent">${visCnt(w.fpsWeapons)}</div></div>
+      <div class="kv-box"><div class="kv-label">${esc(t('statShips'))}</div><div class="kv-val">${visCnt(w.ships)}</div></div>
+      <div class="kv-box"><div class="kv-label">${esc(t('statCommodities'))}</div><div class="kv-val">${visCnt(w.commodities)}</div></div>
+      <div class="kv-box span-2"><div class="kv-label">${esc(t('statBlueprints'))}</div><div class="kv-val accent">${visCnt(w.blueprints)}</div></div>
     `;
   }
 
@@ -1002,9 +1049,9 @@ export class StarmapUI {
       try {
         const parsed = JSON.parse(e.target.result);
         this.store.setWorldData(parsed, `Import: ${file.name}`, true);
-        this.showToast(`Snapshot geladen & gecacht (${parsed.locations.length} Orte)`);
+        this.showToast(t('toastSnapshotLoaded', { n: parsed.locations.length }));
       } catch (err) {
-        this.showToast('JSON-Fehler: ' + err.message);
+        this.showToast(t('toastJsonError', { msg: err.message }));
       }
     };
     reader.readAsText(file);
@@ -1018,7 +1065,7 @@ export class StarmapUI {
 
   _openImageModal(id, name) {
     this.editingImageId = id;
-    this.el.imgModalTitle.textContent = `Bild anpassen: ${name || id}`;
+    this.el.imgModalTitle.textContent = t('imgModalEditTitle', { name: name || id });
     this.el.imgModalId.textContent = id;
     this.el.imgUrlInput.value = this.store.customImages[id] || '';
     this.el.imgFileInput.value = '';
@@ -1036,7 +1083,7 @@ export class StarmapUI {
       const reader = new FileReader();
       reader.onload = e => {
         this.el.imgUrlInput.value = e.target.result;
-        this.showToast('SVG geladen – auf „Speichern“ klicken');
+        this.showToast(t('toastSvgLoaded'));
       };
       reader.readAsDataURL(file);
       return;
@@ -1060,11 +1107,11 @@ export class StarmapUI {
         dataUrl = c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85);
       }
       this.el.imgUrlInput.value = dataUrl;
-      this.showToast(`Bild auf ${c.width}×${c.height} px skaliert – auf „Speichern“ klicken`);
+      this.showToast(t('toastImgScaled', { w: c.width, h: c.height }));
     };
     img.onerror = () => {
       URL.revokeObjectURL(objUrl);
-      this.showToast('Bilddatei konnte nicht gelesen werden');
+      this.showToast(t('toastImgError'));
     };
     img.src = objUrl;
   }
@@ -1075,7 +1122,7 @@ export class StarmapUI {
     a.href = URL.createObjectURL(blob);
     a.download = 'custom-images.json';
     a.click();
-    this.showToast('custom-images.json exportiert');
+    this.showToast(t('toastCustomImagesExported'));
   }
 
   _downloadWorldJson() {
@@ -1084,7 +1131,7 @@ export class StarmapUI {
     a.href = URL.createObjectURL(blob);
     a.download = 'world.json';
     a.click();
-    this.showToast('world.json exportiert');
+    this.showToast(t('toastWorldExported'));
   }
 }
 

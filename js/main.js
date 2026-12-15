@@ -1,14 +1,16 @@
 /**
  * main.js — App-Bootstrap
- * Verbindet StarmapStore, StarmapEngine und StarmapUI,
+ * Verbindet StarmapStore, StarmapEngine, StarmapAudio und StarmapUI,
  * registriert den PWA Service Worker und optimiert den Mobile-Start.
  */
 
 import { StarmapStore } from './store.js';
 import { StarmapEngine } from './map-engine.js';
 import { StarmapUI } from './ui.js';
+import { StarmapAudio } from './audio.js';
 
 const store = new StarmapStore();
+const audio = new StarmapAudio();
 const canvas = document.getElementById('starmapCanvas');
 
 let ui = null;
@@ -35,7 +37,7 @@ const engine = new StarmapEngine(canvas, store, {
   onTelemetry: text => ui?.updateTelemetry(text)
 });
 
-ui = new StarmapUI(store, engine);
+ui = new StarmapUI(store, engine, audio);
 
 // Auf schmalen Smartphones Panels beim Start einklappen, damit die 3D-Karte sofort frei sichtbar ist
 if (window.innerWidth <= 760) {
