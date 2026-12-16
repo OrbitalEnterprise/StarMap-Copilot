@@ -115,8 +115,17 @@ export class StarmapStore {
         endLocId: 'loc_area18',
         shipId: 'ship_cutlass_black',
         commodityId: ''
+      },
+      tradeCalc: {
+        scu: '',
+        maxBuy: '',
+        targetProfit: ''
       }
     };
+
+    // Inspector Back-Navigation (History Stack + Item Origin Anchor)
+    this.inspectorHistory = [];
+    this.inspectorOrigin = null;
   }
 
   subscribe(fn) {
@@ -355,6 +364,102 @@ export class StarmapStore {
   getOre(id) { return this.index.ores.get(id) || null; }
   getBlueprint(id) { return this.index.blueprints.get(id) || null; }
 
+  getEntityLabel(kind, id) {
+    if (!kind || !id) return '';
+    if (kind === 'system') return this.getSystem(id)?.name || id;
+    if (kind === 'body') return this.getBody(id)?.name || id;
+    if (kind === 'location') return this.getLocation(id)?.name || id;
+    if (kind === 'component') return this.getComponent(id)?.name || id;
+    if (kind === 'shipWeapon') return this.getShipWeapon(id)?.name || id;
+    if (kind === 'fpsWeapon') return this.getFpsWeapon(id)?.name || id;
+    if (kind === 'ship') return this.getShip(id)?.name || id;
+    if (kind === 'commodity') return this.getCommodity(id)?.name || id;
+    if (kind === 'ore') return this.getOre(id)?.name || id;
+    if (kind === 'blueprint') return this.getBlueprint(id)?.name || id;
+    return id;
+  }
+
+  _pushInspectorHistory(nextKind, nextId) {
+    const cur = this.state.selected;
+    if (!cur || (cur.kind === nextKind && cur.id === nextId)) return;
+    const last = this.inspectorHistory[this.inspectorHistory.length - 1];
+    if (last && last.kind === cur.kind && last.id === cur.id) return;
+    this.inspectorHistory.push({
+      kind: cur.kind,
+      id: cur.id,
+      viewMode: this.state.viewMode,
+      activeSystemId: this.state.activeSystemId,
+      globeBodyId: this.state.globeBodyId
+    });
+    if (this.inspectorHistory.length > 30) this.inspectorHistory.shift();
+  }
+
+  isOriginItemKind(kind) {
+    return ['commodity', 'ore', 'blueprint', 'component', 'shipWeapon', 'fpsWeapon', 'ship'].includes(kind);
+  }
+
+  clearNavigation(clearOrigin = true) {
+    this.inspectorHistory = [];
+    if (clearOrigin) this.inspectorOrigin = null;
+  }
+
+  getInspectorBackState() {
+    const sel = this.state.selected;
+    const origin = (this.inspectorOrigin && (!sel || sel.kind !== this.inspectorOrigin.kind || sel.id !== this.inspectorOrigin.id))
+      ? { ...this.inspectorOrigin, label: this.getEntityLabel(this.inspectorOrigin.kind, this.inspectorOrigin.id) }
+      : null;
+    const lastRaw = this.inspectorHistory.length ? this.inspectorHistory[this.inspectorHistory.length - 1] : null;
+    const prev = (lastRaw && (!sel || lastRaw.kind !== sel.kind || lastRaw.id !== sel.id) && (!origin || lastRaw.kind !== origin.kind || lastRaw.id !== origin.id))
+      ? { ...lastRaw, label: this.getEntityLabel(lastRaw.kind, lastRaw.id) }
+      : null;
+    return { origin, prev };
+  }
+
+  goBackToOrigin() {
+    if (!this.inspectorOrigin) return null;
+    const target = { ...this.inspectorOrigin };
+    // Trim history back to before/at origin
+    const idx = this.inspectorHistory.findIndex(h => h.kind === target.kind && h.id === target.id);
+    if (idx >= 0) this.inspectorHistory = this.inspectorHistory.slice(0, idx);
+    else this.inspectorHistory = [];
+
+    if (this.isOriginItemKind(target.kind)) {
+      this.highlightItem(target.kind, target.id, { recordHistory: false, setOrigin: true });
+    } else {
+      this.select(target.kind, target.id, { recordHistory: false });
+    }
+    return target;
+  }
+
+  goBackStep() {
+    if (!this.inspectorHistory.length) {
+      if (this.inspectorOrigin) return this.goBackToOrigin();
+      return null;
+    }
+    const prev = this.inspectorHistory.pop();
+    if (!prev) return null;
+
+    if (this.isOriginItemKind(prev.kind)) {
+      this.highlightItem(prev.kind, prev.id, { recordHistory: false, setOrigin: false });
+    } else {
+      if (prev.viewMode === 'globe' && prev.globeBodyId) {
+        this.state.viewMode = 'globe';
+        this.state.globeBodyId = prev.globeBodyId;
+        this.state.activeSystemId = prev.activeSystemId || this.state.activeSystemId;
+      } else if (prev.viewMode) {
+        this.state.viewMode = prev.viewMode;
+        if (prev.viewMode !== 'galaxy') {
+          this.state.activeSystemId = prev.activeSystemId || prev.viewMode;
+          this.state.globeBodyId = null;
+        }
+      }
+      this.state.selected = { kind: prev.kind, id: prev.id };
+      this.emit('view');
+    }
+    return prev;
+  }
+
+
   getBodyLocations(bodyId) { return (this.index.locationsByBody.get(bodyId) || []).filter(l => !isPlaceholderName(l.name)); }
   getLocationShops(locId) { return this.index.shopsByLocation.get(locId) || []; }
 
@@ -415,9 +520,10 @@ export class StarmapStore {
     this.emit('view');
   }
 
-  enterGlobeMode(bodyId) {
+  enterGlobeMode(bodyId, opts = {}) {
     const body = this.getBody(bodyId);
     if (!body) return;
+    if (opts.recordHistory !== false) this._pushInspectorHistory('body', bodyId);
     this.state.viewMode = 'globe';
     this.state.globeBodyId = bodyId;
     this.state.activeSystemId = body.systemId;
@@ -429,8 +535,9 @@ export class StarmapStore {
     this.setViewMode(this.state.activeSystemId || 'stanton');
   }
 
-  select(kind, id) {
+  select(kind, id, opts = {}) {
     if (!id) return;
+    if (opts.recordHistory !== false) this._pushInspectorHistory(kind, id);
     this.state.selected = { kind, id };
     this.emit('select');
   }
@@ -471,11 +578,13 @@ export class StarmapStore {
     this.state.bpCatFilter = 'all';
     this.state.bpUnlockFilter = 'all';
     this.state.highlight = null;
+    this.inspectorOrigin = null;
     this.emit('filter');
   }
 
   clearHighlight() {
     this.state.highlight = null;
+    this.inspectorOrigin = null;
     this.emit('highlight');
   }
 
@@ -668,7 +777,12 @@ export class StarmapStore {
     return { bodyMap, locMap };
   }
 
-  highlightItem(kind, id) {
+  highlightItem(kind, id, opts = {}) {
+    if (opts.resetNav) this.inspectorHistory = [];
+    else if (opts.recordHistory !== false) this._pushInspectorHistory(kind, id);
+    if (opts.setOrigin !== false && this.isOriginItemKind(kind)) {
+      this.inspectorOrigin = { kind, id };
+    }
     if (kind === 'component') {
       const c = this.getComponent(id);
       if (!c) return;
@@ -796,6 +910,171 @@ export class StarmapStore {
     this.emit('route');
   }
 
+
+  setTradeCalc(patch) {
+    this.state.tradeCalc = { ...this.state.tradeCalc, ...patch };
+    this.emit('route');
+  }
+
+  resetTradeCalc() {
+    this.state.tradeCalc = { scu: '', maxBuy: '', targetProfit: '' };
+    this.emit('route');
+  }
+
+  getEffectiveCargoScu(ship = null) {
+    const s = ship || this.getShip(this.state.route.shipId) || this.world?.ships?.[0] || { cargoScu: 46 };
+    const customScu = parseFloat(this.state.tradeCalc?.scu);
+    if (!Number.isNaN(customScu) && customScu > 0) return customScu;
+    return s.cargoScu || 0;
+  }
+
+  computeTradeCalculator() {
+    const tc = this.state.tradeCalc || {};
+    const ship = this.getShip(this.state.route.shipId) || this.world?.ships?.[0] || { name: 'Standard', cargoScu: 46, qdSize: 2 };
+    const shipCap = ship.cargoScu || 0;
+    const rawScu = parseFloat(tc.scu);
+    const hasCustomScu = !Number.isNaN(rawScu) && rawScu > 0;
+    const scu = hasCustomScu ? rawScu : shipCap;
+
+    const rawMaxBuy = parseFloat(tc.maxBuy);
+    const maxBuy = (!Number.isNaN(rawMaxBuy) && rawMaxBuy > 0) ? rawMaxBuy : null;
+
+    const rawTarget = parseFloat(tc.targetProfit);
+    const targetProfit = (!Number.isNaN(rawTarget) && rawTarget > 0) ? rawTarget : null;
+
+    const cmd = this.state.route.commodityId ? this.getCommodity(this.state.route.commodityId) : null;
+    const startLoc = this.getLocation(this.state.route.startLocId);
+    const endLoc = this.getLocation(this.state.route.endLocId);
+
+    const hasAnyInput = hasCustomScu || maxBuy != null || targetProfit != null;
+
+    let refBuyPrice = null;
+    let refBuySource = null;
+    if (maxBuy != null) {
+      refBuyPrice = maxBuy;
+      refBuySource = 'manual';
+    } else if (cmd) {
+      const mA = startLoc ? (cmd.markets || []).find(m => m.locationId === startLoc.id && m.buy > 0) : null;
+      if (mA) {
+        refBuyPrice = mA.buy;
+        refBuySource = 'startA';
+      } else if (cmd.avgBuy > 0) {
+        refBuyPrice = cmd.avgBuy;
+        refBuySource = 'avg';
+      }
+    }
+
+    const investment = (scu > 0 && refBuyPrice != null) ? Math.round(scu * refBuyPrice) : null;
+    const profitPerScuNeeded = (scu > 0 && targetProfit != null) ? (targetProfit / scu) : null;
+    const minSellPerScu = (refBuyPrice != null && profitPerScuNeeded != null) ? Math.ceil(refBuyPrice + profitPerScuNeeded) : null;
+    const targetRevenue = (investment != null && targetProfit != null) ? Math.round(investment + targetProfit) : null;
+    const targetRoiPct = (investment > 0 && targetProfit != null) ? (targetProfit / investment) * 100 : null;
+    const exceedsShip = shipCap > 0 && scu > shipCap;
+
+    // Evaluate route A -> B for selected commodity with custom SCU & price
+    let routeCheck = null;
+    let buyMatches = [];
+    let sellMatches = [];
+    let suggestions = [];
+
+    if (cmd) {
+      const mA = startLoc ? (cmd.markets || []).find(m => m.locationId === startLoc.id) : null;
+      const mB = endLoc ? (cmd.markets || []).find(m => m.locationId === endLoc.id) : null;
+      const effBuy = maxBuy != null ? maxBuy : (mA?.buy || null);
+      if (effBuy && mB?.sell && scu > 0) {
+        const actualProfit = Math.round((mB.sell - effBuy) * scu);
+        routeCheck = {
+          buyPrice: effBuy,
+          sellPrice: mB.sell,
+          actualProfit,
+          hitsTarget: targetProfit != null ? actualProfit >= targetProfit : actualProfit > 0,
+          diff: targetProfit != null ? (targetProfit - actualProfit) : 0
+        };
+      }
+
+      if (maxBuy != null) {
+        buyMatches = (cmd.markets || [])
+          .filter(m => m.buy > 0 && m.buy <= maxBuy)
+          .map(m => ({ location: this.getLocation(m.locationId), locationId: m.locationId, price: m.buy }))
+          .filter(x => x.location)
+          .sort((a, b) => a.price - b.price)
+          .slice(0, 4);
+      }
+      if (minSellPerScu != null) {
+        sellMatches = (cmd.markets || [])
+          .filter(m => m.sell > 0 && m.sell >= minSellPerScu)
+          .map(m => ({
+            location: this.getLocation(m.locationId),
+            locationId: m.locationId,
+            price: m.sell,
+            profit: Math.round((m.sell - refBuyPrice) * scu)
+          }))
+          .filter(x => x.location)
+          .sort((a, b) => b.price - a.price)
+          .slice(0, 4);
+      }
+    } else if (scu > 0 && (maxBuy != null || targetProfit != null)) {
+      // Find best trade runs across all commodities matching maxBuy and/or targetProfit
+      const candidates = [];
+      for (const c of (this.world?.commodities || [])) {
+        if (isPlaceholderName(c.name)) continue;
+        const buys = (c.markets || []).filter(m => m.buy > 0 && (maxBuy == null || m.buy <= maxBuy));
+        const sells = (c.markets || []).filter(m => m.sell > 0);
+        if (!buys.length || !sells.length) continue;
+
+        buys.sort((a, b) => a.buy - b.buy);
+        sells.sort((a, b) => b.sell - a.sell);
+        const bestB = buys[0];
+        const bestS = sells[0];
+        if (!bestB || !bestS || bestB.locationId === bestS.locationId || bestS.sell <= bestB.buy) continue;
+
+        const locA = this.getLocation(bestB.locationId);
+        const locB = this.getLocation(bestS.locationId);
+        if (!locA || !locB) continue;
+
+        const profitScu = bestS.sell - bestB.buy;
+        const totalProfit = Math.round(profitScu * scu);
+        if (targetProfit != null && totalProfit < targetProfit) continue;
+
+        candidates.push({
+          commodityId: c.id,
+          name: c.name,
+          startLoc: locA,
+          endLoc: locB,
+          buy: bestB.buy,
+          sell: bestS.sell,
+          profitScu,
+          totalProfit
+        });
+      }
+      candidates.sort((a, b) => b.totalProfit - a.totalProfit);
+      suggestions = candidates.slice(0, 5);
+    }
+
+    return {
+      ship,
+      shipCap,
+      scu,
+      hasCustomScu,
+      maxBuy,
+      targetProfit,
+      hasAnyInput,
+      cmd,
+      refBuyPrice,
+      refBuySource,
+      investment,
+      profitPerScuNeeded,
+      minSellPerScu,
+      targetRevenue,
+      targetRoiPct,
+      exceedsShip,
+      routeCheck,
+      buyMatches,
+      sellMatches,
+      suggestions
+    };
+  }
+
   swapRoute() {
     this.setRoute({
       startLocId: this.state.route.endLocId,
@@ -882,6 +1161,7 @@ export class StarmapStore {
       ? surfaceNav.navSec
       : Math.round((distMkm * 1e6) / qdSpeedKms + (sameSystem ? 14 : 85));
 
+    const effectiveScu = this.getEffectiveCargoScu(ship);
     const trades = [];
     (this.world?.commodities || []).forEach(c => {
       if (isPlaceholderName(c.name)) return;
@@ -889,8 +1169,8 @@ export class StarmapStore {
       const mB = (c.markets || []).find(m => m.locationId === b.id && m.sell);
       if (mA && mB && mB.sell > mA.buy) {
         const profitScu = mB.sell - mA.buy;
-        const investment = mA.buy * (ship.cargoScu || 0);
-        const totalProfit = profitScu * (ship.cargoScu || 0);
+        const investment = mA.buy * effectiveScu;
+        const totalProfit = profitScu * effectiveScu;
         const roiPct = investment > 0 ? (totalProfit / investment) * 100 : 0;
         trades.push({ id: c.id, name: c.name, buy: mA.buy, sell: mB.sell, profitScu, totalProfit, roiPct });
       }
@@ -905,7 +1185,7 @@ export class StarmapStore {
         const mB = (cmd.markets || []).find(m => m.locationId === b.id) || null;
         const canTrade = Boolean(mA?.buy && mB?.sell);
         const profitScu = canTrade ? (mB.sell - mA.buy) : null;
-        const totalProfit = canTrade ? profitScu * (ship.cargoScu || 0) : null;
+        const totalProfit = canTrade ? profitScu * effectiveScu : null;
         const roiPct = canTrade && mA.buy > 0 ? (profitScu / mA.buy) * 100 : null;
 
         const bestBuys = (cmd.markets || [])
@@ -936,7 +1216,7 @@ export class StarmapStore {
       }
     }
 
-    return { start: a, end: b, ship, sameSystem, isSameSurface, surfaceNav, jumpGate, distMkm, travelSec, trades, selectedCommodity };
+    return { start: a, end: b, ship, effectiveScu, sameSystem, isSameSurface, surfaceNav, jumpGate, distMkm, travelSec, trades, selectedCommodity };
   }
 
   // --- IndexedDB Helpers ---

@@ -1,10 +1,11 @@
 /**
- * ui.js — Komplette DOM-Steuerung, Event-Delegation, Inspektor, Audio & DE/EN-Lokalisierung
+ * ui.js — DOM-Steuerung, Event-Delegation, Inspektor (+ Zurück-Navigation),
+ *         Route & SCU-Rechner, Schiff-Suche, Audio & DE/EN-Lokalisierung
  */
 
 import { fmtNum, fmtDuration, sortByName, isPlaceholderName } from './store.js';
 import { renderEntityMedia } from './media.js';
-import { t, getLocale, toggleLang, onLangChange, applyDomTranslations, translateStatLabel, translateValue } from './i18n.js';
+import { t, toggleLang, onLangChange, applyDomTranslations, translateStatLabel, translateValue } from './i18n.js';
 
 export class StarmapUI {
   constructor(store, engine, audio) {
@@ -14,6 +15,7 @@ export class StarmapUI {
     this.toastTimer = null;
     this.finderLimit = 250;
     this.editingImageId = null;
+    this.shipFilterQuery = '';
 
     this.el = {
       statPatch: document.getElementById('statPatch'),
@@ -24,7 +26,6 @@ export class StarmapUI {
       btnMusicToggle: document.getElementById('btnMusicToggle'),
       musicVolume: document.getElementById('musicVolume'),
       btnLangToggle: document.getElementById('btnLangToggle'),
-      audioFileInput: document.getElementById('audioFileInput'),
       globeBanner: document.getElementById('globeBanner'),
       globeBannerTitle: document.getElementById('globeBannerTitle'),
       globeBannerSub: document.getElementById('globeBannerSub'),
@@ -48,13 +49,14 @@ export class StarmapUI {
       inspectorContent: document.getElementById('inspectorContent'),
       routeStart: document.getElementById('routeStart'),
       routeEnd: document.getElementById('routeEnd'),
+      routeShipSearch: document.getElementById('routeShipSearch'),
       routeShip: document.getElementById('routeShip'),
       routeCommodity: document.getElementById('routeCommodity'),
+      calcScu: document.getElementById('calcScu'),
+      calcMaxBuy: document.getElementById('calcMaxBuy'),
+      calcTargetProfit: document.getElementById('calcTargetProfit'),
+      tradeCalcOutput: document.getElementById('tradeCalcOutput'),
       routeOutput: document.getElementById('routeOutput'),
-      dataSourceCallout: document.getElementById('dataSourceCallout'),
-      schemaStats: document.getElementById('schemaStats'),
-      jsonDropzone: document.getElementById('jsonDropzone'),
-      jsonFileInput: document.getElementById('jsonFileInput'),
       tooltip: document.getElementById('mapTooltip'),
       ttTitle: document.getElementById('ttTitle'),
       ttMeta: document.getElementById('ttMeta'),
@@ -78,12 +80,12 @@ export class StarmapUI {
     onLangChange(() => {
       if (this.store.world) {
         this._renderTopStats();
-        this._renderDataPanel();
         this._populateRouteSelects();
         this._syncNavAndFilterControls();
         this._renderFinderList();
         this._renderInspector();
         this._renderRoutePanel();
+        this._renderTradeCalcPanel();
       }
       this._syncMusicUi();
     });
@@ -107,17 +109,6 @@ export class StarmapUI {
       });
     }
 
-    if (this.el.audioFileInput && this.audio) {
-      this.el.audioFileInput.addEventListener('change', async e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        this.audio.setLocalFile(file);
-        const res = await this.audio.play();
-        this._syncMusicUi();
-        if (res.playing) this.showToast(t('audioCustomLoaded', { name: file.name }));
-      });
-    }
-
     document.addEventListener('click', async e => {
       const target = e.target.closest('[data-action]');
       if (!target) return;
@@ -136,8 +127,12 @@ export class StarmapUI {
         } else {
           this.showToast(t('musicOffToast'));
         }
-      } else if (act === 'pick-local-audio') {
-        this.el.audioFileInput?.click();
+      } else if (act === 'inspector-back-origin') {
+        const dest = this.store.goBackToOrigin();
+        if (dest) this._syncCameraAfterBack(dest);
+      } else if (act === 'inspector-back-step') {
+        const dest = this.store.goBackStep();
+        if (dest) this._syncCameraAfterBack(dest);
       } else if (act === 'view') {
         this.store.setViewMode(target.dataset.view);
         this.engine.syncCameraForView(target.dataset.view);
@@ -176,7 +171,8 @@ export class StarmapUI {
       } else if (act === 'bp-unlock') {
         this.store.setBpUnlockFilter(target.dataset.val);
       } else if (act === 'inspect-ore') {
-        this.store.highlightItem('ore', target.dataset.id);
+        const keepExistingOrigin = Boolean(this.store.inspectorOrigin);
+        this.store.highlightItem('ore', target.dataset.id, { setOrigin: !keepExistingOrigin });
         this.switchTab('tabInspector');
         this.openRightPanel();
       } else if (act === 'reset-filters') {
@@ -186,9 +182,10 @@ export class StarmapUI {
       } else if (act === 'clear-highlight') {
         this.store.clearHighlight();
       } else if (act === 'finder-pick') {
-        this._handleFinderPick(target.dataset.kind, target.dataset.id);
+        this._handleFinderPick(target.dataset.kind, target.dataset.id, Boolean(target.closest('#resultList')));
       } else if (act === 'inspect-commodity') {
-        this.store.highlightItem('commodity', target.dataset.id);
+        const keepExistingOrigin = Boolean(this.store.inspectorOrigin);
+        this.store.highlightItem('commodity', target.dataset.id, { setOrigin: !keepExistingOrigin });
         this.switchTab('tabInspector');
         this.openRightPanel();
       } else if (act === 'focus-location') {
@@ -205,12 +202,25 @@ export class StarmapUI {
         this.showToast(t('toastEndSet'));
       } else if (act === 'swap-route') {
         this.store.swapRoute();
-      } else if (act === 'export-json') {
-        this._downloadWorldJson();
-      } else if (act === 'clear-cache') {
-        this.store.clearCachedSnapshot().then(() => this.showToast(t('toastCacheCleared')));
-      } else if (act === 'export-custom-images') {
-        this._downloadCustomImagesJson();
+      } else if (act === 'calc-max-ship') {
+        const ship = this.store.getShip(this.store.state.route.shipId);
+        const cap = ship?.cargoScu || 0;
+        if (cap > 0) {
+          this.el.calcScu.value = String(cap);
+          this.store.setTradeCalc({ scu: String(cap) });
+        }
+      } else if (act === 'reset-trade-calc') {
+        this.el.calcScu.value = '';
+        this.el.calcMaxBuy.value = '';
+        this.el.calcTargetProfit.value = '';
+        this.store.resetTradeCalc();
+      } else if (act === 'apply-trade-suggestion') {
+        this.store.setRoute({
+          startLocId: target.dataset.start,
+          endLocId: target.dataset.end,
+          commodityId: target.dataset.cmd
+        });
+        this.showToast(t('calcAppliedToast', { name: target.dataset.name || '' }));
       } else if (act === 'edit-image') {
         this._openImageModal(target.dataset.id, target.dataset.name);
       } else if (act === 'close-img-modal') {
@@ -227,11 +237,6 @@ export class StarmapUI {
           this._closeImageModal();
           this.showToast(t('toastImgReset'));
         }
-      } else if (act === 'copy-sync-cmd') {
-        navigator.clipboard?.writeText('python sync_world.py').then(
-          () => this.showToast(t('toastCmdCopied')),
-          () => this.showToast(t('toastCmdFallback'))
-        );
       }
     });
 
@@ -245,18 +250,22 @@ export class StarmapUI {
     this.el.routeShip.addEventListener('change', () => this.store.setRoute({ shipId: this.el.routeShip.value }));
     this.el.routeCommodity.addEventListener('change', () => this.store.setRoute({ commodityId: this.el.routeCommodity.value }));
 
-    this.el.jsonDropzone.addEventListener('click', () => this.el.jsonFileInput.click());
-    this.el.jsonFileInput.addEventListener('change', e => this._loadJsonFile(e.target.files[0]));
-    this.el.jsonDropzone.addEventListener('dragover', e => {
-      e.preventDefault();
-      this.el.jsonDropzone.classList.add('dragover');
-    });
-    this.el.jsonDropzone.addEventListener('dragleave', () => this.el.jsonDropzone.classList.remove('dragover'));
-    this.el.jsonDropzone.addEventListener('drop', e => {
-      e.preventDefault();
-      this.el.jsonDropzone.classList.remove('dragover');
-      if (e.dataTransfer.files[0]) this._loadJsonFile(e.dataTransfer.files[0]);
-    });
+    if (this.el.routeShipSearch) {
+      this.el.routeShipSearch.addEventListener('input', e => {
+        this.shipFilterQuery = String(e.target.value || '').trim().toLowerCase();
+        this._populateShipSelect(true);
+      });
+    }
+
+    if (this.el.calcScu) {
+      this.el.calcScu.addEventListener('input', e => this.store.setTradeCalc({ scu: e.target.value }));
+    }
+    if (this.el.calcMaxBuy) {
+      this.el.calcMaxBuy.addEventListener('input', e => this.store.setTradeCalc({ maxBuy: e.target.value }));
+    }
+    if (this.el.calcTargetProfit) {
+      this.el.calcTargetProfit.addEventListener('input', e => this.store.setTradeCalc({ targetProfit: e.target.value }));
+    }
 
     // Custom Image Modal file upload & resize
     this.el.imgFileDrop.addEventListener('click', () => this.el.imgFileInput.click());
@@ -264,6 +273,30 @@ export class StarmapUI {
     this.el.imageModal.addEventListener('click', e => {
       if (e.target === this.el.imageModal) this._closeImageModal();
     });
+  }
+
+  _syncCameraAfterBack(dest) {
+    if (!dest) return;
+    if (this.store.isOriginItemKind(dest.kind)) {
+      // Returning to an item overview from a planet globe -> jump smoothly back to system overview
+      if (this.store.state.viewMode === 'globe') {
+        this.store.exitGlobeMode();
+        this.engine.syncCameraForView(this.store.state.viewMode);
+      }
+    } else if (dest.kind === 'location') {
+      const loc = this.store.getLocation(dest.id);
+      if (loc?.bodyId && loc.surface) {
+        this.engine.focusGlobeLatLon(loc.surface.lat, loc.surface.lon);
+      } else if (Array.isArray(loc?.orbitPos)) {
+        this.engine.flyTo(loc.orbitPos[0], loc.orbitPos[1], loc.orbitPos[2], 36, 0.64);
+      } else {
+        this.engine.syncCameraForView(this.store.state.viewMode);
+      }
+    } else {
+      this.engine.syncCameraForView(this.store.state.viewMode);
+    }
+    this.switchTab('tabInspector');
+    this.openRightPanel();
   }
 
   _syncMusicUi() {
@@ -277,12 +310,12 @@ export class StarmapUI {
     if (!this.store.world) return;
     if (reason === 'world') {
       this._renderTopStats();
-      this._renderDataPanel();
       this._populateRouteSelects();
     }
     this._syncNavAndFilterControls();
     this._renderFinderList();
     this._renderInspector();
+    this._renderTradeCalcPanel();
     this._renderRoutePanel();
   }
 
@@ -340,11 +373,15 @@ export class StarmapUI {
     this.toastTimer = setTimeout(() => this.el.toast.classList.remove('show'), 2800);
   }
 
-  _handleFinderPick(kind, id) {
+  _handleFinderPick(kind, id, fromLeftFinder = false) {
     if (kind === 'location') {
+      if (fromLeftFinder) this.store.clearNavigation(true);
       this.focusLocation(id);
     } else {
-      this.store.highlightItem(kind, id);
+      this.store.highlightItem(kind, id, {
+        resetNav: fromLeftFinder,
+        setOrigin: fromLeftFinder || !this.store.inspectorOrigin
+      });
       this.switchTab('tabInspector');
       this.openRightPanel();
     }
@@ -353,8 +390,10 @@ export class StarmapUI {
   focusLocation(locId) {
     const loc = this.store.getLocation(locId);
     if (!loc) return;
+    // Record current item/body in history once before switching view & selecting location
+    this.store._pushInspectorHistory('location', loc.id);
     if (loc.bodyId && loc.surface) {
-      this.store.enterGlobeMode(loc.bodyId);
+      this.store.enterGlobeMode(loc.bodyId, { recordHistory: false });
       this.engine.focusGlobeLatLon(loc.surface.lat, loc.surface.lon);
     } else {
       this.store.setViewMode(loc.systemId);
@@ -364,7 +403,7 @@ export class StarmapUI {
         this.engine.syncCameraForView(loc.systemId);
       }
     }
-    this.store.select('location', loc.id);
+    this.store.select('location', loc.id, { recordHistory: false });
     this.switchTab('tabInspector');
     this.openRightPanel();
   }
@@ -471,6 +510,30 @@ export class StarmapUI {
     }).join('') + moreBtn;
   }
 
+  _buildInspectorNavHtml() {
+    const { origin, prev } = this.store.getInspectorBackState();
+    if (!origin && !prev) return '';
+
+    const parts = [];
+    if (origin) {
+      parts.push(`
+        <button type="button" class="inspector-nav-btn primary" data-action="inspector-back-origin" title="${esc(t('backOriginTitle', { name: origin.label }))}">
+          <span>←</span>
+          <span class="inspector-nav-label">${esc(t('btnBackTo', { name: origin.label }))}</span>
+        </button>`);
+    }
+    if (prev) {
+      const btnCls = origin ? 'step' : 'primary';
+      const label = origin ? prev.label : t('btnBackTo', { name: prev.label });
+      parts.push(`
+        <button type="button" class="inspector-nav-btn ${btnCls}" data-action="inspector-back-step" title="${esc(t('backStepTitle', { name: prev.label }))}">
+          <span>${origin ? '‹' : '←'}</span>
+          <span class="inspector-nav-label">${esc(label)}</span>
+        </button>`);
+    }
+    return `<div class="inspector-nav">${parts.join('')}</div>`;
+  }
+
   _renderInspector() {
     const sel = this.store.state.selected;
     const box = this.el.inspectorContent;
@@ -489,6 +552,9 @@ export class StarmapUI {
     else if (sel.kind === 'commodity') this._renderCommodityInspector(box, this.store.getCommodity(sel.id));
     else if (sel.kind === 'ore') this._renderOreInspector(box, this.store.getOre(sel.id));
     else if (sel.kind === 'blueprint') this._renderBlueprintInspector(box, this.store.getBlueprint(sel.id));
+
+    const navHtml = this._buildInspectorNavHtml();
+    if (navHtml) box.insertAdjacentHTML('afterbegin', navHtml);
   }
 
   _renderBodyInspector(box, b) {
@@ -496,7 +562,7 @@ export class StarmapUI {
     const pois = this.store.getBodyLocations(b.id);
     const miningHtml = (b.mining || []).map(m => {
       const ore = this.store.getOre(m.oreId);
-      return `<div class="info-card">
+      return `<div class="info-card" style="cursor:pointer" data-action="inspect-ore" data-id="${esc(m.oreId)}">
         <div class="info-card-head"><span class="info-card-title">${esc(ore?.name || m.oreId)}</span><span class="price-tag">${m.density}%</span></div>
         <div class="progress-track"><div class="progress-fill" style="width:${m.density}%"></div></div>
       </div>`;
@@ -901,6 +967,32 @@ export class StarmapUI {
     `;
   }
 
+  _populateShipSelect(autoSelectMatch = false) {
+    const vis = arr => (arr || []).filter(x => !isPlaceholderName(x?.name));
+    const q = this.shipFilterQuery;
+    const allShips = sortByName(vis(this.store.world?.ships), s => s.name);
+    const filtered = q
+      ? allShips.filter(s => `${s.name} ${s.manufacturer || ''} ${s.role || ''} ${s.size || ''} ${s.cargoScu} scu`.toLowerCase().includes(q))
+      : allShips;
+
+    if (!filtered.length) {
+      this.el.routeShip.innerHTML = `<option value="" disabled selected>${esc(t('shipNoMatch'))}</option>`;
+      return;
+    }
+
+    this.el.routeShip.innerHTML = filtered
+      .map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${s.cargoScu} SCU · QD S${s.qdSize})</option>`)
+      .join('');
+
+    const curId = this.store.state.route.shipId;
+    if (filtered.some(s => s.id === curId)) {
+      this.el.routeShip.value = curId;
+    } else if (autoSelectMatch && filtered[0]) {
+      this.el.routeShip.value = filtered[0].id;
+      this.store.setRoute({ shipId: filtered[0].id });
+    }
+  }
+
   _populateRouteSelects() {
     const vis = arr => (arr || []).filter(x => !isPlaceholderName(x?.name));
     const locs = sortByName(vis(this.store.world.locations), l => l.name);
@@ -908,8 +1000,7 @@ export class StarmapUI {
     this.el.routeStart.innerHTML = opts;
     this.el.routeEnd.innerHTML = opts;
 
-    const ships = sortByName(vis(this.store.world.ships), s => s.name);
-    this.el.routeShip.innerHTML = ships.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${s.cargoScu} SCU · QD S${s.qdSize})</option>`).join('');
+    this._populateShipSelect(false);
 
     const commodities = sortByName(vis(this.store.world.commodities), c => c.name);
     this.el.routeCommodity.innerHTML =
@@ -917,11 +1008,119 @@ export class StarmapUI {
       commodities.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.category || 'Commodity')})</option>`).join('');
   }
 
+  _renderTradeCalcPanel() {
+    if (!this.el.tradeCalcOutput) return;
+    const c = this.store.computeTradeCalculator();
+    if (!c) {
+      this.el.tradeCalcOutput.innerHTML = '';
+      return;
+    }
+
+    if (!c.hasAnyInput) {
+      this.el.tradeCalcOutput.innerHTML = `<div class="text-muted" style="font-size:11px; line-height:1.45;">${esc(t('calcEnterHint'))}</div>`;
+      return;
+    }
+
+    const warnHtml = c.exceedsShip
+      ? `<div class="calc-warn">${esc(t('calcShipCapWarn', { scu: fmtNum(c.scu), ship: c.ship.name, cap: fmtNum(c.shipCap) }))}</div>`
+      : '';
+
+    const basisLabel = c.refBuySource === 'manual'
+      ? t('calcBasisManual')
+      : (c.refBuySource === 'startA' ? t('calcBasisStartA') : t('calcBasisAvg'));
+
+    const basisHtml = c.refBuyPrice != null
+      ? `<div class="text-muted mono" style="font-size:10px; margin-bottom:7px;">${esc(t('calcBasisPrice', { price: fmtNum(c.refBuyPrice), src: basisLabel }))}</div>`
+      : '';
+
+    const kvs = [];
+    if (c.investment != null) {
+      kvs.push(`<div class="kv-box"><div class="kv-label">${esc(t('calcInvestment', { scu: fmtNum(c.scu) }))}</div><div class="kv-val">${fmtNum(c.investment)} aUEC</div></div>`);
+    }
+    if (c.minSellPerScu != null) {
+      kvs.push(`<div class="kv-box"><div class="kv-label">${esc(t('calcMinSellScu'))}</div><div class="kv-val accent">${fmtNum(c.minSellPerScu)} aUEC</div></div>`);
+    } else if (c.profitPerScuNeeded != null) {
+      kvs.push(`<div class="kv-box"><div class="kv-label">${esc(t('calcProfitPerScu'))}</div><div class="kv-val accent">+${fmtNum(Math.ceil(c.profitPerScuNeeded))} aUEC</div></div>`);
+    }
+    if (c.targetRevenue != null) {
+      kvs.push(`<div class="kv-box"><div class="kv-label">${esc(t('calcTargetRevenue'))}</div><div class="kv-val">${fmtNum(c.targetRevenue)} aUEC</div></div>`);
+    }
+    if (c.targetRoiPct != null) {
+      kvs.push(`<div class="kv-box"><div class="kv-label">${esc(t('calcTargetRoi'))}</div><div class="kv-val accent">${fmtNum(c.targetRoiPct, 1)}%</div></div>`);
+    }
+
+    let routeStatusHtml = '';
+    if (c.routeCheck && c.targetProfit != null) {
+      routeStatusHtml = c.routeCheck.hitsTarget
+        ? `<div class="callout-box" style="margin:6px 0 8px; padding:6px 9px; font-size:11px;">${esc(t('calcRouteTargetOk', { profit: fmtNum(c.routeCheck.actualProfit) }))}</div>`
+        : `<div class="calc-warn" style="margin:6px 0 8px;">${esc(t('calcRouteTargetMiss', { profit: fmtNum(c.routeCheck.actualProfit), diff: fmtNum(c.routeCheck.diff) }))}</div>`;
+    }
+
+    let extraListsHtml = '';
+    if (c.cmd) {
+      if (c.maxBuy != null) {
+        const bList = c.buyMatches.length
+          ? c.buyMatches.map(m => `
+              <div class="info-card" style="padding:5px 8px; margin-bottom:4px; cursor:pointer;" data-action="set-route-start" data-id="${esc(m.locationId)}">
+                <div class="info-card-head">
+                  <span style="font-size:11px;">${esc(m.location.name)} <span class="text-muted">(${m.location.systemId.toUpperCase()})</span></span>
+                  <span class="price-tag" style="font-size:11px;">${fmtNum(m.price)}</span>
+                </div>
+              </div>`).join('')
+          : `<div class="text-muted" style="font-size:10.5px; margin-bottom:6px;">${esc(t('calcNoBuyUnderMax', { max: fmtNum(c.maxBuy) }))}</div>`;
+        extraListsHtml += `<div class="kv-label" style="margin:6px 0 4px;">${esc(t('calcBuyMatches', { max: fmtNum(c.maxBuy) }))}</div>${bList}`;
+      }
+      if (c.minSellPerScu != null) {
+        const sList = c.sellMatches.length
+          ? c.sellMatches.map(m => `
+              <div class="info-card" style="padding:5px 8px; margin-bottom:4px; cursor:pointer;" data-action="set-route-end" data-id="${esc(m.locationId)}">
+                <div class="info-card-head">
+                  <span style="font-size:11px;">${esc(m.location.name)} <span class="text-muted">(${m.location.systemId.toUpperCase()})</span></span>
+                  <span class="price-tag" style="font-size:11px;">${fmtNum(m.price)} (+${fmtNum(m.profit)})</span>
+                </div>
+              </div>`).join('')
+          : `<div class="text-muted" style="font-size:10.5px;">${esc(t('calcNoSellOverMin', { min: fmtNum(c.minSellPerScu) }))}</div>`;
+        extraListsHtml += `<div class="kv-label" style="margin:6px 0 4px;">${esc(t('calcSellMatches', { min: fmtNum(c.minSellPerScu) }))}</div>${sList}`;
+      }
+    } else if (c.maxBuy != null || c.targetProfit != null) {
+      const sugList = c.suggestions.length
+        ? c.suggestions.map(sg => `
+            <div class="info-card" style="padding:6px 8px; margin-bottom:4px; cursor:pointer;"
+                 data-action="apply-trade-suggestion"
+                 data-start="${esc(sg.startLoc.id)}"
+                 data-end="${esc(sg.endLoc.id)}"
+                 data-cmd="${esc(sg.commodityId)}"
+                 data-name="${esc(sg.name)}">
+              <div class="info-card-head">
+                <span class="info-card-title" style="font-size:11.5px;">${esc(sg.name)}</span>
+                <span class="price-tag" style="font-size:11px;">+${fmtNum(sg.totalProfit)} aUEC</span>
+              </div>
+              <div class="info-card-meta" style="font-size:10px;">
+                ${esc(sg.startLoc.name)} (${fmtNum(sg.buy)}) → ${esc(sg.endLoc.name)} (${fmtNum(sg.sell)})
+              </div>
+            </div>`).join('')
+        : `<div class="text-muted" style="font-size:10.5px;">${esc(t('calcNoSuggestions'))}</div>`;
+      extraListsHtml += `<div class="kv-label" style="margin:6px 0 4px;">${esc(t('calcTradeSuggestions'))}</div>${sugList}`;
+    }
+
+    this.el.tradeCalcOutput.innerHTML = `
+      <div class="calc-card">
+        ${basisHtml}
+        ${kvs.length ? `<div class="kv-grid" style="margin-bottom:4px;">${kvs.join('')}</div>` : ''}
+        ${warnHtml}
+        ${routeStatusHtml}
+        ${extraListsHtml}
+      </div>
+    `;
+  }
+
   _renderRoutePanel() {
     const r = this.store.state.route;
     if (r.startLocId) this.el.routeStart.value = r.startLocId;
     if (r.endLocId) this.el.routeEnd.value = r.endLocId;
-    if (r.shipId) this.el.routeShip.value = r.shipId;
+    if (r.shipId && [...this.el.routeShip.options].some(o => o.value === r.shipId)) {
+      this.el.routeShip.value = r.shipId;
+    }
     this.el.routeCommodity.value = r.commodityId || '';
 
     const summary = this.store.computeRouteSummary();
@@ -929,6 +1128,8 @@ export class StarmapUI {
       this.el.routeOutput.innerHTML = `<div class="callout-box">${esc(t('routeSelectPrompt'))}</div>`;
       return;
     }
+
+    const activeScu = summary.effectiveScu ?? summary.ship.cargoScu;
 
     const headMetric = summary.isSameSurface
       ? `${fmtNum(summary.surfaceNav.distKm, 1)} km`
@@ -958,7 +1159,7 @@ export class StarmapUI {
              <div class="kv-box"><div class="kv-label">${esc(t('lblBuyAtA'))}</div><div class="kv-val">${fmtNum(sc.atStart.buy)} aUEC</div></div>
              <div class="kv-box"><div class="kv-label">${esc(t('lblSellAtB'))}</div><div class="kv-val accent">${fmtNum(sc.atEnd.sell)} aUEC</div></div>
              <div class="kv-box"><div class="kv-label">${esc(t('lblProfitScu'))}</div><div class="kv-val ${sc.profitScu > 0 ? 'accent' : ''}">${sc.profitScu > 0 ? '+' : ''}${fmtNum(sc.profitScu)} aUEC</div></div>
-             <div class="kv-box"><div class="kv-label">${esc(t('lblTotalScu', { scu: summary.ship.cargoScu }))}</div><div class="kv-val ${sc.totalProfit > 0 ? 'accent' : ''}">${sc.totalProfit > 0 ? '+' : ''}${fmtNum(sc.totalProfit)} aUEC</div></div>
+             <div class="kv-box"><div class="kv-label">${esc(t('lblTotalScu', { scu: fmtNum(activeScu) }))}</div><div class="kv-val ${sc.totalProfit > 0 ? 'accent' : ''}">${sc.totalProfit > 0 ? '+' : ''}${fmtNum(sc.totalProfit)} aUEC</div></div>
            </div>`
         : `<div class="text-muted" style="font-size:11px; margin-bottom:8px;">
              ${sc.atStart?.buy ? esc(t('canBuyAtA', { price: fmtNum(sc.atStart.buy) })) : esc(t('cannotBuyAtA'))}<br>
@@ -1013,48 +1214,10 @@ export class StarmapUI {
         ${omBlock}
         ${cmdBlock}
         <hr class="route-divider">
-        <div class="section-title" style="margin-bottom:6px;"><span>${esc(t('secProfitableGoods', { scu: summary.ship.cargoScu }))}</span></div>
+        <div class="section-title" style="margin-bottom:6px;"><span>${esc(t('secProfitableGoods', { scu: fmtNum(activeScu) }))}</span></div>
         ${tradesHtml}
       </div>
     `;
-  }
-
-  _renderDataPanel() {
-    const w = this.store.world;
-    const syncDate = w.meta?.generatedAt && !Number.isNaN(Date.parse(w.meta.generatedAt))
-      ? new Date(w.meta.generatedAt).toLocaleString(getLocale(), { dateStyle: 'short', timeStyle: 'short' })
-      : (w.meta?.generatedAt || '–');
-    this.el.dataSourceCallout.innerHTML =
-      `<strong>${esc(t('lblDataSource'))}</strong> ${esc(this.store.dataSource)}<br>
-       <span class="text-muted mono">${esc(t('lblLivePatch'))} <strong class="text-sky">${esc(w.meta?.gameVersion || '–')}</strong> • ${esc(t('lblUpdated'))} ${esc(syncDate)}</span>`;
-
-    const visCnt = arr => (arr || []).filter(x => !isPlaceholderName(x?.name)).length;
-    this.el.schemaStats.innerHTML = `
-      <div class="kv-box"><div class="kv-label">${esc(t('statBodies'))}</div><div class="kv-val accent">${(w.bodies || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">${esc(t('statLocations'))}</div><div class="kv-val accent">${visCnt(w.locations)}</div></div>
-      <div class="kv-box"><div class="kv-label">${esc(t('statShops'))}</div><div class="kv-val">${(w.shops || []).length}</div></div>
-      <div class="kv-box"><div class="kv-label">${esc(t('statComponents'))}</div><div class="kv-val">${visCnt(w.components)}</div></div>
-      <div class="kv-box"><div class="kv-label">${esc(t('statShipWeapons'))}</div><div class="kv-val accent">${visCnt(w.shipWeapons)}</div></div>
-      <div class="kv-box"><div class="kv-label">${esc(t('statFpsWeapons'))}</div><div class="kv-val accent">${visCnt(w.fpsWeapons)}</div></div>
-      <div class="kv-box"><div class="kv-label">${esc(t('statShips'))}</div><div class="kv-val">${visCnt(w.ships)}</div></div>
-      <div class="kv-box"><div class="kv-label">${esc(t('statCommodities'))}</div><div class="kv-val">${visCnt(w.commodities)}</div></div>
-      <div class="kv-box span-2"><div class="kv-label">${esc(t('statBlueprints'))}</div><div class="kv-val accent">${visCnt(w.blueprints)}</div></div>
-    `;
-  }
-
-  _loadJsonFile(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      try {
-        const parsed = JSON.parse(e.target.result);
-        this.store.setWorldData(parsed, `Import: ${file.name}`, true);
-        this.showToast(t('toastSnapshotLoaded', { n: parsed.locations.length }));
-      } catch (err) {
-        this.showToast(t('toastJsonError', { msg: err.message }));
-      }
-    };
-    reader.readAsText(file);
   }
 
   _mediaHtml(kind, entity) {
@@ -1114,24 +1277,6 @@ export class StarmapUI {
       this.showToast(t('toastImgError'));
     };
     img.src = objUrl;
-  }
-
-  _downloadCustomImagesJson() {
-    const blob = new Blob([this.store.exportCustomImagesJson()], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'custom-images.json';
-    a.click();
-    this.showToast(t('toastCustomImagesExported'));
-  }
-
-  _downloadWorldJson() {
-    const blob = new Blob([this.store.exportCleanWorldJson()], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'world.json';
-    a.click();
-    this.showToast(t('toastWorldExported'));
   }
 }
 
