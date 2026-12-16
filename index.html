@@ -54,12 +54,7 @@
       <div class="hud-stat"><span data-i18n="hudShips">SCHIFFE:</span> <strong id="statShips">0</strong></div>
     </div>
 
-    <nav class="hud-actions" aria-label="System views">
-      <button class="btn-hud" data-action="view" data-view="galaxy" data-i18n="navGalaxy">Galaxie</button>
-      <button class="btn-hud active" data-action="view" data-view="stanton">Stanton</button>
-      <button class="btn-hud" data-action="view" data-view="pyro">Pyro</button>
-      <button class="btn-hud" data-action="view" data-view="nyx">Nyx</button>
-    </nav>
+
   </header>
 
   <!-- PANEL COLLAPSE TOGGLES -->
@@ -235,6 +230,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-action="tab" data-tab="tabInspector" data-i18n="tabInspector">Inspektor</button>
       <button class="tab-btn" data-action="tab" data-tab="tabRoute" data-i18n="tabRoute">Route &amp; Handel</button>
+      <button class="tab-btn tab-btn-icon" data-action="tab" data-tab="tabSettings" data-i18n-title="tabSettingsTitle" title="Einstellungen" aria-label="Settings">⚙</button>
     </div>
 
     <div class="panel-body">
@@ -290,6 +286,102 @@
 
         <div id="routeOutput"></div>
       </div>
+      <div id="tabSettings" class="tab-pane">
+        <div class="section">
+          <div class="section-title">
+            <span data-i18n="secSkinsTitle">Hersteller-Skins (HUD Design)</span>
+            <span id="activeSkinLabel" class="section-meta">RSI</span>
+          </div>
+          <div class="skin-grid">
+            <button type="button" class="skin-card active" data-action="set-skin" data-skin="rsi">
+              <div class="skin-card-info">
+                <div class="skin-card-name">Roberts Space Industries</div>
+                <div class="skin-card-desc" data-i18n="skinRsiDesc">Klassisches mobiGlas Holo-Blau</div>
+              </div>
+              <div class="skin-swatches">
+                <span class="skin-swatch" style="background:#35b6ec"></span>
+                <span class="skin-swatch" style="background:#1c4d6e"></span>
+                <span class="skin-swatch" style="background:#111f29"></span>
+              </div>
+            </button>
+
+            <button type="button" class="skin-card" data-action="set-skin" data-skin="drake">
+              <div class="skin-card-info">
+                <div class="skin-card-name">Drake Interplanetary</div>
+                <div class="skin-card-desc" data-i18n="skinDrakeDesc">Industrielles Bernstein-Orange &amp; Dark-Chassis</div>
+              </div>
+              <div class="skin-swatches">
+                <span class="skin-swatch" style="background:#f0a429"></span>
+                <span class="skin-swatch" style="background:#6b4c1e"></span>
+                <span class="skin-swatch" style="background:#191510"></span>
+              </div>
+            </button>
+
+            <button type="button" class="skin-card" data-action="set-skin" data-skin="anvil">
+              <div class="skin-card-info">
+                <div class="skin-card-name">Anvil Aerospace</div>
+                <div class="skin-card-desc" data-i18n="skinAnvilDesc">Militärisches Taktik-Grün &amp; Panzer-Schiefer</div>
+              </div>
+              <div class="skin-swatches">
+                <span class="skin-swatch" style="background:#46d68a"></span>
+                <span class="skin-swatch" style="background:#1e5c3e"></span>
+                <span class="skin-swatch" style="background:#101c16"></span>
+              </div>
+            </button>
+
+            <button type="button" class="skin-card" data-action="set-skin" data-skin="aegis">
+              <div class="skin-card-info">
+                <div class="skin-card-name">Aegis Dynamics</div>
+                <div class="skin-card-desc" data-i18n="skinAegisDesc">Stealth-Kampf-Karmesin &amp; Gunmetal-Stahl</div>
+              </div>
+              <div class="skin-swatches">
+                <span class="skin-swatch" style="background:#f25461"></span>
+                <span class="skin-swatch" style="background:#6b242e"></span>
+                <span class="skin-swatch" style="background:#181116"></span>
+              </div>
+            </button>
+
+            <button type="button" class="skin-card" data-action="set-skin" data-skin="crusader">
+              <div class="skin-card-info">
+                <div class="skin-card-name">Crusader Industries</div>
+                <div class="skin-card-desc" data-i18n="skinCrusaderDesc">Edles Aerospace-Saphir &amp; Perlweiß</div>
+              </div>
+              <div class="skin-swatches">
+                <span class="skin-swatch" style="background:#6fa8ff"></span>
+                <span class="skin-swatch" style="background:#2c4678"></span>
+                <span class="skin-swatch" style="background:#f5f8ff"></span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><span data-i18n="secInfoTitle">Info &amp; Rechtliches</span></div>
+
+          <div class="info-legal-block">
+            <div class="info-legal-label" data-i18n="infoProjectLabel">Projekt &amp; Datenstand</div>
+            <div><strong>StarMap Copilot</strong> — <span data-i18n="infoProjectSub">Interaktive 3D-Sternenkarte für Star Citizen</span></div>
+            <div id="settingsMetaInfo" class="text-muted mono" style="font-size:10.5px; margin-top:4px;">–</div>
+          </div>
+
+          <div class="info-legal-block">
+            <div class="info-legal-label" data-i18n="infoContactLabel">Kontakt</div>
+            <div data-i18n="infoContactBody" data-i18n-html="true">
+              Projekt-Repository: <a href="https://github.com/orbitalenterprise/StarMap-Copilot" target="_blank" rel="noopener noreferrer">GitHub / StarMap-Copilot</a><br>
+              Kontakt / E-Mail: <span class="text-muted mono">[kontakt@deine-domain.de]</span><br>
+              Community / Discord: <span class="text-muted mono">[Dein Handle / Server-Link]</span>
+            </div>
+          </div>
+
+          <div class="info-legal-block">
+            <div class="info-legal-label" data-i18n="infoCopyrightLabel">Urheberrecht &amp; Hinweis</div>
+            <div data-i18n="infoCopyrightBody" data-i18n-html="true">
+              Dies ist ein inoffizielles Star Citizen Fan-Projekt und steht in keiner Verbindung zur Cloud Imperium Unternehmensgruppe. Alle Rechte an <em>Star Citizen®</em>, <em>Roberts Space Industries®</em> und <em>Cloud Imperium®</em> liegen bei Cloud Imperium Rights LLC &amp; Cloud Imperium Rights Ltd.<br><br>
+              <span class="text-muted">Spieldaten &amp; Preise: Star Citizen Wiki API &amp; UEX Corp API 2.0.</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </aside>
 
@@ -331,6 +423,14 @@
     <div id="ttAccent" class="map-tooltip-accent"></div>
   </div>
   <div id="toast" class="toast"></div>
+
+  <!-- BOTTOM-CENTERED SYSTEM NAVIGATION DOCK -->
+  <nav class="system-dock" aria-label="System views">
+    <button class="btn-hud" data-action="view" data-view="galaxy" data-i18n="navGalaxy">Galaxie</button>
+    <button class="btn-hud active" data-action="view" data-view="stanton">Stanton</button>
+    <button class="btn-hud" data-action="view" data-view="pyro">Pyro</button>
+    <button class="btn-hud" data-action="view" data-view="nyx">Nyx</button>
+  </nav>
 
   <!-- BOTTOM TELEMETRY HUD -->
   <footer class="bottom-hud">
