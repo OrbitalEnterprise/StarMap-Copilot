@@ -24,6 +24,8 @@ const engine = new StarmapEngine(canvas, store, {
   onEnterSystem: sysId => {
     store.setViewMode(sysId);
     engine.syncCameraForView(sysId);
+    ui?.switchTab('tabInspector');
+    if (window.innerWidth > 960) ui?.openRightPanel();
   },
   onEnterGlobe: bodyId => {
     store.enterGlobeMode(bodyId);

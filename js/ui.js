@@ -149,8 +149,13 @@ export class StarmapUI {
         const dest = this.store.goBackStep();
         if (dest) this._syncCameraAfterBack(dest);
       } else if (act === 'view') {
-        this.store.setViewMode(target.dataset.view);
-        this.engine.syncCameraForView(target.dataset.view);
+        const v = target.dataset.view;
+        this.store.setViewMode(v);
+        this.engine.syncCameraForView(v);
+        if (v !== 'galaxy' && v !== 'globe') {
+          this.switchTab('tabInspector');
+          if (window.innerWidth > 960) this.openRightPanel();
+        }
       } else if (act === 'exit-globe') {
         this.store.exitGlobeMode();
         this.engine.syncCameraForView(this.store.state.viewMode);
@@ -297,7 +302,7 @@ export class StarmapUI {
     if (this.store.isOriginItemKind(dest.kind)) {
       // Returning to an item overview from a planet globe -> jump smoothly back to system overview
       if (this.store.state.viewMode === 'globe') {
-        this.store.exitGlobeMode();
+        this.store.setViewMode(this.store.state.activeSystemId || 'stanton', { selectSystem: false });
         this.engine.syncCameraForView(this.store.state.viewMode);
       }
     } else if (dest.kind === 'location') {
@@ -474,7 +479,7 @@ export class StarmapUI {
       this.store.enterGlobeMode(loc.bodyId, { recordHistory: false });
       this.engine.focusGlobeLatLon(loc.surface.lat, loc.surface.lon);
     } else {
-      this.store.setViewMode(loc.systemId);
+      this.store.setViewMode(loc.systemId, { selectSystem: false });
       if (Array.isArray(loc.orbitPos)) {
         this.engine.flyTo(loc.orbitPos[0], loc.orbitPos[1], loc.orbitPos[2], 36, 0.64);
       } else {
@@ -777,7 +782,7 @@ export class StarmapUI {
           </div>
         </div>
       </div>
-      <div class="action-row"><button class="btn-primary" data-action="view" data-view="${esc(sys.id)}">${esc(t('btnOpenSystem'))}</button></div>
+      ${this.store.state.viewMode !== sys.id ? `<div class="action-row"><button class="btn-primary" data-action="view" data-view="${esc(sys.id)}">${esc(t('btnOpenSystem'))}</button></div>` : ''}
       <div class="callout-box">${esc(sys.description)}</div>
       <div class="section-title"><span>${esc(t('secPlanetsMoons', { count: bodies.length }))}</span></div>
       ${bodies.map(b => `

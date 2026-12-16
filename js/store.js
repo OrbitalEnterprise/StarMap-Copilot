@@ -46,6 +46,10 @@ const FALLBACK_WORLD = {
   gear: [{ id: 'gear_medpen_hemozal', name: 'MedPen (Hemozal)', category: 'medical', categoryLabel: 'Medizin', subType: 'MedPen', manufacturer: 'CureLife', stats: { effect: 'Heilung & Blutstillung', uses: 1 }, soldAt: [{ shopId: 'shop_cubby_blast', price: 100 }] }]
 };
 
+
+const DEFAULT_GEAR_SHOPS = [{"id": "shop_pharmacy_lorville", "locationId": "loc_lorville", "name": "Maria Pure of Heart (Pharmacy)", "type": "medical"}, {"id": "shop_pharmacy_orison", "locationId": "loc_orison", "name": "Orison General (Pharmacy)", "type": "medical"}, {"id": "shop_pharmacy_a18", "locationId": "loc_area18", "name": "Empire Health Services (Pharmacy)", "type": "medical"}, {"id": "shop_pharmacy_nb", "locationId": "loc_new_babbage", "name": "Brentworth Care Center (Pharmacy)", "type": "medical"}, {"id": "shop_pharmacy_everus", "locationId": "loc_everus", "name": "Everus Harbor Clinic", "type": "medical"}, {"id": "shop_pharmacy_seraphim", "locationId": "loc_seraphim", "name": "Seraphim Medical Clinic", "type": "medical"}, {"id": "shop_pharmacy_tressler", "locationId": "loc_tressler", "name": "Port Tressler Clinic", "type": "medical"}, {"id": "shop_pharmacy_checkmate", "locationId": "loc_checkmate", "name": "Checkmate Medical Bay", "type": "medical"}, {"id": "shop_cargo_everus", "locationId": "loc_everus", "name": "Cargo Center (Everus Harbor)", "type": "cargo"}, {"id": "shop_cargo_seraphim", "locationId": "loc_seraphim", "name": "Cargo Center (Seraphim)", "type": "cargo"}, {"id": "shop_cargo_baijini", "locationId": "loc_baijini", "name": "Cargo Center (Baijini Point)", "type": "cargo"}, {"id": "shop_cargo_tressler", "locationId": "loc_tressler", "name": "Cargo Center (Port Tressler)", "type": "cargo"}, {"id": "shop_cargo_checkmate", "locationId": "loc_checkmate", "name": "Checkmate Cargo Services", "type": "cargo"}, {"id": "shop_kelto_everus", "locationId": "loc_everus", "name": "Kel-To Rx & Convenience (Everus)", "type": "supplies"}, {"id": "shop_kelto_seraphim", "locationId": "loc_seraphim", "name": "Kel-To Convenience (Seraphim)", "type": "supplies"}, {"id": "shop_kelto_nb", "locationId": "loc_new_babbage", "name": "Kel-To / Wally's Bar (New Babbage)", "type": "supplies"}, {"id": "shop_casaba_a18", "locationId": "loc_area18", "name": "Cubby / Plaza Food Court (Area18)", "type": "supplies"}, {"id": "shop_kelto_tressler", "locationId": "loc_tressler", "name": "Kel-To & Food Court (Port Tressler)", "type": "supplies"}, {"id": "shop_kelto_checkmate", "locationId": "loc_checkmate", "name": "Checkmate Cantina & Supplies", "type": "supplies"}, {"id": "shop_levski_supplies", "locationId": "loc_levski", "name": "Grand Barter Market (Levski)", "type": "supplies"}];
+const DEFAULT_GEAR_ITEMS = [{"id": "gear_medpen_hemozal", "name": "MedPen (Hemozal)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Heilung & Blutstillung", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 100}, {"shopId": "shop_pharmacy_orison", "price": 100}, {"shopId": "shop_pharmacy_a18", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}, {"shopId": "shop_pharmacy_everus", "price": 100}, {"shopId": "shop_pharmacy_seraphim", "price": 100}, {"shopId": "shop_pharmacy_tressler", "price": 100}, {"shopId": "shop_pharmacy_checkmate", "price": 115}, {"shopId": "shop_kelto_everus", "price": 105}]}, {"id": "gear_medpen_roxaphen", "name": "AdrenaPen (Demexatrine)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Ausdauer & Schock-Schutz", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 100}, {"shopId": "shop_pharmacy_orison", "price": 100}, {"shopId": "shop_pharmacy_a18", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}, {"shopId": "shop_pharmacy_tressler", "price": 100}]}, {"id": "gear_medpen_opio", "name": "OpioPen (Roxaphen)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Schmerzmittel (Verletzungen)", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 100}, {"shopId": "shop_pharmacy_a18", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}, {"shopId": "shop_pharmacy_everus", "price": 100}, {"shopId": "shop_pharmacy_checkmate", "price": 115}]}, {"id": "gear_medpen_cortico", "name": "CorticoPen (Sterogen)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Kopf-/Sicht-Verletzungen", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_orison", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}, {"shopId": "shop_pharmacy_seraphim", "price": 100}]}, {"id": "gear_medpen_detox", "name": "DetoxPen (Resurgera)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Baut BDL / Überdosis ab", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 100}, {"shopId": "shop_pharmacy_orison", "price": 100}, {"shopId": "shop_pharmacy_a18", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}]}, {"id": "gear_paramed", "name": "ParaMed Medical Device", "category": "medical", "categoryLabel": "Medizin", "subType": "Medical Tool", "manufacturer": "CureLife", "stats": {"effect": "Heilen, Scannen & Medikamente", "rangeM": 10}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 2360}, {"shopId": "shop_pharmacy_orison", "price": 2360}, {"shopId": "shop_pharmacy_a18", "price": 2360}, {"shopId": "shop_pharmacy_nb", "price": 2360}, {"shopId": "shop_pharmacy_everus", "price": 2360}, {"shopId": "shop_pharmacy_seraphim", "price": 2360}, {"shopId": "shop_pharmacy_tressler", "price": 2360}, {"shopId": "shop_pharmacy_checkmate", "price": 2550}]}, {"id": "gear_medgel_refill", "name": "MedGel Refill (ParaMed)", "category": "medical", "categoryLabel": "Medizin", "subType": "Refill", "manufacturer": "CureLife", "stats": {"effect": "Nachfüllkartusche für ParaMed"}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 160}, {"shopId": "shop_pharmacy_orison", "price": 160}, {"shopId": "shop_pharmacy_a18", "price": 160}, {"shopId": "shop_pharmacy_nb", "price": 160}, {"shopId": "shop_pharmacy_everus", "price": 160}, {"shopId": "shop_pharmacy_checkmate", "price": 180}]}, {"id": "gear_pyro_multitool", "name": "Pyro RYT Multi-Tool", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool", "manufacturer": "Greycat Industrial", "stats": {"effect": "Modular (Tractor, Mining, Salvage, Med)"}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 460}, {"shopId": "shop_cargo_seraphim", "price": 460}, {"shopId": "shop_cargo_baijini", "price": 460}, {"shopId": "shop_cargo_tressler", "price": 460}, {"shopId": "shop_cargo_checkmate", "price": 510}, {"shopId": "shop_tammany", "price": 460}, {"shopId": "shop_platbay_hurl1", "price": 460}, {"shopId": "shop_kelto_orison", "price": 460}]}, {"id": "gear_truhold_tractor", "name": "TruHold Tractor Beam Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"rangeM": 15, "maxMassScu": 8}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 440}, {"shopId": "shop_cargo_seraphim", "price": 440}, {"shopId": "shop_cargo_baijini", "price": 440}, {"shopId": "shop_cargo_tressler", "price": 440}, {"shopId": "shop_cargo_checkmate", "price": 490}, {"shopId": "shop_platbay_hurl1", "price": 440}, {"shopId": "shop_tammany", "price": 440}]}, {"id": "gear_maxlift_tractor", "name": "MaxLift Tractor Beam", "category": "tool", "categoryLabel": "Tools", "subType": "Heavy Tractor Beam", "manufacturer": "Greycat Industrial", "stats": {"rangeM": 25, "maxMassScu": 32}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 19500}, {"shopId": "shop_cargo_seraphim", "price": 19500}, {"shopId": "shop_cargo_baijini", "price": 19500}, {"shopId": "shop_cargo_tressler", "price": 19500}, {"shopId": "shop_platbay_hurl1", "price": 19500}, {"shopId": "shop_tammany", "price": 19500}, {"shopId": "shop_kelto_orison", "price": 19500}, {"shopId": "shop_orbituary_armory", "price": 20400}]}, {"id": "gear_orebit_mining", "name": "OreBit Mining Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"effect": "Hand-Mining (Hadanite, Janalite)"}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 465}, {"shopId": "shop_cargo_tressler", "price": 465}, {"shopId": "shop_platbay_hurl1", "price": 465}, {"shopId": "shop_tammany", "price": 465}]}, {"id": "gear_cambio_lite_srt", "name": "Cambio-Lite SRT Salvage Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"effect": "RMC-Reparatur & Hand-Salvage"}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 520}, {"shopId": "shop_cargo_seraphim", "price": 520}, {"shopId": "shop_cargo_tressler", "price": 520}, {"shopId": "shop_cargo_checkmate", "price": 560}, {"shopId": "shop_platbay_hurl1", "price": 520}]}, {"id": "gear_lifeguard_med", "name": "LifeGuard Medical Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"effect": "Heilstrahl für Pyro Multi-Tool"}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 490}, {"shopId": "shop_pharmacy_orison", "price": 490}, {"shopId": "shop_pharmacy_nb", "price": 490}, {"shopId": "shop_pharmacy_everus", "price": 490}]}, {"id": "gear_oxytorch", "name": "OxyTorch Cutter Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"effect": "Schneidbrenner für Türen/Wracks"}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 430}, {"shopId": "shop_cargo_baijini", "price": 430}, {"shopId": "shop_tammany", "price": 430}]}, {"id": "gear_storall_1scu", "name": "Stor*All Box (1 SCU)", "category": "storage", "categoryLabel": "Behälter", "subType": "Personal Storage Crate", "manufacturer": "Stor*All", "stats": {"capacityScu": 1}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 3250}, {"shopId": "shop_cargo_seraphim", "price": 3250}, {"shopId": "shop_cargo_baijini", "price": 3250}, {"shopId": "shop_cargo_tressler", "price": 3250}, {"shopId": "shop_cargo_checkmate", "price": 3600}, {"shopId": "shop_levski_supplies", "price": 3400}]}, {"id": "gear_storall_2scu", "name": "Stor*All Box (2 SCU)", "category": "storage", "categoryLabel": "Behälter", "subType": "Personal Storage Crate", "manufacturer": "Stor*All", "stats": {"capacityScu": 2}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 5750}, {"shopId": "shop_cargo_seraphim", "price": 5750}, {"shopId": "shop_cargo_baijini", "price": 5750}, {"shopId": "shop_cargo_tressler", "price": 5750}, {"shopId": "shop_cargo_checkmate", "price": 6200}]}, {"id": "gear_storall_4scu", "name": "Stor*All Box (4 SCU)", "category": "storage", "categoryLabel": "Behälter", "subType": "Personal Storage Crate", "manufacturer": "Stor*All", "stats": {"capacityScu": 4}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 10900}, {"shopId": "shop_cargo_seraphim", "price": 10900}, {"shopId": "shop_cargo_baijini", "price": 10900}, {"shopId": "shop_cargo_tressler", "price": 10900}, {"shopId": "shop_cargo_checkmate", "price": 11800}]}, {"id": "gear_storall_8scu", "name": "Stor*All Box (8 SCU)", "category": "storage", "categoryLabel": "Behälter", "subType": "Personal Storage Crate", "manufacturer": "Stor*All", "stats": {"capacityScu": 8}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 21500}, {"shopId": "shop_cargo_seraphim", "price": 21500}, {"shopId": "shop_cargo_baijini", "price": 21500}, {"shopId": "shop_cargo_tressler", "price": 21500}]}, {"id": "gear_cruz_lux", "name": "Cruz Lux", "category": "drink", "categoryLabel": "Getränke", "subType": "Sports Drink (Hydration + Food)", "manufacturer": "Cruz", "stats": {"hydration": "+100%", "nutrition": "+100%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 5}, {"shopId": "shop_kelto_seraphim", "price": 5}, {"shopId": "shop_kelto_nb", "price": 5}, {"shopId": "shop_kelto_tressler", "price": 5}, {"shopId": "shop_casaba_a18", "price": 5}, {"shopId": "shop_kelto_checkmate", "price": 7}, {"shopId": "shop_levski_supplies", "price": 6}]}, {"id": "gear_cruz_dark", "name": "Cruz Dark", "category": "drink", "categoryLabel": "Getränke", "subType": "Sports Drink (Hydration + Food)", "manufacturer": "Cruz", "stats": {"hydration": "+100%", "nutrition": "+100%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 5}, {"shopId": "shop_kelto_seraphim", "price": 5}, {"shopId": "shop_kelto_tressler", "price": 5}, {"shopId": "shop_kelto_checkmate", "price": 7}]}, {"id": "gear_cruz_pulse", "name": "Cruz Pulse", "category": "drink", "categoryLabel": "Getränke", "subType": "Sports Drink (Hydration + Food)", "manufacturer": "Cruz", "stats": {"hydration": "+100%", "nutrition": "+100%"}, "soldAt": [{"shopId": "shop_kelto_nb", "price": 5}, {"shopId": "shop_kelto_seraphim", "price": 5}, {"shopId": "shop_casaba_a18", "price": 5}]}, {"id": "gear_vestal_water", "name": "Vestal Water", "category": "drink", "categoryLabel": "Getränke", "subType": "Water", "manufacturer": "Vestal", "stats": {"hydration": "+50%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 3}, {"shopId": "shop_kelto_seraphim", "price": 3}, {"shopId": "shop_kelto_nb", "price": 3}, {"shopId": "shop_kelto_tressler", "price": 3}, {"shopId": "shop_casaba_a18", "price": 3}, {"shopId": "shop_kelto_checkmate", "price": 4}, {"shopId": "shop_levski_supplies", "price": 4}]}, {"id": "gear_fizz_cola", "name": "FizzZ Soda (Original)", "category": "drink", "categoryLabel": "Getränke", "subType": "Soft Drink", "manufacturer": "FizzZ", "stats": {"hydration": "+35%"}, "soldAt": [{"shopId": "shop_casaba_a18", "price": 4}, {"shopId": "shop_kelto_everus", "price": 4}, {"shopId": "shop_kelto_tressler", "price": 4}]}, {"id": "gear_pips_sparkling", "name": "Pips Sparkling", "category": "drink", "categoryLabel": "Getränke", "subType": "Sparkling Drink", "manufacturer": "Pips", "stats": {"hydration": "+40%"}, "soldAt": [{"shopId": "shop_kelto_nb", "price": 5}, {"shopId": "shop_kelto_seraphim", "price": 5}, {"shopId": "shop_casaba_a18", "price": 5}]}, {"id": "gear_double_dog", "name": "Double Dog", "category": "food", "categoryLabel": "Essen", "subType": "Hot Dog", "manufacturer": "Hot Dog Stand", "stats": {"nutrition": "+45%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 8}, {"shopId": "shop_kelto_seraphim", "price": 8}, {"shopId": "shop_kelto_tressler", "price": 8}, {"shopId": "shop_casaba_a18", "price": 8}, {"shopId": "shop_kelto_checkmate", "price": 10}]}, {"id": "gear_torpedo_burrito", "name": "Torpedo Burrito", "category": "food", "categoryLabel": "Essen", "subType": "Burrito", "manufacturer": "Torpedo Burrito", "stats": {"nutrition": "+60%"}, "soldAt": [{"shopId": "shop_casaba_a18", "price": 9}, {"shopId": "shop_kelto_everus", "price": 9}, {"shopId": "shop_kelto_nb", "price": 9}, {"shopId": "shop_kelto_tressler", "price": 9}]}, {"id": "gear_mre_ration", "name": "MRE Military Ration Pack", "category": "food", "categoryLabel": "Essen", "subType": "Ration", "manufacturer": "UEE Supply", "stats": {"nutrition": "+80%", "hydration": "+25%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 15}, {"shopId": "shop_kelto_tressler", "price": 15}, {"shopId": "shop_kelto_checkmate", "price": 18}, {"shopId": "shop_levski_supplies", "price": 16}]}, {"id": "gear_whammers_burger", "name": "Whammers Classic Burger", "category": "food", "categoryLabel": "Essen", "subType": "Burger", "manufacturer": "Whammers", "stats": {"nutrition": "+65%"}, "soldAt": [{"shopId": "shop_kelto_nb", "price": 12}, {"shopId": "shop_kelto_seraphim", "price": 12}, {"shopId": "shop_kelto_tressler", "price": 12}]}, {"id": "gear_nutrition_bar", "name": "Protein Nutrition Bar", "category": "food", "categoryLabel": "Essen", "subType": "Snack / Bar", "manufacturer": "Kel-To", "stats": {"nutrition": "+30%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 4}, {"shopId": "shop_kelto_seraphim", "price": 4}, {"shopId": "shop_kelto_nb", "price": 4}, {"shopId": "shop_kelto_tressler", "price": 4}, {"shopId": "shop_casaba_a18", "price": 4}, {"shopId": "shop_kelto_checkmate", "price": 5}]}];
+
 const OM_DIRS = [
   { key: 'omNorth', vec: [0, 1, 0] },
   { key: 'omSouth', vec: [0, -1, 0] },
@@ -203,6 +207,9 @@ export class StarmapStore {
     data.shops = Array.isArray(data.shops) ? data.shops : [];
     data.blueprints = Array.isArray(data.blueprints) ? data.blueprints : [];
     data.gear = Array.isArray(data.gear) ? data.gear : [];
+    if (data.gear.length === 0) {
+      this._seedBaselineGear(data);
+    }
 
     this.world = data;
     this.dataSource = sourceLabel;
@@ -218,8 +225,12 @@ export class StarmapStore {
       this.state.route.shipId = data.ships[0]?.id || null;
     }
 
-    if (!this.state.selected && data.bodies.length > 0) {
-      this.state.selected = { kind: 'body', id: data.bodies[0].id };
+    if (!this.state.selected) {
+      const defSys = this.index.systems.has(this.state.activeSystemId)
+        ? this.state.activeSystemId
+        : data.systems[0]?.id;
+      if (defSys) this.state.selected = { kind: 'system', id: defSys };
+      else if (data.bodies.length > 0) this.state.selected = { kind: 'body', id: data.bodies[0].id };
     }
 
     if (persist) {
@@ -299,6 +310,53 @@ export class StarmapStore {
       _anleitung: "Trage hier eigene Bilder als 'id': 'assets/...' (oder https://-URL) ein. Wird von sync_world.py nicht überschrieben.",
       overrides: this.customImages
     }, null, 2);
+  }
+
+  _seedBaselineGear(data) {
+    const locById = new Map((data.locations || []).map(l => [l.id, l]));
+    const locs = data.locations || [];
+    const locHints = {
+      loc_lorville: ['lorville'],
+      loc_orison: ['orison'],
+      loc_area18: ['area18', 'area 18'],
+      loc_new_babbage: ['new babbage'],
+      loc_everus: ['everus'],
+      loc_seraphim: ['seraphim'],
+      loc_baijini: ['baijini'],
+      loc_tressler: ['tressler'],
+      loc_hurl1: ['hur-l1', 'hur l1'],
+      loc_checkmate: ['checkmate'],
+      loc_orbituary: ['orbituary'],
+      loc_levski: ['levski']
+    };
+    const resolveLocId = origId => {
+      if (locById.has(origId)) return origId;
+      const hints = locHints[origId] || [];
+      for (const h of hints) {
+        const hit = locs.find(l => String(l.name || '').toLowerCase().includes(h));
+        if (hit) return hit.id;
+      }
+      return locs[0]?.id || null;
+    };
+
+    const shopIds = new Set((data.shops || []).map(s => s.id));
+    for (const sh of DEFAULT_GEAR_SHOPS) {
+      if (!shopIds.has(sh.id)) {
+        const locId = resolveLocId(sh.locationId);
+        if (locId) {
+          data.shops.push({ ...sh, locationId: locId });
+          shopIds.add(sh.id);
+        }
+      }
+    }
+    // Remap any missing legacy shopIds in gear soldAt to existing shops when possible
+    data.gear = DEFAULT_GEAR_ITEMS.map(item => ({
+      ...item,
+      stats: item.stats ? { ...item.stats } : {},
+      soldAt: (item.soldAt || [])
+        .filter(o => shopIds.has(o.shopId))
+        .map(o => ({ ...o }))
+    }));
   }
 
   _rebuildIndex() {
@@ -505,11 +563,15 @@ export class StarmapStore {
   }
 
   // --- State Mutators ---
-  setViewMode(mode) {
+  setViewMode(mode, opts = {}) {
     this.state.viewMode = mode;
     if (mode !== 'galaxy' && mode !== 'globe') {
       this.state.activeSystemId = mode;
       this.state.globeBodyId = null;
+      if (opts.selectSystem !== false && this.index.systems.has(mode)) {
+        if (opts.recordHistory !== false) this._pushInspectorHistory('system', mode);
+        this.state.selected = { kind: 'system', id: mode };
+      }
     }
     this.emit('view');
   }
@@ -526,7 +588,7 @@ export class StarmapStore {
   }
 
   exitGlobeMode() {
-    this.setViewMode(this.state.activeSystemId || 'stanton');
+    this.setViewMode(this.state.activeSystemId || 'stanton', { selectSystem: true });
   }
 
   select(kind, id, opts = {}) {
