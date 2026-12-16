@@ -80,10 +80,11 @@
           <button class="seg-btn" data-action="finder-mode" data-mode="components" data-i18n="modeComponents">Teile</button>
           <button class="seg-btn" data-action="finder-mode" data-mode="ships" data-i18n="modeShips">Schiffe</button>
           <button class="seg-btn" data-action="finder-mode" data-mode="commodities" data-i18n="modeCommodities">Waren</button>
-          <button class="seg-btn span-2" data-action="finder-mode" data-mode="shipWeapons" data-i18n="modeShipWeapons">Schiffswaffen</button>
-          <button class="seg-btn span-2" data-action="finder-mode" data-mode="fpsWeapons" data-i18n="modeFpsWeapons">FPS-Waffen</button>
-          <button class="seg-btn span-2" data-action="finder-mode" data-mode="mining" data-i18n="modeMining">Mining</button>
-          <button class="seg-btn span-2" data-action="finder-mode" data-mode="blueprints" data-i18n="modeBlueprints">Blueprints</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="shipWeapons" data-i18n="modeShipWeapons">Schiffswaffen</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="fpsWeapons" data-i18n="modeFpsWeapons">FPS-Waffen</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="gear" data-i18n="modeGear">Ausrüstung</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="mining" data-i18n="modeMining">Mining</button>
+          <button class="seg-btn" data-action="finder-mode" data-mode="blueprints" data-i18n="modeBlueprints">Blueprints</button>
         </div>
 
         <div class="search-row" style="margin-top:8px;">
@@ -161,6 +162,19 @@
           <button class="chip" data-action="fps-class" data-val="shotgun" data-i18n="fpsShotgun">Shotgun</button>
           <button class="chip" data-action="fps-class" data-val="pistol" data-i18n="fpsPistol">Pistole</button>
           <button class="chip" data-action="fps-class" data-val="heavy" data-i18n="fpsHeavy">Schwer / Tool</button>
+        </div>
+      </div>
+
+      <!-- SUB-FILTER: AUSRÜSTUNG / GEGENSTÄNDE -->
+      <div class="section hidden" id="gearFilterSection">
+        <div class="section-title"><span data-i18n="secGearCat">Gegenstands-Kategorie</span></div>
+        <div class="chip-grid">
+          <button class="chip active" data-action="gear-cat" data-val="all" data-i18n="all">Alle</button>
+          <button class="chip" data-action="gear-cat" data-val="medical" data-i18n="gearMedical">Medizin</button>
+          <button class="chip" data-action="gear-cat" data-val="tool" data-i18n="gearTool">Tools</button>
+          <button class="chip" data-action="gear-cat" data-val="food" data-i18n="gearFood">Essen</button>
+          <button class="chip" data-action="gear-cat" data-val="drink" data-i18n="gearDrink">Getränke</button>
+          <button class="chip" data-action="gear-cat" data-val="storage" data-i18n="gearStorage">Behälter</button>
         </div>
       </div>
 

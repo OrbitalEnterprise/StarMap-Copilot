@@ -454,7 +454,7 @@ html, body {
 /* Compact multi-row mode grid (Orte, Teile, Schiffe, Waren, Schiffswaffen, FPS, Mining) */
 .mode-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
 }
 .mode-grid .seg-btn {
@@ -2015,4 +2015,21 @@ input[type="range"] {
   text-transform: uppercase;
   color: var(--sc-sky);
   margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   RESPONSIVE OVERLAY PROTECTION (HIDE DOCK, TOOLTIP & GLOBE BANNER WHEN PANEL OPEN)
+   ========================================================================== */
+@media (max-width: 960px) {
+  body.panel-open-responsive .system-dock,
+  body.panel-open-responsive .map-tooltip {
+    display: none !important;
+    pointer-events: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body.panel-open-responsive .globe-banner {
+    display: none !important;
+  }
 }
