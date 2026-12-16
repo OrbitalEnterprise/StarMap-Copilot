@@ -2,7 +2,8 @@ name: Sync Star Citizen World Data
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   schedule:
     # Taeglich um 00:00 UTC (= 01:00 Uhr MEZ Winter / 02:00 Uhr MESZ Sommer)
     - cron: '0 0 * * *'
@@ -46,17 +47,17 @@ jobs:
 
   deploy:
     needs: sync
-    if: always() && (needs.sync.result == 'success' || needs.sync.result == 'skipped')
+    if: ${{ !cancelled() && (needs.sync.result == 'success' || needs.sync.result == 'skipped') }}
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v4
 
-      - name: Seiten-Artefakt packen
-        uses: actions/upload-pages-artifact@v3
+      - name: GitHub Pages Artifact erstellen
+        uses: actions/upload-pages-artifact@v4
         with:
           path: '.'
 
