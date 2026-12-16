@@ -96,6 +96,10 @@ export class StarmapEngine {
     this.canvas.width = Math.floor(this.W * this.DPR);
     this.canvas.height = Math.floor(this.H * this.DPR);
     this.ctx.setTransform(this.DPR, 0, 0, this.DPR, 0, 0);
+    if (this.store?.state?.viewMode === 'galaxy' && !this.dragging) {
+      const fit = this.getGalaxyFitDist();
+      if (this.cam.dist < fit * 0.92) this.cam.dist = fit;
+    }
   }
 
   flyTo(x, y, z, dist = null, pitch = null, yaw = null) {
@@ -121,8 +125,21 @@ export class StarmapEngine {
     this.flyTo(0, 0, 0, 40, Math.max(0.18, latRad + 0.15), lonRad);
   }
 
+  getGalaxyFitDist() {
+    const w = this.W || window.innerWidth || 1280;
+    const h = this.H || window.innerHeight || 720;
+    const fScale = (h * 0.52) / Math.tan((52 * Math.PI / 180) * 0.5);
+    // Reserve horizontal clearance for sidebars on desktop/tablet or screen edges on mobile
+    const availW = Math.max(240, w - (w > 1120 ? 740 : (w > 760 ? 630 : 76)));
+    const availH = Math.max(220, h - 180);
+    // Stanton(0,0,0), Pyro(95,18,-28), Nyx(-88,-14,34) -> max radius ~104 Mkm
+    const distByW = (108 * fScale) / (availW * 0.34);
+    const distByH = (58 * fScale) / (availH * 0.36);
+    return Math.max(275, Math.min(820, Math.max(distByW, distByH)));
+  }
+
   syncCameraForView(viewMode) {
-    if (viewMode === 'galaxy') this.flyTo(0, 0, 0, 178, 0.62);
+    if (viewMode === 'galaxy') this.flyTo(0, 0, 0, this.getGalaxyFitDist(), 0.58, 1.18);
     else if (viewMode === 'globe') this.flyTo(0, 0, 0, 42, 0.40);
     else this.flyTo(0, 0, 0, 74, 0.64);
   }
@@ -753,7 +770,7 @@ export class StarmapEngine {
       e.preventDefault();
       this.cam.animating = false;
       const minD = this.store.state.viewMode === 'globe' ? 24 : 10;
-      this.cam.dist = Math.max(minD, Math.min(280, this.cam.dist * Math.exp(e.deltaY * 0.0012)));
+      this.cam.dist = Math.max(minD, Math.min(920, this.cam.dist * Math.exp(e.deltaY * 0.0012)));
     }, { passive: false });
 
     window.addEventListener('keydown', e => {
@@ -785,6 +802,7 @@ export class StarmapEngine {
     const getTouchMid = (t1, t2) => ({ x: (t1.clientX + t2.clientX) * 0.5, y: (t1.clientY + t2.clientY) * 0.5 });
 
     this.canvas.addEventListener('touchstart', e => {
+      if (this.cb.onHover) this.cb.onHover(null, 0, 0);
       if (e.touches.length === 1) {
         const t = e.touches[0];
         touchState.mode = 'orbit';
@@ -829,7 +847,7 @@ export class StarmapEngine {
         // Pinch-to-Zoom
         const ratio = touchState.pinchDist / newDist;
         const minD = this.store.state.viewMode === 'globe' ? 24 : 10;
-        this.cam.dist = Math.max(minD, Math.min(280, this.cam.dist * ratio));
+        this.cam.dist = Math.max(minD, Math.min(920, this.cam.dist * ratio));
         touchState.pinchDist = newDist;
 
         // 2-Finger Pan (in System- & Galaxie-Ansicht)

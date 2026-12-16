@@ -366,13 +366,25 @@ const DICT = {
     infoContactLabel: 'Kontakt',
     infoContactBody: 'Projekt-Repository: <a href="https://github.com/orbitalenterprise/StarMap-Copilot" target="_blank" rel="noopener noreferrer">GitHub / StarMap-Copilot</a><br>Kontakt / E-Mail: <span class="text-muted mono">[kontakt@deine-domain.de]</span><br>Community / Discord: <span class="text-muted mono">[Dein Handle / Server-Link]</span>',
     infoCopyrightLabel: 'Urheberrecht & Hinweis',
+    // Gear / Supplies Mode & Categories (v2.0)
+    modeGear: 'Ausrüstung',
+    secGearCat: 'Gegenstands-Kategorie',
+    gearMedical: 'Medizin',
+    gearTool: 'Tools',
+    gearFood: 'Essen',
+    gearDrink: 'Getränke',
+    gearStorage: 'Behälter',
+    phGear: 'z. B. MedPen, Cruz, MaxLift, Multi-Tool, Stor*All, Burrito…',
+    kindGear: 'Gegenstand / Bedarf',
+    kindGearShort: 'Bedarf',
+    hlGearVendors: '{cat} • {n} Händler markiert',
     infoCopyrightBody: 'Dies ist ein inoffizielles Star Citizen Fan-Projekt und steht in keiner Verbindung zur Cloud Imperium Unternehmensgruppe. Alle Rechte an <em>Star Citizen®</em>, <em>Roberts Space Industries®</em> und <em>Cloud Imperium®</em> liegen bei Cloud Imperium Rights LLC &amp; Cloud Imperium Rights Ltd.<br><br><span class="text-muted">Spieldaten &amp; Preise: Star Citizen Wiki API &amp; UEX Corp API 2.0.</span>',
   },
 
   en: {
     // Top HUD
     hudPatch: 'PATCH:',
-    hudLocations: 'PLACES:',
+    hudLocations: 'LOCATIONS:',
     hudComponents: 'PARTS:',
     hudWeapons: 'WEAPONS:',
     hudShips: 'SHIPS:',
@@ -401,10 +413,10 @@ const DICT = {
     btnReset: 'Reset',
     secSearchMode: 'Search Mode',
     hitsCount: '{n} results',
-    modeLocations: 'Places',
+    modeLocations: 'Locations',
     modeComponents: 'Parts',
     modeShips: 'Ships',
-    modeCommodities: 'Goods',
+    modeCommodities: 'Commodities',
     modeShipWeapons: 'Ship Weapons',
     modeFpsWeapons: 'FPS Weapons',
     modeMining: 'Mining',
@@ -604,7 +616,7 @@ const DICT = {
     lblLivePatch: 'Live Patch:',
     lblUpdated: 'Updated:',
     statBodies: 'Planets & Moons',
-    statLocations: 'Places & POIs',
+    statLocations: 'Locations & POIs',
     statShops: 'Shops',
     statComponents: 'Components',
     statShipWeapons: 'Ship Weapons',
@@ -641,7 +653,7 @@ const DICT = {
     ttPlanet: 'Planet',
     ttMoon: 'Moon',
     ttBodyMeta: '{type} • {pois} POIs • Double-click = 3D Globe',
-    ttSystemMeta: '{affil} • {locs} places • Double-click to enter',
+    ttSystemMeta: '{affil} • {locs} locations • Double-click to enter',
     ttJumpGateMeta: 'Jump Gate → {target} (Double-click to jump)',
     ttSecurity: 'Security: {sec}',
     ttSize: 'Size {size}',
@@ -670,7 +682,7 @@ const DICT = {
     toastImgReset: 'Default graphic restored',
     toastCmdCopied: 'Command copied: python sync_world.py',
     toastCmdFallback: 'Command: python sync_world.py',
-    toastSnapshotLoaded: 'Snapshot loaded & cached ({n} places)',
+    toastSnapshotLoaded: 'Snapshot loaded & cached ({n} locations)',
     toastJsonError: 'JSON Error: {msg}',
     toastSvgLoaded: 'SVG loaded — click "Save"',
     toastImgScaled: 'Image scaled to {w}×{h} px — click "Save"',
@@ -728,6 +740,18 @@ const DICT = {
     infoContactLabel: 'Contact',
     infoContactBody: 'Project Repository: <a href="https://github.com/orbitalenterprise/StarMap-Copilot" target="_blank" rel="noopener noreferrer">GitHub / StarMap-Copilot</a><br>Contact / Email: <span class="text-muted mono">[contact@your-domain.com]</span><br>Community / Discord: <span class="text-muted mono">[Your Handle / Server Link]</span>',
     infoCopyrightLabel: 'Copyright & Legal Notice',
+    // Gear / Supplies Mode & Categories (v2.0)
+    modeGear: 'Gear & Items',
+    secGearCat: 'Item Category',
+    gearMedical: 'Medical',
+    gearTool: 'Tools',
+    gearFood: 'Food',
+    gearDrink: 'Drinks',
+    gearStorage: 'Storage',
+    phGear: 'e.g. MedPen, Cruz, MaxLift, Multi-Tool, Stor*All, Burrito…',
+    kindGear: 'Gear & Supplies',
+    kindGearShort: 'Gear',
+    hlGearVendors: '{cat} • {n} vendors highlighted',
     infoCopyrightBody: 'This is an unofficial Star Citizen fan project and is not affiliated with the Cloud Imperium group of companies. All content and rights to <em>Star Citizen®</em>, <em>Roberts Space Industries®</em>, and <em>Cloud Imperium®</em> are property of Cloud Imperium Rights LLC &amp; Cloud Imperium Rights Ltd.<br><br><span class="text-muted">Game data &amp; prices: Star Citizen Wiki API &amp; UEX Corp API 2.0.</span>',
   }
 };
@@ -753,7 +777,12 @@ const STAT_LABELS_I18N = {
     fireRateRpm: 'Feuerrate (RPM)',
     magSize: 'Magazin',
     tracking: 'Zielsuche',
-    maxMassScu: 'Max. Fracht (SCU)'
+    maxMassScu: 'Max. Fracht (SCU)',
+    effect: 'Wirkung',
+    uses: 'Anwendungen',
+    nutrition: 'Nahrung',
+    hydration: 'Hydration',
+    capacityScu: 'Kapazität (SCU)'
   },
   en: {
     speedMms: 'QT Speed (Mm/s)',
@@ -775,7 +804,12 @@ const STAT_LABELS_I18N = {
     fireRateRpm: 'Fire Rate (RPM)',
     magSize: 'Magazine',
     tracking: 'Tracking',
-    maxMassScu: 'Max Mass (SCU)'
+    maxMassScu: 'Max Mass (SCU)',
+    effect: 'Effect',
+    uses: 'Uses',
+    nutrition: 'Nutrition',
+    hydration: 'Hydration',
+    capacityScu: 'Capacity (SCU)'
   }
 };
 
@@ -796,7 +830,21 @@ const VALUE_MAP_EN = {
   'Extrem': 'Extreme',
   'Hand (Höhlen)': 'Hand (Caves)',
   'Standard (ab Start verfügbar)': 'Default (unlocked at start)',
-  'Missionen / Reputation / Loot': 'Missions / Reputation / Loot'
+  'Missionen / Reputation / Loot': 'Missions / Reputation / Loot',
+  'Medizin': 'Medical',
+  'Essen': 'Food',
+  'Getränke': 'Drinks',
+  'Behälter': 'Storage',
+  'Heilung & Blutstillung': 'Healing & Hemostasis',
+  'Ausdauer & Schock-Schutz': 'Stamina & Shock Protection',
+  'Schmerzmittel (Verletzungen)': 'Painkiller (Injuries)',
+  'Kopf-/Sicht-Verletzungen': 'Head/Vision Injuries',
+  'Baut BDL / Überdosis ab': 'Reduces BDL / Overdose',
+  'Heilen, Scannen & Medikamente': 'Heal, Scan & Medicate',
+  'Nachfüllkartusche für ParaMed': 'Refill Cartridge for ParaMed',
+  'RMC-Reparatur & Hand-Salvage': 'RMC Repair & Hand Salvage',
+  'Heilstrahl für Pyro Multi-Tool': 'Healing Beam for Pyro Multi-Tool',
+  'Schneidbrenner für Türen/Wracks': 'Cutting Torch for Doors/Wrecks'
 };
 
 let currentLang = 'de';

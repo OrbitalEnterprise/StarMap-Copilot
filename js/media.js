@@ -365,6 +365,49 @@ function buildBlueprintSvg(bp) {
   return wrapWideHoloSvg(glyph, bp?.tiers ? `BP·T${bp.tiers}` : 'BP');
 }
 
+
+// --- 10. Kaufbare Gegenstände (Medizin, Tools, Essen, Getränke, Behälter) ---
+function buildGearSvg(g) {
+  const cat = g?.category || 'tool';
+  let glyph = '';
+  let tag = 'ITEM';
+  if (cat === 'medical') {
+    tag = 'MED';
+    glyph = `
+      <rect x="26" y="14" width="32" height="34" rx="4" fill="rgba(53,182,236,0.18)" stroke="#35b6ec" stroke-width="1.6"/>
+      <rect x="38" y="21" width="8" height="20" rx="1" fill="#ebebeb"/>
+      <rect x="32" y="27" width="20" height="8" rx="1" fill="#ebebeb"/>`;
+  } else if (cat === 'drink') {
+    tag = 'DRINK';
+    glyph = `
+      <path d="M36 11 H48 V17 L53 23 V48 C53 50 51 51 49 51 H35 C33 51 31 50 31 48 V23 L36 17 Z" fill="rgba(53,182,236,0.22)" stroke="#35b6ec" stroke-width="1.6"/>
+      <rect x="35" y="9" width="14" height="3" rx="1" fill="#ebebeb"/>
+      <line x1="33" y1="31" x2="51" y2="31" stroke="#ebebeb" stroke-width="1.3"/>
+      <line x1="33" y1="38" x2="51" y2="38" stroke="#9bc3d1" stroke-width="1.1"/>`;
+  } else if (cat === 'food') {
+    tag = 'FOOD';
+    glyph = `
+      <path d="M22 33 C22 21 62 21 62 33 Z" fill="rgba(53,182,236,0.22)" stroke="#35b6ec" stroke-width="1.6"/>
+      <rect x="20" y="34" width="44" height="5" rx="2" fill="#ebebeb"/>
+      <path d="M23 41 H61 C61 46 57 48 53 48 H31 C27 48 23 46 23 41 Z" fill="rgba(28,77,110,0.65)" stroke="#9bc3d1" stroke-width="1.5"/>`;
+  } else if (cat === 'storage') {
+    tag = g?.stats?.capacityScu ? `${g.stats.capacityScu} SCU` : 'BOX';
+    glyph = `
+      <rect x="20" y="15" width="44" height="32" rx="3" fill="rgba(28,77,110,0.55)" stroke="#35b6ec" stroke-width="1.7"/>
+      <line x1="20" y1="24" x2="64" y2="24" stroke="#9bc3d1" stroke-width="1.3"/>
+      <rect x="36" y="21" width="12" height="6" rx="1" fill="#111f29" stroke="#ebebeb" stroke-width="1.3"/>
+      <line x1="27" y1="31" x2="57" y2="31" stroke="#35b6ec" stroke-opacity="0.5" stroke-width="1.2"/>
+      <line x1="27" y1="38" x2="57" y2="38" stroke="#35b6ec" stroke-opacity="0.5" stroke-width="1.2"/>`;
+  } else {
+    tag = 'TOOL';
+    glyph = `
+      <path d="M18 25 H52 L60 29 V35 L52 37 H38 L34 46 H26 L29 37 H18 Z" fill="rgba(53,182,236,0.22)" stroke="#35b6ec" stroke-width="1.6"/>
+      <line x1="60" y1="32" x2="72" y2="32" stroke="#ebebeb" stroke-width="2" stroke-dasharray="3 2"/>
+      <circle cx="46" cy="31" r="2.4" fill="#ebebeb"/>`;
+  }
+  return wrapWideHoloSvg(glyph, tag);
+}
+
 function wrapWideHoloSvg(inner, cornerTag = '') {
   return `<svg viewBox="0 0 84 62" class="holo-svg" aria-hidden="true">
     <path d="M4 12 V4 H12 M72 4 H80 V12 M80 50 V58 H72 M12 58 H4 V50" fill="none" stroke="#35b6ec" stroke-width="1.2" stroke-opacity="0.55"/>
@@ -386,6 +429,7 @@ export function getFallbackSvg(kind, entity) {
   if (kind === 'commodity') return buildCommoditySvg(entity);
   if (kind === 'ore') return buildOreSvg(entity);
   if (kind === 'blueprint') return buildBlueprintSvg(entity);
+  if (kind === 'gear') return buildGearSvg(entity);
   return buildSystemSvg(entity);
 }
 
@@ -396,7 +440,7 @@ export function getFallbackSvg(kind, entity) {
  */
 export function renderEntityMedia(kind, entity, resolvedImageUrl, hasCustomOverride = false) {
   const isRound = kind === 'body' || kind === 'system';
-  const fitMode = (kind === 'shipWeapon' || kind === 'fpsWeapon' || kind === 'component' || kind === 'blueprint') ? 'contain' : 'cover';
+  const fitMode = (kind === 'shipWeapon' || kind === 'fpsWeapon' || kind === 'component' || kind === 'blueprint' || kind === 'gear') ? 'contain' : 'cover';
   const svgHtml = getFallbackSvg(kind, entity);
   const id = entity?.id || '';
   const alt = entity?.name || kind;

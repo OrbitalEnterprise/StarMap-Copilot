@@ -51,6 +51,7 @@ export class StarmapUI {
       swFilterSection: document.getElementById('swFilterSection'),
       fpsFilterSection: document.getElementById('fpsFilterSection'),
       bpFilterSection: document.getElementById('bpFilterSection'),
+      gearFilterSection: document.getElementById('gearFilterSection'),
       sizeFilterSection: document.getElementById('sizeFilterSection'),
       hlBanner: document.getElementById('activeHighlightBanner'),
       hlTitle: document.getElementById('highlightTitle'),
@@ -104,6 +105,8 @@ export class StarmapUI {
     this._initSkin();
     applyDomTranslations();
     this._syncMusicUi();
+    this._syncResponsiveOverlayState();
+    window.addEventListener('resize', () => this._syncResponsiveOverlayState());
   }
 
   _bindEvents() {
@@ -142,9 +145,6 @@ export class StarmapUI {
         } else {
           this.showToast(t('musicOffToast'));
         }
-      } else if (act === 'inspector-back-origin') {
-        const dest = this.store.goBackToOrigin();
-        if (dest) this._syncCameraAfterBack(dest);
       } else if (act === 'inspector-back-step') {
         const dest = this.store.goBackStep();
         if (dest) this._syncCameraAfterBack(dest);
@@ -185,6 +185,8 @@ export class StarmapUI {
         this.store.setBpCatFilter(target.dataset.val);
       } else if (act === 'bp-unlock') {
         this.store.setBpUnlockFilter(target.dataset.val);
+      } else if (act === 'gear-cat') {
+        this.store.setGearCatFilter(target.dataset.val);
       } else if (act === 'inspect-ore') {
         const keepExistingOrigin = Boolean(this.store.inspectorOrigin);
         this.store.highlightItem('ore', target.dataset.id, { setOrigin: !keepExistingOrigin });
@@ -379,17 +381,34 @@ export class StarmapUI {
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
   }
 
+  _isAnyPanelOpen() {
+    return (
+      !this.el.panelLeft.classList.contains('collapsed') ||
+      !this.el.panelRight.classList.contains('collapsed')
+    );
+  }
+
+  _syncResponsiveOverlayState() {
+    const anyOpen = this._isAnyPanelOpen();
+    document.body.classList.toggle('panel-open-responsive', anyOpen);
+    if (window.innerWidth <= 960 && anyOpen && this.el.tooltip) {
+      this.el.tooltip.style.display = 'none';
+    }
+  }
+
   openLeftPanel() {
     this.el.panelLeft.classList.remove('collapsed');
     this.el.toggleLeft.classList.remove('collapsed');
     this.el.toggleLeft.textContent = '◀';
     if (window.innerWidth <= 760) this.closeRightPanel();
+    this._syncResponsiveOverlayState();
   }
 
   closeLeftPanel() {
     this.el.panelLeft.classList.add('collapsed');
     this.el.toggleLeft.classList.add('collapsed');
     this.el.toggleLeft.textContent = '▶';
+    this._syncResponsiveOverlayState();
   }
 
   openRightPanel() {
@@ -397,17 +416,22 @@ export class StarmapUI {
     this.el.toggleRight.classList.remove('collapsed');
     this.el.toggleRight.textContent = '▶';
     if (window.innerWidth <= 760) this.closeLeftPanel();
+    this._syncResponsiveOverlayState();
   }
 
   closeRightPanel() {
     this.el.panelRight.classList.add('collapsed');
     this.el.toggleRight.classList.add('collapsed');
     this.el.toggleRight.textContent = '◀';
+    this._syncResponsiveOverlayState();
   }
 
   updateTooltip(hit, mx, my) {
     const tt = this.el.tooltip;
-    if (!hit) { tt.style.display = 'none'; return; }
+    if (!hit || (window.innerWidth <= 960 && this._isAnyPanelOpen())) {
+      tt.style.display = 'none';
+      return;
+    }
     this.el.ttTitle.textContent = hit.label;
     this.el.ttMeta.textContent = hit.meta || '';
     this.el.ttAccent.textContent = hit.accent || '';
@@ -430,12 +454,11 @@ export class StarmapUI {
 
   _handleFinderPick(kind, id, fromLeftFinder = false) {
     if (kind === 'location') {
-      if (fromLeftFinder) this.store.clearNavigation(true);
       this.focusLocation(id);
     } else {
       this.store.highlightItem(kind, id, {
-        resetNav: fromLeftFinder,
-        setOrigin: fromLeftFinder || !this.store.inspectorOrigin
+        resetNav: false,
+        setOrigin: false
       });
       this.switchTab('tabInspector');
       this.openRightPanel();
@@ -504,6 +527,7 @@ export class StarmapUI {
     this.el.swFilterSection.classList.toggle('hidden', m !== 'shipWeapons');
     this.el.fpsFilterSection.classList.toggle('hidden', m !== 'fpsWeapons');
     this.el.bpFilterSection.classList.toggle('hidden', m !== 'blueprints');
+    this.el.gearFilterSection.classList.toggle('hidden', m !== 'gear');
     this.el.sizeFilterSection.classList.toggle('hidden', m !== 'components' && m !== 'shipWeapons');
 
     const phMap = {
@@ -514,7 +538,8 @@ export class StarmapUI {
       ships: 'phShips',
       commodities: 'phCommodities',
       mining: 'phMining',
-      blueprints: 'phBlueprints'
+      blueprints: 'phBlueprints',
+      gear: 'phGear'
     };
     this.el.searchInput.placeholder = t(phMap[m] || 'phGeneric');
 
@@ -527,6 +552,7 @@ export class StarmapUI {
     document.querySelectorAll('[data-action="fps-class"]').forEach(c => c.classList.toggle('active', c.dataset.val === s.fpsClassFilter));
     document.querySelectorAll('[data-action="bp-cat"]').forEach(c => c.classList.toggle('active', c.dataset.val === s.bpCatFilter));
     document.querySelectorAll('[data-action="bp-unlock"]').forEach(c => c.classList.toggle('active', c.dataset.val === s.bpUnlockFilter));
+    document.querySelectorAll('[data-action="gear-cat"]').forEach(c => c.classList.toggle('active', c.dataset.val === s.gearCatFilter));
 
     if (s.highlight) {
       this.el.hlTitle.textContent = s.highlight.title;
@@ -566,27 +592,15 @@ export class StarmapUI {
   }
 
   _buildInspectorNavHtml() {
-    const { origin, prev } = this.store.getInspectorBackState();
-    if (!origin && !prev) return '';
-
-    const parts = [];
-    if (origin) {
-      parts.push(`
-        <button type="button" class="inspector-nav-btn primary" data-action="inspector-back-origin" title="${esc(t('backOriginTitle', { name: origin.label }))}">
+    const { prev } = this.store.getInspectorBackState();
+    if (!prev) return '';
+    return `
+      <div class="inspector-nav">
+        <button type="button" class="inspector-nav-btn primary" data-action="inspector-back-step" title="${esc(t('backStepTitle', { name: prev.label }))}">
           <span>←</span>
-          <span class="inspector-nav-label">${esc(t('btnBackTo', { name: origin.label }))}</span>
-        </button>`);
-    }
-    if (prev) {
-      const btnCls = origin ? 'step' : 'primary';
-      const label = origin ? prev.label : t('btnBackTo', { name: prev.label });
-      parts.push(`
-        <button type="button" class="inspector-nav-btn ${btnCls}" data-action="inspector-back-step" title="${esc(t('backStepTitle', { name: prev.label }))}">
-          <span>${origin ? '‹' : '←'}</span>
-          <span class="inspector-nav-label">${esc(label)}</span>
-        </button>`);
-    }
-    return `<div class="inspector-nav">${parts.join('')}</div>`;
+          <span class="inspector-nav-label">${esc(t('btnBackTo', { name: prev.label }))}</span>
+        </button>
+      </div>`;
   }
 
   _renderInspector() {
@@ -607,6 +621,7 @@ export class StarmapUI {
     else if (sel.kind === 'commodity') this._renderCommodityInspector(box, this.store.getCommodity(sel.id));
     else if (sel.kind === 'ore') this._renderOreInspector(box, this.store.getOre(sel.id));
     else if (sel.kind === 'blueprint') this._renderBlueprintInspector(box, this.store.getBlueprint(sel.id));
+    else if (sel.kind === 'gear') this._renderItemInspector(box, this.store.getGear(sel.id), t('kindGear'), 'gear');
 
     const navHtml = this._buildInspectorNavHtml();
     if (navHtml) box.insertAdjacentHTML('afterbegin', navHtml);
@@ -857,6 +872,8 @@ export class StarmapUI {
             ${item.weaponType ? `<span class="badge badge-deep">${esc(item.weaponType)}</span>` : ''}
             ${item.classLabel ? `<span class="badge badge-sky">${esc(translateValue(item.classLabel))}</span>` : ''}
             ${item.damageType ? `<span class="badge badge-muted">${esc(item.damageType)}</span>` : ''}
+            ${item.categoryLabel ? `<span class="badge badge-sky">${esc(translateValue(item.categoryLabel))}</span>` : ''}
+            ${item.subType ? `<span class="badge badge-muted">${esc(item.subType)}</span>` : ''}
             ${item.cargoScu != null ? `<span class="badge badge-sky">${item.cargoScu} SCU</span>` : ''}
           </div>
         </div>

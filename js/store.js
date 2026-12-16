@@ -42,7 +42,8 @@ const FALLBACK_WORLD = {
   ships: [{ id: 'ship_cutlass_black', name: 'Cutlass Black', manufacturer: 'Drake Interplanetary', role: 'Medium Freight', size: 'Medium', crew: '1–2', cargoScu: 46, qdSize: 2, soldAt: [] }],
   commodities: [{ id: 'cmd_gold', name: 'Gold', category: 'Metals', illegal: false, avgBuy: 6120, avgSell: 7480, markets: [{ locationId: 'loc_orison', buy: 6100, sell: null }, { locationId: 'loc_area18', buy: null, sell: 7490 }] }],
   miningOres: [{ id: 'beryl', name: 'Beryl', method: 'Ship', valuePerScu: 2840, instability: 'Niedrig' }],
-  blueprints: [{ id: 'bp_p4ar_rifle', name: 'P4-AR Rifle', category: 'fps_weapon', categoryLabel: 'FPS-Waffe', manufacturer: 'Behring', isDefault: true, tiers: 3, craftTimeSec: 45, unlockSource: 'Standard (ab Start verfügbar)', ingredients: [{ name: 'Beryl', resourceId: 'beryl', resourceKind: 'ore', quantityScu: 0.25, minQuality: 300 }], description: 'Standard-Blueprint (Fallback).' }]
+  blueprints: [{ id: 'bp_p4ar_rifle', name: 'P4-AR Rifle', category: 'fps_weapon', categoryLabel: 'FPS-Waffe', manufacturer: 'Behring', isDefault: true, tiers: 3, craftTimeSec: 45, unlockSource: 'Standard (ab Start verfügbar)', ingredients: [{ name: 'Beryl', resourceId: 'beryl', resourceKind: 'ore', quantityScu: 0.25, minQuality: 300 }], description: 'Standard-Blueprint (Fallback).' }],
+  gear: [{ id: 'gear_medpen_hemozal', name: 'MedPen (Hemozal)', category: 'medical', categoryLabel: 'Medizin', subType: 'MedPen', manufacturer: 'CureLife', stats: { effect: 'Heilung & Blutstillung', uses: 1 }, soldAt: [{ shopId: 'shop_cubby_blast', price: 100 }] }]
 };
 
 const OM_DIRS = [
@@ -83,6 +84,7 @@ export class StarmapStore {
       commodities: new Map(),
       ores: new Map(),
       blueprints: new Map(),
+      gear: new Map(),
       locationsByBody: new Map(),
       shopsByLocation: new Map()
     };
@@ -101,6 +103,7 @@ export class StarmapStore {
       fpsClassFilter: 'all',     // 'all' | 'assault_rifle' | 'smg' | 'lmg' | 'sniper' | 'shotgun' | 'pistol' | 'heavy'
       bpCatFilter: 'all',        // 'all' | 'fps_weapon' | 'armor' | 'ship_weapon' | 'component' | 'utility' | 'other'
       bpUnlockFilter: 'all',     // 'all' | 'default' | 'unlockable'
+      gearCatFilter: 'all',      // 'all' | 'medical' | 'tool' | 'food' | 'drink' | 'storage'
       query: '',
       layers: {
         grid: true,
@@ -199,6 +202,7 @@ export class StarmapStore {
     data.miningOres = Array.isArray(data.miningOres) ? data.miningOres : [];
     data.shops = Array.isArray(data.shops) ? data.shops : [];
     data.blueprints = Array.isArray(data.blueprints) ? data.blueprints : [];
+    data.gear = Array.isArray(data.gear) ? data.gear : [];
 
     this.world = data;
     this.dataSource = sourceLabel;
@@ -341,6 +345,7 @@ export class StarmapStore {
     (w.commodities || []).forEach(c => idx.commodities.set(c.id, c));
     (w.miningOres || []).forEach(o => idx.ores.set(o.id, o));
     (w.blueprints || []).forEach(bp => idx.blueprints.set(bp.id, bp));
+    (w.gear || []).forEach(g => idx.gear.set(g.id, g));
 
     // Keep per-body locations and per-location shops alphabetically sorted
     for (const [k, list] of idx.locationsByBody.entries()) {
@@ -363,6 +368,7 @@ export class StarmapStore {
   getCommodity(id) { return this.index.commodities.get(id) || null; }
   getOre(id) { return this.index.ores.get(id) || null; }
   getBlueprint(id) { return this.index.blueprints.get(id) || null; }
+  getGear(id) { return this.index.gear.get(id) || null; }
 
   getEntityLabel(kind, id) {
     if (!kind || !id) return '';
@@ -376,6 +382,7 @@ export class StarmapStore {
     if (kind === 'commodity') return this.getCommodity(id)?.name || id;
     if (kind === 'ore') return this.getOre(id)?.name || id;
     if (kind === 'blueprint') return this.getBlueprint(id)?.name || id;
+    if (kind === 'gear') return this.getGear(id)?.name || id;
     return id;
   }
 
@@ -395,7 +402,7 @@ export class StarmapStore {
   }
 
   isOriginItemKind(kind) {
-    return ['commodity', 'ore', 'blueprint', 'component', 'shipWeapon', 'fpsWeapon', 'ship'].includes(kind);
+    return ['commodity', 'ore', 'blueprint', 'component', 'shipWeapon', 'fpsWeapon', 'ship', 'gear'].includes(kind);
   }
 
   clearNavigation(clearOrigin = true) {
@@ -405,37 +412,23 @@ export class StarmapStore {
 
   getInspectorBackState() {
     const sel = this.state.selected;
-    const origin = (this.inspectorOrigin && (!sel || sel.kind !== this.inspectorOrigin.kind || sel.id !== this.inspectorOrigin.id))
-      ? { ...this.inspectorOrigin, label: this.getEntityLabel(this.inspectorOrigin.kind, this.inspectorOrigin.id) }
-      : null;
+    while (this.inspectorHistory.length) {
+      const top = this.inspectorHistory[this.inspectorHistory.length - 1];
+      if (sel && top.kind === sel.kind && top.id === sel.id) {
+        this.inspectorHistory.pop();
+      } else {
+        break;
+      }
+    }
     const lastRaw = this.inspectorHistory.length ? this.inspectorHistory[this.inspectorHistory.length - 1] : null;
-    const prev = (lastRaw && (!sel || lastRaw.kind !== sel.kind || lastRaw.id !== sel.id) && (!origin || lastRaw.kind !== origin.kind || lastRaw.id !== origin.id))
+    const prev = lastRaw
       ? { ...lastRaw, label: this.getEntityLabel(lastRaw.kind, lastRaw.id) }
       : null;
-    return { origin, prev };
-  }
-
-  goBackToOrigin() {
-    if (!this.inspectorOrigin) return null;
-    const target = { ...this.inspectorOrigin };
-    // Trim history back to before/at origin
-    const idx = this.inspectorHistory.findIndex(h => h.kind === target.kind && h.id === target.id);
-    if (idx >= 0) this.inspectorHistory = this.inspectorHistory.slice(0, idx);
-    else this.inspectorHistory = [];
-
-    if (this.isOriginItemKind(target.kind)) {
-      this.highlightItem(target.kind, target.id, { recordHistory: false, setOrigin: true });
-    } else {
-      this.select(target.kind, target.id, { recordHistory: false });
-    }
-    return target;
+    return { prev };
   }
 
   goBackStep() {
-    if (!this.inspectorHistory.length) {
-      if (this.inspectorOrigin) return this.goBackToOrigin();
-      return null;
-    }
+    if (!this.inspectorHistory.length) return null;
     const prev = this.inspectorHistory.pop();
     if (!prev) return null;
 
@@ -479,9 +472,10 @@ export class StarmapStore {
     const shipWeapons = pick(this.world?.shipWeapons, 'shipWeapon', t('kindShipWeaponShort'));
     const fpsWeapons = pick(this.world?.fpsWeapons, 'fpsWeapon', t('kindFpsWeaponShort'));
     const ships = pick(this.world?.ships, 'ship', t('kindShipShort'));
-    const all = sortByName([...components, ...shipWeapons, ...fpsWeapons, ...ships], x => x.name);
+    const gear = pick(this.world?.gear, 'gear', t('kindGearShort'));
+    const all = sortByName([...components, ...shipWeapons, ...fpsWeapons, ...ships, ...gear], x => x.name);
 
-    return { components, shipWeapons, fpsWeapons, ships, all };
+    return { components, shipWeapons, fpsWeapons, ships, gear, all };
   }
 
   getLocationCommodities(locId) {
@@ -556,6 +550,7 @@ export class StarmapStore {
   setFpsClassFilter(val) { this.state.fpsClassFilter = val; this.emit('filter'); }
   setBpCatFilter(val) { this.state.bpCatFilter = val; this.emit('filter'); }
   setBpUnlockFilter(val) { this.state.bpUnlockFilter = val; this.emit('filter'); }
+  setGearCatFilter(val) { this.state.gearCatFilter = val; this.emit('filter'); }
 
   toggleAmenity(am) {
     if (this.state.amenities.has(am)) this.state.amenities.delete(am);
@@ -577,6 +572,7 @@ export class StarmapStore {
     this.state.fpsClassFilter = 'all';
     this.state.bpCatFilter = 'all';
     this.state.bpUnlockFilter = 'all';
+    this.state.gearCatFilter = 'all';
     this.state.highlight = null;
     this.inspectorOrigin = null;
     this.emit('filter');
@@ -649,7 +645,7 @@ export class StarmapStore {
 
   getFinderResults() {
     if (!this.world) return [];
-    const { finderMode, query, compCatFilter, sizeFilter, swDamageFilter, fpsClassFilter, bpCatFilter, bpUnlockFilter } = this.state;
+    const { finderMode, query, compCatFilter, sizeFilter, swDamageFilter, fpsClassFilter, bpCatFilter, bpUnlockFilter, gearCatFilter } = this.state;
     let results = [];
 
     if (finderMode === 'locations') {
@@ -736,6 +732,25 @@ export class StarmapStore {
           title: o.name,
           sub: `${translateValue(o.method)} • ~${fmtNum(o.valuePerScu)} aUEC/SCU • ${t('lblInstability', { val: translateValue(o.instability) })}`
         }));
+    } else if (finderMode === 'gear') {
+      results = (this.world.gear || [])
+        .filter(g => {
+          if (isPlaceholderName(g.name)) return false;
+          if (gearCatFilter !== 'all' && g.category !== gearCatFilter) return false;
+          if (!this._itemMatchesSystem(g.soldAt)) return false;
+          return !query || `${g.name} ${g.categoryLabel || ''} ${g.category || ''} ${g.subType || ''} ${g.manufacturer || ''}`.toLowerCase().includes(query);
+        })
+        .map(g => {
+          const prices = (g.soldAt || []).map(o => o.price).filter(p => p > 0);
+          const minP = prices.length ? Math.min(...prices) : null;
+          const catTxt = translateValue(g.categoryLabel || g.category || 'Gear');
+          return {
+            kind: 'gear',
+            id: g.id,
+            title: g.name,
+            sub: `${catTxt}${minP != null ? ` • ab ${fmtNum(minP)} aUEC` : ''} • ${t('vendorsCount', { n: (g.soldAt || []).length })}`
+          };
+        });
     } else if (finderMode === 'blueprints') {
       results = (this.world.blueprints || [])
         .filter(bp => {
@@ -862,6 +877,17 @@ export class StarmapStore {
         targetLocIds: new Map()
       };
       this.state.selected = { kind: 'ore', id };
+    } else if (kind === 'gear') {
+      const g = this.getGear(id);
+      if (!g) return;
+      const { bodyMap, locMap } = this._highlightOffers(g.soldAt, p => `${fmtNum(p)} aUEC`);
+      this.state.highlight = {
+        title: g.name,
+        subtitle: t('hlGearVendors', { cat: translateValue(g.categoryLabel || g.subType || 'Gear'), n: (g.soldAt || []).length }),
+        targetBodyIds: bodyMap,
+        targetLocIds: locMap
+      };
+      this.state.selected = { kind: 'gear', id };
     } else if (kind === 'blueprint') {
       const bp = this.getBlueprint(id);
       if (!bp) return;
