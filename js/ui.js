@@ -5,7 +5,16 @@
 
 import { fmtNum, fmtDuration, sortByName, isPlaceholderName } from './store.js';
 import { renderEntityMedia } from './media.js';
-import { t, toggleLang, onLangChange, applyDomTranslations, translateStatLabel, translateValue } from './i18n.js';
+import { t, getLocale, toggleLang, onLangChange, applyDomTranslations, translateStatLabel, translateValue } from './i18n.js';
+
+const SKIN_STORAGE_KEY = 'starmap_skin';
+const SKIN_NAMES = {
+  rsi: 'Roberts Space Industries',
+  drake: 'Drake Interplanetary',
+  anvil: 'Anvil Aerospace',
+  aegis: 'Aegis Dynamics',
+  crusader: 'Crusader Industries'
+};
 
 export class StarmapUI {
   constructor(store, engine, audio) {
@@ -57,6 +66,8 @@ export class StarmapUI {
       calcTargetProfit: document.getElementById('calcTargetProfit'),
       tradeCalcOutput: document.getElementById('tradeCalcOutput'),
       routeOutput: document.getElementById('routeOutput'),
+      activeSkinLabel: document.getElementById('activeSkinLabel'),
+      settingsMetaInfo: document.getElementById('settingsMetaInfo'),
       tooltip: document.getElementById('mapTooltip'),
       ttTitle: document.getElementById('ttTitle'),
       ttMeta: document.getElementById('ttMeta'),
@@ -86,9 +97,11 @@ export class StarmapUI {
         this._renderInspector();
         this._renderRoutePanel();
         this._renderTradeCalcPanel();
+        this._renderSettingsInfo();
       }
       this._syncMusicUi();
     });
+    this._initSkin();
     applyDomTranslations();
     this._syncMusicUi();
   }
@@ -114,7 +127,9 @@ export class StarmapUI {
       if (!target) return;
       const act = target.dataset.action;
 
-      if (act === 'toggle-lang') {
+      if (act === 'set-skin') {
+        this._applySkin(target.dataset.skin, true);
+      } else if (act === 'toggle-lang') {
         toggleLang();
         this.showToast(t('langSwitchedToast'));
       } else if (act === 'toggle-music') {
@@ -299,6 +314,45 @@ export class StarmapUI {
     this.openRightPanel();
   }
 
+  _initSkin() {
+    let saved = 'rsi';
+    try {
+      const s = localStorage.getItem(SKIN_STORAGE_KEY);
+      if (s && SKIN_NAMES[s]) saved = s;
+    } catch (_) {}
+    this._applySkin(saved, false);
+  }
+
+  _applySkin(skinId, announce = false) {
+    const id = SKIN_NAMES[skinId] ? skinId : 'rsi';
+    document.documentElement.dataset.skin = id;
+    try { localStorage.setItem(SKIN_STORAGE_KEY, id); } catch (_) {}
+
+    document.querySelectorAll('[data-action="set-skin"]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.skin === id);
+    });
+    if (this.el.activeSkinLabel) {
+      this.el.activeSkinLabel.textContent = id.toUpperCase();
+    }
+    // Sync 3D canvas theme colors immediately to match the selected manufacturer skin
+    this.engine?.refreshTheme();
+    if (announce) {
+      this.showToast(t('skinChangedToast', { name: SKIN_NAMES[id] }));
+    }
+  }
+
+  _renderSettingsInfo() {
+    if (!this.el.settingsMetaInfo || !this.store.world) return;
+    const m = this.store.world.meta || {};
+    const syncDate = m.generatedAt && !Number.isNaN(Date.parse(m.generatedAt))
+      ? new Date(m.generatedAt).toLocaleString(getLocale(), { dateStyle: 'short', timeStyle: 'short' })
+      : (m.generatedAt || '–');
+    this.el.settingsMetaInfo.textContent = t('infoMetaLine', {
+      patch: m.gameVersion || '4.x LIVE',
+      date: syncDate
+    });
+  }
+
   _syncMusicUi() {
     if (!this.el.btnMusicToggle || !this.audio) return;
     const on = this.audio.isPlaying;
@@ -311,6 +365,7 @@ export class StarmapUI {
     if (reason === 'world') {
       this._renderTopStats();
       this._populateRouteSelects();
+      this._renderSettingsInfo();
     }
     this._syncNavAndFilterControls();
     this._renderFinderList();

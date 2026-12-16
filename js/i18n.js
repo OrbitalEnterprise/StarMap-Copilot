@@ -350,6 +350,23 @@ const DICT = {
     btnBackPrev: 'Zurück',
     backOriginTitle: 'Direkt zurück zur Übersicht von „{name}“',
     backStepTitle: 'Einen Schritt zurück zu „{name}“',
+    // Settings, Manufacturer Skins & Info/Legal
+    tabSettingsTitle: 'Einstellungen & Info',
+    secSkinsTitle: 'Hersteller-Skins (HUD Design)',
+    skinRsiDesc: 'Klassisches mobiGlas Holo-Blau',
+    skinDrakeDesc: 'Industrielles Bernstein-Orange & Dark-Chassis',
+    skinAnvilDesc: 'Militärisches Taktik-Grün & Panzer-Schiefer',
+    skinAegisDesc: 'Stealth-Kampf-Karmesin & Gunmetal-Stahl',
+    skinCrusaderDesc: 'Edles Aerospace-Saphir & Perlweiß',
+    skinChangedToast: 'Skin aktiviert: {name}',
+    secInfoTitle: 'Info & Rechtliches',
+    infoProjectLabel: 'Projekt & Datenstand',
+    infoProjectSub: 'Interaktive 3D-Sternenkarte für Star Citizen',
+    infoMetaLine: 'Live-Patch: {patch} • Stand: {date}',
+    infoContactLabel: 'Kontakt',
+    infoContactBody: 'Projekt-Repository: <a href="https://github.com/orbitalenterprise/StarMap-Copilot" target="_blank" rel="noopener noreferrer">GitHub / StarMap-Copilot</a><br>Kontakt / E-Mail: <span class="text-muted mono">[kontakt@deine-domain.de]</span><br>Community / Discord: <span class="text-muted mono">[Dein Handle / Server-Link]</span>',
+    infoCopyrightLabel: 'Urheberrecht & Hinweis',
+    infoCopyrightBody: 'Dies ist ein inoffizielles Star Citizen Fan-Projekt und steht in keiner Verbindung zur Cloud Imperium Unternehmensgruppe. Alle Rechte an <em>Star Citizen®</em>, <em>Roberts Space Industries®</em> und <em>Cloud Imperium®</em> liegen bei Cloud Imperium Rights LLC &amp; Cloud Imperium Rights Ltd.<br><br><span class="text-muted">Spieldaten &amp; Preise: Star Citizen Wiki API &amp; UEX Corp API 2.0.</span>',
   },
 
   en: {
@@ -695,6 +712,23 @@ const DICT = {
     btnBackPrev: 'Back',
     backOriginTitle: 'Return directly to "{name}" overview',
     backStepTitle: 'Go back one step to "{name}"',
+    // Settings, Manufacturer Skins & Info/Legal
+    tabSettingsTitle: 'Settings & Info',
+    secSkinsTitle: 'Manufacturer Skins (HUD Theme)',
+    skinRsiDesc: 'Classic mobiGlas Holo-Blue',
+    skinDrakeDesc: 'Industrial Amber & Rugged Dark Chassis',
+    skinAnvilDesc: 'Military Tactical Emerald & Armor Slate',
+    skinAegisDesc: 'Stealth Combat Crimson & Gunmetal Steel',
+    skinCrusaderDesc: 'Sleek Aerospace Sapphire & Pearl White',
+    skinChangedToast: 'Skin applied: {name}',
+    secInfoTitle: 'Info & Legal',
+    infoProjectLabel: 'Project & Data Status',
+    infoProjectSub: 'Interactive 3D Star Map for Star Citizen',
+    infoMetaLine: 'Live Patch: {patch} • Updated: {date}',
+    infoContactLabel: 'Contact',
+    infoContactBody: 'Project Repository: <a href="https://github.com/orbitalenterprise/StarMap-Copilot" target="_blank" rel="noopener noreferrer">GitHub / StarMap-Copilot</a><br>Contact / Email: <span class="text-muted mono">[contact@your-domain.com]</span><br>Community / Discord: <span class="text-muted mono">[Your Handle / Server Link]</span>',
+    infoCopyrightLabel: 'Copyright & Legal Notice',
+    infoCopyrightBody: 'This is an unofficial Star Citizen fan project and is not affiliated with the Cloud Imperium group of companies. All content and rights to <em>Star Citizen®</em>, <em>Roberts Space Industries®</em>, and <em>Cloud Imperium®</em> are property of Cloud Imperium Rights LLC &amp; Cloud Imperium Rights Ltd.<br><br><span class="text-muted">Game data &amp; prices: Star Citizen Wiki API &amp; UEX Corp API 2.0.</span>',
   }
 };
 

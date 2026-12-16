@@ -7,6 +7,13 @@
 import { fmtNum } from './store.js';
 import { t } from './i18n.js';
 
+// Authentische Ingame-Sonnenfarben pro System (Stanton G2V, Pyro M-Flare, Nyx F-Type)
+const STAR_STYLES = {
+  stanton: { core: '#fffef4', inner: '#ffe082', mid: '#f5a623', rgb: '245, 166, 35', flare: false },
+  pyro:    { core: '#fff1d6', inner: '#ff6b2b', mid: '#c92214', rgb: '255, 78, 28',  flare: true  },
+  nyx:     { core: '#ffffff', inner: '#d4eeff', mid: '#5bb4ff', rgb: '125, 204, 255', flare: false }
+};
+
 export class StarmapEngine {
   constructor(canvas, store, callbacks = {}) {
     this.canvas = canvas;
@@ -47,15 +54,19 @@ export class StarmapEngine {
     const get = (k, fb) => cs.getPropertyValue(k).trim() || fb;
     return {
       sky: get('--sc-sky', '#35b6ec'),
+      skyRgb: get('--sc-sky-rgb', '53, 182, 236'),
       deep: get('--sc-deep', '#1c4d6e'),
+      deepRgb: get('--sc-deep-rgb', '28, 77, 110'),
       light: get('--sc-light', '#ebebeb'),
       navy: get('--sc-navy', '#111f29'),
+      navyRgb: get('--sc-navy-rgb', '17, 31, 41'),
       muted: get('--sc-muted', '#9bc3d1'),
+      mutedRgb: get('--sc-muted-rgb', '155, 195, 209'),
       bgCenter: get('--canvas-bg-center', '#142633'),
       bgEdge: get('--canvas-bg-edge', '#0b151c'),
       grid: get('--canvas-grid', 'rgba(155,195,209,0.14)'),
       orbit: get('--canvas-orbit', 'rgba(28,77,110,0.65)'),
-      route: get('--canvas-route', '#35b6ec')
+      route: get('--canvas-route', '#ff8c2b')
     };
   }
 
@@ -280,6 +291,51 @@ export class StarmapEngine {
     ctx.restore();
   }
 
+  _drawStar(sx, sy, radius, sysId, isSelected = false) {
+    const ctx = this.ctx;
+    const st = STAR_STYLES[sysId] || STAR_STYLES.stanton;
+    const pulseBoost = st.flare ? (1 + Math.sin(this.pulse * 2.4) * 0.14) : (1 + Math.sin(this.pulse * 0.9) * 0.04);
+    const outerR = radius * pulseBoost;
+
+    ctx.save();
+    // Outer corona glow
+    const g = ctx.createRadialGradient(sx, sy, Math.max(1, radius * 0.06), sx, sy, outerR);
+    g.addColorStop(0, st.core);
+    g.addColorStop(0.24, st.inner);
+    g.addColorStop(0.54, `rgba(${st.rgb}, ${st.flare ? 0.48 : 0.34})`);
+    g.addColorStop(1, `rgba(${st.rgb}, 0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(sx, sy, outerR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Solar flare ring for Pyro's unstable M-Class flare star
+    if (st.flare) {
+      ctx.strokeStyle = `rgba(${st.rgb}, ${0.32 + Math.sin(this.pulse * 3) * 0.14})`;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius * (0.48 + Math.sin(this.pulse * 2.4) * 0.06), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Crisp luminous core
+    ctx.fillStyle = st.core;
+    ctx.beginPath();
+    ctx.arc(sx, sy, Math.max(3, radius * 0.15), 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isSelected) {
+      ctx.strokeStyle = this.theme.light;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius * 0.48, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   _renderGalaxy(b) {
     const ctx = this.ctx;
     const T = this.theme;
@@ -307,15 +363,11 @@ export class StarmapEngine {
       const p = this._project(...sys.pos, b);
       if (!p) return;
       const isSel = this.store.state.selected?.kind === 'system' && this.store.state.selected.id === sys.id;
+      const st = STAR_STYLES[sys.id] || STAR_STYLES.stanton;
       const r = 11;
-      const g = ctx.createRadialGradient(p.sx, p.sy, 1, p.sx, p.sy, r * 3.4);
-      g.addColorStop(0, T.light);
-      g.addColorStop(0.3, T.sky);
-      g.addColorStop(1, 'rgba(53,182,236,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(p.sx, p.sy, r * 3.4, 0, Math.PI * 2); ctx.fill();
+      this._drawStar(p.sx, p.sy, r * 3.6, sys.id, isSel);
 
-      ctx.strokeStyle = isSel ? T.light : T.sky;
+      ctx.strokeStyle = isSel ? T.light : st.mid;
       ctx.lineWidth = isSel ? 2 : 1.2;
       ctx.beginPath(); ctx.arc(p.sx, p.sy, r + 6, 0, Math.PI * 2); ctx.stroke();
 
@@ -344,15 +396,10 @@ export class StarmapEngine {
 
     this._drawHoloGrid(b, 60, 10);
 
-    // Central Star
+    // Central Star (authentic per-system ingame color: Stanton gold-white, Pyro red-orange flare, Nyx icy blue-white)
     const sp = this._project(0, 0, 0, b);
     if (sp) {
-      const sg = ctx.createRadialGradient(sp.sx, sp.sy, 2, sp.sx, sp.sy, 40);
-      sg.addColorStop(0, T.light);
-      sg.addColorStop(0.35, T.sky);
-      sg.addColorStop(1, 'rgba(53,182,236,0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.arc(sp.sx, sp.sy, 40, 0, Math.PI * 2); ctx.fill();
+      this._drawStar(sp.sx, sp.sy, 44, sysId, false);
     }
 
     const bodies = (w.bodies || []).filter(x => x.systemId === sysId);
@@ -365,7 +412,7 @@ export class StarmapEngine {
           this._drawCircle3D(b, 0, 0, 0, body.orbitRadiusMkm, T.orbit);
         } else {
           const parent = this.store.getBody(body.parentBodyId);
-          if (parent?._pos) this._drawCircle3D(b, parent._pos[0], 0, parent._pos[2], body.orbitRadiusMkm, 'rgba(155,195,209,0.22)', [3, 4]);
+          if (parent?._pos) this._drawCircle3D(b, parent._pos[0], 0, parent._pos[2], body.orbitRadiusMkm, `rgba(${T.mutedRgb}, 0.22)`, [3, 4]);
         }
       });
     }
@@ -495,9 +542,9 @@ export class StarmapEngine {
     if (c) {
       const pr = R * c.scale;
       const g = ctx.createRadialGradient(c.sx - pr * 0.28, c.sy - pr * 0.28, pr * 0.08, c.sx, c.sy, pr);
-      g.addColorStop(0, 'rgba(53, 182, 236, 0.24)');
-      g.addColorStop(0.65, 'rgba(28, 77, 110, 0.52)');
-      g.addColorStop(1, 'rgba(17, 31, 41, 0.92)');
+      g.addColorStop(0, `rgba(${T.skyRgb}, 0.24)`);
+      g.addColorStop(0.65, `rgba(${T.deepRgb}, 0.52)`);
+      g.addColorStop(1, `rgba(${T.navyRgb}, 0.92)`);
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(c.sx, c.sy, pr, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = T.sky;
@@ -510,7 +557,7 @@ export class StarmapEngine {
       for (let lat = -60; lat <= 60; lat += 30) {
         const rr = R * Math.cos((lat * Math.PI) / 180);
         const yy = R * Math.sin((lat * Math.PI) / 180);
-        this._drawCircle3D(b, 0, yy, 0, rr, lat === 0 ? 'rgba(53,182,236,0.34)' : 'rgba(155,195,209,0.14)');
+        this._drawCircle3D(b, 0, yy, 0, rr, lat === 0 ? `rgba(${T.skyRgb}, 0.34)` : `rgba(${T.mutedRgb}, 0.14)`);
       }
     }
 
@@ -599,8 +646,11 @@ export class StarmapEngine {
     const ctx = this.ctx;
     ctx.save();
     ctx.strokeStyle = this.theme.route;
-    ctx.lineWidth = 2;
-    ctx.setLineDash([7, 5]);
+    ctx.shadowColor = 'rgba(255, 140, 43, 0.72)';
+    ctx.shadowBlur = 9;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([8, 5]);
+    ctx.lineDashOffset = -this.pulse * 8;
     ctx.beginPath(); ctx.moveTo(s1.sx, s1.sy); ctx.lineTo(s2.sx, s2.sy); ctx.stroke();
     ctx.restore();
   }
@@ -614,8 +664,11 @@ export class StarmapEngine {
     const ctx = this.ctx;
     ctx.save();
     ctx.strokeStyle = this.theme.route;
-    ctx.lineWidth = 2.2;
-    ctx.setLineDash([6, 4]);
+    ctx.shadowColor = 'rgba(255, 140, 43, 0.72)';
+    ctx.shadowBlur = 9;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 4]);
+    ctx.lineDashOffset = -this.pulse * 8;
     ctx.beginPath();
     let started = false;
     const steps = 36;
