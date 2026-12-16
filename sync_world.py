@@ -44,6 +44,10 @@ USER_AGENT = "StarmapCitizenWebSync/1.1 (+https://github.com/starmap-citizen)"
 ACTIVE_SYSTEMS = {"stanton", "pyro", "nyx"}
 
 # Aliases to match Wiki/UEX parent names reliably to our canonical body IDs
+
+BASELINE_GEAR_SHOPS: List[Dict[str, Any]] = [{"id": "shop_pharmacy_lorville", "locationId": "loc_lorville", "name": "Maria Pure of Heart (Pharmacy)", "type": "medical"}, {"id": "shop_pharmacy_orison", "locationId": "loc_orison", "name": "Orison General (Pharmacy)", "type": "medical"}, {"id": "shop_pharmacy_a18", "locationId": "loc_area18", "name": "Empire Health Services (Pharmacy)", "type": "medical"}, {"id": "shop_pharmacy_nb", "locationId": "loc_new_babbage", "name": "Brentworth Care Center (Pharmacy)", "type": "medical"}, {"id": "shop_pharmacy_everus", "locationId": "loc_everus", "name": "Everus Harbor Clinic", "type": "medical"}, {"id": "shop_pharmacy_seraphim", "locationId": "loc_seraphim", "name": "Seraphim Medical Clinic", "type": "medical"}, {"id": "shop_pharmacy_tressler", "locationId": "loc_tressler", "name": "Port Tressler Clinic", "type": "medical"}, {"id": "shop_pharmacy_checkmate", "locationId": "loc_checkmate", "name": "Checkmate Medical Bay", "type": "medical"}, {"id": "shop_cargo_everus", "locationId": "loc_everus", "name": "Cargo Center (Everus Harbor)", "type": "cargo"}, {"id": "shop_cargo_seraphim", "locationId": "loc_seraphim", "name": "Cargo Center (Seraphim)", "type": "cargo"}, {"id": "shop_cargo_baijini", "locationId": "loc_baijini", "name": "Cargo Center (Baijini Point)", "type": "cargo"}, {"id": "shop_cargo_tressler", "locationId": "loc_tressler", "name": "Cargo Center (Port Tressler)", "type": "cargo"}, {"id": "shop_cargo_checkmate", "locationId": "loc_checkmate", "name": "Checkmate Cargo Services", "type": "cargo"}, {"id": "shop_kelto_everus", "locationId": "loc_everus", "name": "Kel-To Rx & Convenience (Everus)", "type": "supplies"}, {"id": "shop_kelto_seraphim", "locationId": "loc_seraphim", "name": "Kel-To Convenience (Seraphim)", "type": "supplies"}, {"id": "shop_kelto_nb", "locationId": "loc_new_babbage", "name": "Kel-To / Wally's Bar (New Babbage)", "type": "supplies"}, {"id": "shop_casaba_a18", "locationId": "loc_area18", "name": "Cubby / Plaza Food Court (Area18)", "type": "supplies"}, {"id": "shop_kelto_tressler", "locationId": "loc_tressler", "name": "Kel-To & Food Court (Port Tressler)", "type": "supplies"}, {"id": "shop_kelto_checkmate", "locationId": "loc_checkmate", "name": "Checkmate Cantina & Supplies", "type": "supplies"}, {"id": "shop_levski_supplies", "locationId": "loc_levski", "name": "Grand Barter Market (Levski)", "type": "supplies"}]
+BASELINE_GEAR_ITEMS: List[Dict[str, Any]] = [{"id": "gear_medpen_hemozal", "name": "MedPen (Hemozal)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Heilung & Blutstillung", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 100}, {"shopId": "shop_pharmacy_orison", "price": 100}, {"shopId": "shop_pharmacy_a18", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}, {"shopId": "shop_pharmacy_everus", "price": 100}, {"shopId": "shop_pharmacy_seraphim", "price": 100}, {"shopId": "shop_pharmacy_tressler", "price": 100}, {"shopId": "shop_pharmacy_checkmate", "price": 115}, {"shopId": "shop_kelto_everus", "price": 105}]}, {"id": "gear_medpen_roxaphen", "name": "AdrenaPen (Demexatrine)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Ausdauer & Schock-Schutz", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 100}, {"shopId": "shop_pharmacy_orison", "price": 100}, {"shopId": "shop_pharmacy_a18", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}, {"shopId": "shop_pharmacy_tressler", "price": 100}]}, {"id": "gear_medpen_opio", "name": "OpioPen (Roxaphen)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Schmerzmittel (Verletzungen)", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 100}, {"shopId": "shop_pharmacy_a18", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}, {"shopId": "shop_pharmacy_everus", "price": 100}, {"shopId": "shop_pharmacy_checkmate", "price": 115}]}, {"id": "gear_medpen_cortico", "name": "CorticoPen (Sterogen)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Kopf-/Sicht-Verletzungen", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_orison", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}, {"shopId": "shop_pharmacy_seraphim", "price": 100}]}, {"id": "gear_medpen_detox", "name": "DetoxPen (Resurgera)", "category": "medical", "categoryLabel": "Medizin", "subType": "MedPen", "manufacturer": "CureLife", "stats": {"effect": "Baut BDL / Überdosis ab", "uses": 1}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 100}, {"shopId": "shop_pharmacy_orison", "price": 100}, {"shopId": "shop_pharmacy_a18", "price": 100}, {"shopId": "shop_pharmacy_nb", "price": 100}]}, {"id": "gear_paramed", "name": "ParaMed Medical Device", "category": "medical", "categoryLabel": "Medizin", "subType": "Medical Tool", "manufacturer": "CureLife", "stats": {"effect": "Heilen, Scannen & Medikamente", "rangeM": 10}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 2360}, {"shopId": "shop_pharmacy_orison", "price": 2360}, {"shopId": "shop_pharmacy_a18", "price": 2360}, {"shopId": "shop_pharmacy_nb", "price": 2360}, {"shopId": "shop_pharmacy_everus", "price": 2360}, {"shopId": "shop_pharmacy_seraphim", "price": 2360}, {"shopId": "shop_pharmacy_tressler", "price": 2360}, {"shopId": "shop_pharmacy_checkmate", "price": 2550}]}, {"id": "gear_medgel_refill", "name": "MedGel Refill (ParaMed)", "category": "medical", "categoryLabel": "Medizin", "subType": "Refill", "manufacturer": "CureLife", "stats": {"effect": "Nachfüllkartusche für ParaMed"}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 160}, {"shopId": "shop_pharmacy_orison", "price": 160}, {"shopId": "shop_pharmacy_a18", "price": 160}, {"shopId": "shop_pharmacy_nb", "price": 160}, {"shopId": "shop_pharmacy_everus", "price": 160}, {"shopId": "shop_pharmacy_checkmate", "price": 180}]}, {"id": "gear_pyro_multitool", "name": "Pyro RYT Multi-Tool", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool", "manufacturer": "Greycat Industrial", "stats": {"effect": "Modular (Tractor, Mining, Salvage, Med)"}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 460}, {"shopId": "shop_cargo_seraphim", "price": 460}, {"shopId": "shop_cargo_baijini", "price": 460}, {"shopId": "shop_cargo_tressler", "price": 460}, {"shopId": "shop_cargo_checkmate", "price": 510}, {"shopId": "shop_tammany", "price": 460}, {"shopId": "shop_platbay_hurl1", "price": 460}, {"shopId": "shop_kelto_orison", "price": 460}]}, {"id": "gear_truhold_tractor", "name": "TruHold Tractor Beam Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"rangeM": 15, "maxMassScu": 8}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 440}, {"shopId": "shop_cargo_seraphim", "price": 440}, {"shopId": "shop_cargo_baijini", "price": 440}, {"shopId": "shop_cargo_tressler", "price": 440}, {"shopId": "shop_cargo_checkmate", "price": 490}, {"shopId": "shop_platbay_hurl1", "price": 440}, {"shopId": "shop_tammany", "price": 440}]}, {"id": "gear_maxlift_tractor", "name": "MaxLift Tractor Beam", "category": "tool", "categoryLabel": "Tools", "subType": "Heavy Tractor Beam", "manufacturer": "Greycat Industrial", "stats": {"rangeM": 25, "maxMassScu": 32}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 19500}, {"shopId": "shop_cargo_seraphim", "price": 19500}, {"shopId": "shop_cargo_baijini", "price": 19500}, {"shopId": "shop_cargo_tressler", "price": 19500}, {"shopId": "shop_platbay_hurl1", "price": 19500}, {"shopId": "shop_tammany", "price": 19500}, {"shopId": "shop_kelto_orison", "price": 19500}, {"shopId": "shop_orbituary_armory", "price": 20400}]}, {"id": "gear_orebit_mining", "name": "OreBit Mining Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"effect": "Hand-Mining (Hadanite, Janalite)"}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 465}, {"shopId": "shop_cargo_tressler", "price": 465}, {"shopId": "shop_platbay_hurl1", "price": 465}, {"shopId": "shop_tammany", "price": 465}]}, {"id": "gear_cambio_lite_srt", "name": "Cambio-Lite SRT Salvage Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"effect": "RMC-Reparatur & Hand-Salvage"}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 520}, {"shopId": "shop_cargo_seraphim", "price": 520}, {"shopId": "shop_cargo_tressler", "price": 520}, {"shopId": "shop_cargo_checkmate", "price": 560}, {"shopId": "shop_platbay_hurl1", "price": 520}]}, {"id": "gear_lifeguard_med", "name": "LifeGuard Medical Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"effect": "Heilstrahl für Pyro Multi-Tool"}, "soldAt": [{"shopId": "shop_pharmacy_lorville", "price": 490}, {"shopId": "shop_pharmacy_orison", "price": 490}, {"shopId": "shop_pharmacy_nb", "price": 490}, {"shopId": "shop_pharmacy_everus", "price": 490}]}, {"id": "gear_oxytorch", "name": "OxyTorch Cutter Attachment", "category": "tool", "categoryLabel": "Tools", "subType": "Multi-Tool Attachment", "manufacturer": "Greycat Industrial", "stats": {"effect": "Schneidbrenner für Türen/Wracks"}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 430}, {"shopId": "shop_cargo_baijini", "price": 430}, {"shopId": "shop_tammany", "price": 430}]}, {"id": "gear_storall_1scu", "name": "Stor*All Box (1 SCU)", "category": "storage", "categoryLabel": "Behälter", "subType": "Personal Storage Crate", "manufacturer": "Stor*All", "stats": {"capacityScu": 1}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 3250}, {"shopId": "shop_cargo_seraphim", "price": 3250}, {"shopId": "shop_cargo_baijini", "price": 3250}, {"shopId": "shop_cargo_tressler", "price": 3250}, {"shopId": "shop_cargo_checkmate", "price": 3600}, {"shopId": "shop_levski_supplies", "price": 3400}]}, {"id": "gear_storall_2scu", "name": "Stor*All Box (2 SCU)", "category": "storage", "categoryLabel": "Behälter", "subType": "Personal Storage Crate", "manufacturer": "Stor*All", "stats": {"capacityScu": 2}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 5750}, {"shopId": "shop_cargo_seraphim", "price": 5750}, {"shopId": "shop_cargo_baijini", "price": 5750}, {"shopId": "shop_cargo_tressler", "price": 5750}, {"shopId": "shop_cargo_checkmate", "price": 6200}]}, {"id": "gear_storall_4scu", "name": "Stor*All Box (4 SCU)", "category": "storage", "categoryLabel": "Behälter", "subType": "Personal Storage Crate", "manufacturer": "Stor*All", "stats": {"capacityScu": 4}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 10900}, {"shopId": "shop_cargo_seraphim", "price": 10900}, {"shopId": "shop_cargo_baijini", "price": 10900}, {"shopId": "shop_cargo_tressler", "price": 10900}, {"shopId": "shop_cargo_checkmate", "price": 11800}]}, {"id": "gear_storall_8scu", "name": "Stor*All Box (8 SCU)", "category": "storage", "categoryLabel": "Behälter", "subType": "Personal Storage Crate", "manufacturer": "Stor*All", "stats": {"capacityScu": 8}, "soldAt": [{"shopId": "shop_cargo_everus", "price": 21500}, {"shopId": "shop_cargo_seraphim", "price": 21500}, {"shopId": "shop_cargo_baijini", "price": 21500}, {"shopId": "shop_cargo_tressler", "price": 21500}]}, {"id": "gear_cruz_lux", "name": "Cruz Lux", "category": "drink", "categoryLabel": "Getränke", "subType": "Sports Drink (Hydration + Food)", "manufacturer": "Cruz", "stats": {"hydration": "+100%", "nutrition": "+100%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 5}, {"shopId": "shop_kelto_seraphim", "price": 5}, {"shopId": "shop_kelto_nb", "price": 5}, {"shopId": "shop_kelto_tressler", "price": 5}, {"shopId": "shop_casaba_a18", "price": 5}, {"shopId": "shop_kelto_checkmate", "price": 7}, {"shopId": "shop_levski_supplies", "price": 6}]}, {"id": "gear_cruz_dark", "name": "Cruz Dark", "category": "drink", "categoryLabel": "Getränke", "subType": "Sports Drink (Hydration + Food)", "manufacturer": "Cruz", "stats": {"hydration": "+100%", "nutrition": "+100%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 5}, {"shopId": "shop_kelto_seraphim", "price": 5}, {"shopId": "shop_kelto_tressler", "price": 5}, {"shopId": "shop_kelto_checkmate", "price": 7}]}, {"id": "gear_cruz_pulse", "name": "Cruz Pulse", "category": "drink", "categoryLabel": "Getränke", "subType": "Sports Drink (Hydration + Food)", "manufacturer": "Cruz", "stats": {"hydration": "+100%", "nutrition": "+100%"}, "soldAt": [{"shopId": "shop_kelto_nb", "price": 5}, {"shopId": "shop_kelto_seraphim", "price": 5}, {"shopId": "shop_casaba_a18", "price": 5}]}, {"id": "gear_vestal_water", "name": "Vestal Water", "category": "drink", "categoryLabel": "Getränke", "subType": "Water", "manufacturer": "Vestal", "stats": {"hydration": "+50%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 3}, {"shopId": "shop_kelto_seraphim", "price": 3}, {"shopId": "shop_kelto_nb", "price": 3}, {"shopId": "shop_kelto_tressler", "price": 3}, {"shopId": "shop_casaba_a18", "price": 3}, {"shopId": "shop_kelto_checkmate", "price": 4}, {"shopId": "shop_levski_supplies", "price": 4}]}, {"id": "gear_fizz_cola", "name": "FizzZ Soda (Original)", "category": "drink", "categoryLabel": "Getränke", "subType": "Soft Drink", "manufacturer": "FizzZ", "stats": {"hydration": "+35%"}, "soldAt": [{"shopId": "shop_casaba_a18", "price": 4}, {"shopId": "shop_kelto_everus", "price": 4}, {"shopId": "shop_kelto_tressler", "price": 4}]}, {"id": "gear_pips_sparkling", "name": "Pips Sparkling", "category": "drink", "categoryLabel": "Getränke", "subType": "Sparkling Drink", "manufacturer": "Pips", "stats": {"hydration": "+40%"}, "soldAt": [{"shopId": "shop_kelto_nb", "price": 5}, {"shopId": "shop_kelto_seraphim", "price": 5}, {"shopId": "shop_casaba_a18", "price": 5}]}, {"id": "gear_double_dog", "name": "Double Dog", "category": "food", "categoryLabel": "Essen", "subType": "Hot Dog", "manufacturer": "Hot Dog Stand", "stats": {"nutrition": "+45%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 8}, {"shopId": "shop_kelto_seraphim", "price": 8}, {"shopId": "shop_kelto_tressler", "price": 8}, {"shopId": "shop_casaba_a18", "price": 8}, {"shopId": "shop_kelto_checkmate", "price": 10}]}, {"id": "gear_torpedo_burrito", "name": "Torpedo Burrito", "category": "food", "categoryLabel": "Essen", "subType": "Burrito", "manufacturer": "Torpedo Burrito", "stats": {"nutrition": "+60%"}, "soldAt": [{"shopId": "shop_casaba_a18", "price": 9}, {"shopId": "shop_kelto_everus", "price": 9}, {"shopId": "shop_kelto_nb", "price": 9}, {"shopId": "shop_kelto_tressler", "price": 9}]}, {"id": "gear_mre_ration", "name": "MRE Military Ration Pack", "category": "food", "categoryLabel": "Essen", "subType": "Ration", "manufacturer": "UEE Supply", "stats": {"nutrition": "+80%", "hydration": "+25%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 15}, {"shopId": "shop_kelto_tressler", "price": 15}, {"shopId": "shop_kelto_checkmate", "price": 18}, {"shopId": "shop_levski_supplies", "price": 16}]}, {"id": "gear_whammers_burger", "name": "Whammers Classic Burger", "category": "food", "categoryLabel": "Essen", "subType": "Burger", "manufacturer": "Whammers", "stats": {"nutrition": "+65%"}, "soldAt": [{"shopId": "shop_kelto_nb", "price": 12}, {"shopId": "shop_kelto_seraphim", "price": 12}, {"shopId": "shop_kelto_tressler", "price": 12}]}, {"id": "gear_nutrition_bar", "name": "Protein Nutrition Bar", "category": "food", "categoryLabel": "Essen", "subType": "Snack / Bar", "manufacturer": "Kel-To", "stats": {"nutrition": "+30%"}, "soldAt": [{"shopId": "shop_kelto_everus", "price": 4}, {"shopId": "shop_kelto_seraphim", "price": 4}, {"shopId": "shop_kelto_nb", "price": 4}, {"shopId": "shop_kelto_tressler", "price": 4}, {"shopId": "shop_casaba_a18", "price": 4}, {"shopId": "shop_kelto_checkmate", "price": 5}]}]
+
 BODY_ALIASES = {
     "hurston": "hurston",
     "aberdeen": "aberdeen",
@@ -622,6 +626,7 @@ class WorldBuilder:
         self.world.setdefault("commodities", [])
         self.world.setdefault("miningOres", [])
         self.world.setdefault("blueprints", [])
+        self.world.setdefault("gear", [])
 
         # Fast lookup maps by canonical ID and normalized name
         self.body_by_id = {b["id"]: b for b in self.world["bodies"]}
@@ -643,6 +648,26 @@ class WorldBuilder:
         self.cmd_by_norm = {self._norm(c["name"]): c for c in self.world["commodities"]}
         self.ore_by_norm = {self._norm(o["name"]): o for o in self.world["miningOres"]}
         self.bp_by_norm = {self._norm(bp["name"]): bp for bp in self.world["blueprints"]}
+        self.gear_by_norm = {self._norm(g["name"]): g for g in self.world["gear"]}
+        if not self.world["gear"]:
+            self._seed_baseline_gear()
+
+    def _seed_baseline_gear(self) -> None:
+        """Befüllt fehlende Basis-Gegenstände (MedPens, Tools, Crates, Essen, Getränke) bei Upgrade alter world.json."""
+        for sh in BASELINE_GEAR_SHOPS:
+            if sh["id"] not in self.shop_by_id and sh["locationId"] in self.loc_by_id:
+                entry = dict(sh)
+                self.world["shops"].append(entry)
+                self.shop_by_id[entry["id"]] = entry
+                self.shop_by_key[(entry["locationId"], self._norm(entry["name"]))] = entry["id"]
+        for item in BASELINE_GEAR_ITEMS:
+            norm = self._norm(item["name"])
+            if norm in self.gear_by_norm:
+                continue
+            cloned = json.loads(json.dumps(item))
+            cloned["soldAt"] = [o for o in cloned.get("soldAt", []) if o["shopId"] in self.shop_by_id]
+            self.world["gear"].append(cloned)
+            self.gear_by_norm[norm] = cloned
 
     @staticmethod
     def _norm(text: str) -> str:
@@ -949,8 +974,80 @@ class WorldBuilder:
         return count
 
     # --- Ingest Wiki Items (Components + Ship Weapons + FPS Weapons) ---
+    @staticmethod
+    def _classify_gear(name: str, itype: str = "", sub: str = "", classification: str = "", uex_cat: str = "") -> Optional[Tuple[str, str, str]]:
+        """Ordnet kaufbare Gegenstände in medical / tool / food / drink / storage ein.
+        Liefert (category, categoryLabel, subType) oder None."""
+        low_name = (name or "").lower()
+        if not low_name or "placeholder" in low_name or "uninitialized" in low_name or "unintitialized" in low_name:
+            return None
+        combined = f"{itype} {sub} {classification} {uex_cat} {low_name}".lower()
+
+        # 1) Medical (MedPens, ParaMed, MedGel, OxyPen)
+        if (
+            any(k in itype for k in ("medical", "medpen", "fps_consumable"))
+            or any(k in combined for k in (
+                "medpen", "hemozal", "roxaphen", "demexatrine", "cortico", "sterogen",
+                "detoxpen", "resurgera", "opiop", "adrenapen", "paramed", "medgel",
+                "medgun", "oxyp", "medical device", "medical attachment", "lifeguard"
+            ))
+            or ("medical" in uex_cat.lower() and "armor" not in combined and "helmet" not in combined)
+        ):
+            sub_t = "MedPen" if "pen" in low_name else ("Medical Tool" if any(k in low_name for k in ("paramed", "medgun", "lifeguard")) else "Medical")
+            return ("medical", "Medizin", sub_t)
+
+        # 2) Storage Crates (Personal Storage Boxes / Stor*All SCU Crates)
+        if (
+            any(k in combined for k in ("stor*all", "stor-all", "storall", "storage crate", "cargo box", "cargo container", "scu box", "scu crate"))
+            or (any(k in itype for k in ("container", "cargo")) and any(k in low_name for k in ("scu", "crate", "box", "stor")))
+            or ("container" in uex_cat.lower() and any(k in low_name for k in ("scu", "crate", "box", "stor")))
+        ):
+            return ("storage", "Behälter", "Personal Storage Crate")
+
+        # 3) Tools & Utility Attachments (Multi-Tool, Tractor Beams, Salvage/Mining/Cutter Tools)
+        if (
+            any(k in combined for k in (
+                "multi-tool", "multitool", "pyro ryt", "truhold", "maxlift", "tractor beam",
+                "orebit", "cambio", "oxytorch", "cutter attachment", "mining attachment",
+                "salvage attachment", "quikflare", "flare"
+            ))
+            or (any(k in itype for k in ("gadget", "tool", "utility")) and "ship" not in combined and "armor" not in combined)
+            or (any(k in uex_cat.lower() for k in ("tool", "gadget", "utility")) and "ship" not in combined)
+        ):
+            sub_t = "Tractor Beam" if "tractor" in low_name else ("Multi-Tool" if "multi" in low_name else "Tool")
+            return ("tool", "Tools", sub_t)
+
+        # 4) Drinks (Water, Cruz, Fizz, Pips, Energy Drinks, Coffee, Soda, Beer, Wine)
+        if (
+            any(k in itype for k in ("drink", "bottle", "beverage"))
+            or any(k in uex_cat.lower() for k in ("drink", "beverage"))
+            or any(k in low_name for k in (
+                "cruz ", "vestal", "water", "fizz", "pips", "soda", "cola", "juice",
+                "coffee", "tea", "latte", "espresso", "smoothee", "smoothie", "beer",
+                "ale", "lager", "wine", "whiskey", "vodka", "energy drink", "hydration",
+                "cocktail", "sparkling", "kombucha", "vesta"
+            ))
+        ):
+            return ("drink", "Getränke", "Drink")
+
+        # 5) Food (Burritos, Hot Dogs, Burgers, MRE, Bars, Noodles, Rice, Fruit, Snacks)
+        if (
+            "food" in itype
+            or "food" in uex_cat.lower()
+            or any(k in low_name for k in (
+                "burrito", "hot dog", "hotdog", "double dog", "burger", "whammer", "sandwich",
+                "mre", "ration", "nutrition bar", "protein bar", "granola", "noodle", "ramen",
+                "rice", "taco", "pizza", "soup", "steak", "wrap", "salad", "pasta", "snack",
+                "bar (", "cookie", "muffin", "donut", "jerky", "pitambu", "medmon", "reventa",
+                "prota", "lunes", "fruit", "apple", "pear", "berry", "cake", "pie"
+            ))
+        ):
+            return ("food", "Essen", "Food")
+
+        return None
+
     def ingest_wiki_items(self, rows: List[Dict[str, Any]]) -> Dict[str, int]:
-        stats = {"components": 0, "shipWeapons": 0, "fpsWeapons": 0}
+        stats = {"components": 0, "shipWeapons": 0, "fpsWeapons": 0, "gear": 0}
         for r in rows:
             if not isinstance(r, dict):
                 continue
@@ -1062,7 +1159,9 @@ class WorldBuilder:
                         self.world["fpsWeapons"].append(entry)
                         self.fps_by_norm[norm] = entry
                         stats["fpsWeapons"] += 1
-                    continue
+                    # Utility tools & medical devices (Multi-Tool, Tractor Beam, ParaMed) should ALSO appear in Gear & Items
+                    if not self._classify_gear(name, itype, sub, classification):
+                        continue
 
                 # 3) SHIP COMPONENTS (QD, Shield, PowerPlant, Cooler, Mining/Salvage)
                 comp_cat = None
@@ -1124,6 +1223,54 @@ class WorldBuilder:
                         self.world["components"].append(entry)
                         self.comp_by_norm[norm] = entry
                         stats["components"] += 1
+                    continue
+
+                # 4) BUYABLE GEAR, MEDICAL, TOOLS, FOOD, DRINKS & STORAGE CRATES
+                gear_cls = self._classify_gear(name, itype, sub, classification)
+                if gear_cls:
+                    g_cat, g_lbl, g_sub = gear_cls
+                    shop_type = "medical" if g_cat == "medical" else ("cargo" if g_cat == "storage" else "supplies")
+                    offers = self._extract_wiki_shops(r, shop_type)
+                    # Keep valid classified gear items (even if Wiki omitted shop links, UEX sync attaches live prices next)
+                    if any(bad in combined for bad in ("playerdeco", "furniture", "chair", "table", "lamp", "plush", "poster", "trophy", "bobblehead", "flare_test")):
+                        continue
+                    g_stats: Dict[str, Any] = {}
+                    food_obj = r.get("food") or r.get("consumable") or {}
+                    if isinstance(food_obj, dict):
+                        nutr = safe_float(food_obj.get("nutritional_density_rating") or food_obj.get("nutrition"))
+                        hydr = safe_float(food_obj.get("hydration_efficacy_index") or food_obj.get("hydration"))
+                        if nutr and nutr > 0:
+                            g_stats["nutrition"] = f"+{int(round(nutr))}%" if nutr <= 100 else str(int(round(nutr)))
+                        if hydr and hydr > 0:
+                            g_stats["hydration"] = f"+{int(round(hydr))}%" if hydr <= 100 else str(int(round(hydr)))
+                    scu_match = re.search(r"\b(\d+(?:\.\d+)?)\s*scu\b", name, re.I)
+                    if g_cat == "storage" and scu_match:
+                        g_stats["capacityScu"] = safe_float(scu_match.group(1), 1)
+
+                    if norm in self.gear_by_norm:
+                        target = self.gear_by_norm[norm]
+                        target["stats"] = _merge_stats(target.get("stats"), g_stats)
+                        for sid, price in offers:
+                            self._upsert_offer(target["soldAt"], sid, price)
+                    else:
+                        entry = {
+                            "id": slugify(name, prefix="gear_"),
+                            "name": name,
+                            "category": g_cat,
+                            "categoryLabel": g_lbl,
+                            "subType": g_sub,
+                            "manufacturer": mfr_name,
+                            "stats": g_stats,
+                            "soldAt": [],
+                        }
+                        img = extract_api_image(r)
+                        if img:
+                            entry["image"] = img
+                        for sid, price in offers:
+                            self._upsert_offer(entry["soldAt"], sid, price)
+                        self.world["gear"].append(entry)
+                        self.gear_by_norm[norm] = entry
+                        stats["gear"] += 1
             except Exception as exc:
                 print(f"    [Warnung Item übersprungen] {r.get('name')}: {exc}")
 
@@ -1426,8 +1573,17 @@ class WorldBuilder:
                 if sells:
                     cmd["avgSell"] = int(round(sum(sells) / len(sells)))
 
-        # 3. Item & Weapon Terminal Prices
-        print("  [*] UEX Corp: Lade Komponenten- & Waffenpreise (/items_prices_all) …")
+        # 3. Item, Weapon & Supplies/Gear Terminal Prices
+        uex_cat_map: Dict[int, str] = {}
+        cat_resp = http_get_json(f"{UEX_BASE}/categories", headers=headers)
+        if isinstance(cat_resp, dict) and isinstance(cat_resp.get("data"), list):
+            for c_row in cat_resp["data"]:
+                cid = c_row.get("id")
+                cname = f"{c_row.get('section') or ''} {c_row.get('name') or ''}".strip()
+                if cid and cname:
+                    uex_cat_map[int(cid)] = cname
+
+        print("  [*] UEX Corp: Lade Komponenten-, Waffen- & Ausrüstungspreise (/items_prices_all) …")
         ip_resp = http_get_json(f"{UEX_BASE}/items_prices_all", headers=headers)
         if isinstance(ip_resp, dict) and isinstance(ip_resp.get("data"), list):
             for row in ip_resp["data"]:
@@ -1450,6 +1606,39 @@ class WorldBuilder:
                     sid = self.ensure_shop(tinfo["name"], tinfo["locId"], "fps_weapons")
                     self._upsert_offer(self.fps_by_norm[norm]["soldAt"], sid, price)
                     summary["itemPrices"] += 1
+                else:
+                    # Also ingest / update buyable Gear (Food, Drinks, Medical, Tools, Storage Crates)
+                    uex_cat_str = uex_cat_map.get(safe_int(row.get("id_category"), 0), "")
+                    if norm in self.gear_by_norm:
+                        g_entry = self.gear_by_norm[norm]
+                        stype = "medical" if g_entry.get("category") == "medical" else ("cargo" if g_entry.get("category") == "storage" else "supplies")
+                        sid = self.ensure_shop(tinfo["name"], tinfo["locId"], stype)
+                        self._upsert_offer(g_entry["soldAt"], sid, price)
+                        summary["itemPrices"] += 1
+                    else:
+                        g_cls = self._classify_gear(iname, uex_cat=uex_cat_str)
+                        if g_cls:
+                            g_cat, g_lbl, g_sub = g_cls
+                            stype = "medical" if g_cat == "medical" else ("cargo" if g_cat == "storage" else "supplies")
+                            sid = self.ensure_shop(tinfo["name"], tinfo["locId"], stype)
+                            g_stats: Dict[str, Any] = {}
+                            scu_m = re.search(r"\b(\d+(?:\.\d+)?)\s*scu\b", iname, re.I)
+                            if g_cat == "storage" and scu_m:
+                                g_stats["capacityScu"] = safe_float(scu_m.group(1), 1)
+                            g_entry = {
+                                "id": slugify(iname, prefix="gear_"),
+                                "name": iname,
+                                "category": g_cat,
+                                "categoryLabel": g_lbl,
+                                "subType": g_sub,
+                                "manufacturer": str(row.get("company_name") or ""),
+                                "stats": g_stats,
+                                "soldAt": [],
+                            }
+                            self._upsert_offer(g_entry["soldAt"], sid, price)
+                            self.world["gear"].append(g_entry)
+                            self.gear_by_norm[norm] = g_entry
+                            summary["itemPrices"] += 1
 
         # 4. Ship Purchase Prices
         print("  [*] UEX Corp: Lade Schiffspreise (/vehicles_purchases_prices_all) …")
@@ -1485,6 +1674,7 @@ class WorldBuilder:
         targets.extend(self.world.get("commodities", []))
         targets.extend(self.world.get("miningOres", []))
         targets.extend(self.world.get("blueprints", []))
+        targets.extend([x for x in self.world.get("gear", []) if x.get("soldAt")])
         targets.extend([
             l for l in self.world.get("locations", [])
             if l.get("category") in ("city", "station", "lagrange", "prison")
@@ -1563,8 +1753,16 @@ def main() -> int:
             ("Schiffswaffen (Guns)", {"filter[type]": "WeaponGun", "include": "shops"}),
             ("Raketen (Missiles)", {"filter[type]": "Missile", "include": "shops"}),
             ("FPS-Waffen (Personal)", {"filter[type]": "WeaponPersonal", "include": "shops"}),
+            ("Essen (Food)", {"filter[type]": "Food", "include": "shops"}),
+            ("Getränke (Drink)", {"filter[type]": "Drink", "include": "shops"}),
+            ("Getränke (Bottle)", {"filter[type]": "Bottle", "include": "shops"}),
+            ("Medizin & Verbrauch (Medical)", {"filter[type]": "FPS_Consumable", "include": "shops"}),
+            ("Tools & Gadgets", {"filter[type]": "Gadget", "include": "shops"}),
+            ("Behälter / Crates (Container)", {"filter[type]": "Container", "include": "shops"}),
+            ("Fracht-Behälter (Cargo)", {"filter[type]": "Cargo", "include": "shops"}),
+            ("Tool-Aufsätze (Attachments)", {"filter[type]": "WeaponAttachment", "include": "shops"}),
         ]
-        tot_items = {"components": 0, "shipWeapons": 0, "fpsWeapons": 0}
+        tot_items = {"components": 0, "shipWeapons": 0, "fpsWeapons": 0, "gear": 0}
         for lbl, params in item_queries:
             rows = paginate_wiki("/items", params, max_pages=args.max_pages, label=lbl)
             st = builder.ingest_wiki_items(rows)
@@ -1572,7 +1770,8 @@ def main() -> int:
                 tot_items[k] += st[k]
         print(
             f"    -> Neu: +{tot_items['components']} Komponenten, "
-            f"+{tot_items['shipWeapons']} Schiffswaffen, +{tot_items['fpsWeapons']} FPS-Waffen"
+            f"+{tot_items['shipWeapons']} Schiffswaffen, +{tot_items['fpsWeapons']} FPS-Waffen, "
+            f"+{tot_items['gear']} Gegenstände/Bedarf"
         )
 
         bp_rows = paginate_wiki("/blueprints", {"limit": 100}, max_pages=args.max_pages, label="Blueprints")
@@ -1602,7 +1801,7 @@ def main() -> int:
         builder.world["meta"]["gameVersion"] = "4.x LIVE"
 
     # Update metadata & write atomically
-    builder.world["meta"]["schemaVersion"] = "1.4.0"
+    builder.world["meta"]["schemaVersion"] = "1.5.0"
     builder.world["meta"]["generatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     out_dir = os.path.dirname(args.out)
@@ -1620,7 +1819,7 @@ def main() -> int:
         f"Bestand: {len(w['bodies'])} Planeten/Monde | {len(w['locations'])} Orte/POIs | "
         f"{len(w['shops'])} Shops | {len(w['ships'])} Schiffe | {len(w['components'])} Komponenten | "
         f"{len(w['shipWeapons'])} Schiffswaffen | {len(w['fpsWeapons'])} FPS-Waffen | "
-        f"{len(w['blueprints'])} Blueprints | {len(w['commodities'])} Waren | Patch: {w['meta'].get('gameVersion')}"
+        f"{len(w['gear'])} Gegenstände | {len(w['blueprints'])} Blueprints | {len(w['commodities'])} Waren | Patch: {w['meta'].get('gameVersion')}"
     )
     return 0
 
