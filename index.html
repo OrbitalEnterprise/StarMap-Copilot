@@ -59,7 +59,6 @@
       <button class="btn-hud active" data-action="view" data-view="stanton">Stanton</button>
       <button class="btn-hud" data-action="view" data-view="pyro">Pyro</button>
       <button class="btn-hud" data-action="view" data-view="nyx">Nyx</button>
-      <button class="btn-hud accent" data-action="tab" data-tab="tabData" data-i18n="navSyncData">Sync &amp; Daten</button>
     </nav>
   </header>
 
@@ -236,7 +235,6 @@
     <div class="tabs">
       <button class="tab-btn active" data-action="tab" data-tab="tabInspector" data-i18n="tabInspector">Inspektor</button>
       <button class="tab-btn" data-action="tab" data-tab="tabRoute" data-i18n="tabRoute">Route &amp; Handel</button>
-      <button class="tab-btn" data-action="tab" data-tab="tabData" data-i18n="tabData">Daten &amp; Sync</button>
     </div>
 
     <div class="panel-body">
@@ -253,7 +251,8 @@
           <label class="field-label" for="routeEnd" data-i18n="lblRouteEnd">Zielpunkt (B)</label>
           <select id="routeEnd" style="margin-bottom:8px;"></select>
 
-          <label class="field-label" for="routeShip" data-i18n="lblRouteShip">Schiff (Fracht &amp; QD-Größe)</label>
+          <label class="field-label" for="routeShipSearch" data-i18n="lblRouteShip">Schiff (Fracht &amp; QD-Größe)</label>
+          <input type="search" id="routeShipSearch" class="ship-search-input" data-i18n-placeholder="phShipSearch" placeholder="Schiff suchen (z. B. Cutlass, C2, Zeus…)">
           <select id="routeShip" style="margin-bottom:8px;"></select>
 
           <label class="field-label" for="routeCommodity" data-i18n="lblRouteCommodity">Ware für Routen-Check (optional)</label>
@@ -263,56 +262,33 @@
             <button class="btn-secondary" style="flex:1;" data-action="swap-route" data-i18n="btnSwapRoute">⇅ Start / Ziel tauschen</button>
           </div>
         </div>
-        <div id="routeOutput"></div>
-      </div>
-
-      <div id="tabData" class="tab-pane">
-        <div class="section">
-          <div class="section-title"><span data-i18n="secAudioTitle">Hintergrundmusik (Eigener Track)</span></div>
-          <div class="callout-box" data-i18n="audioCallout" data-i18n-html="true">
-            Lege deine eigene Musikdatei im Repository unter <code>assets/audio/ambient.mp3</code> (oder <code>.ogg</code>) ab – sie wird automatisch erkannt. Zum Sofort-Test kannst du hier lokal eine Datei auswählen:
-          </div>
-          <div class="action-row" style="margin-top:0;">
-            <button class="btn-secondary" style="flex:1;" data-action="pick-local-audio" data-i18n="btnPickLocalAudio">♫ Lokale Audio-Datei testen (.mp3 / .ogg / .wav)</button>
-          </div>
-          <input type="file" id="audioFileInput" accept="audio/mpeg,audio/ogg,audio/wav,audio/*" class="hidden">
-        </div>
 
         <div class="section">
-          <div class="section-title"><span data-i18n="secPythonSync">Python Voll-Sync (SC-Wiki + UEX)</span></div>
-          <div class="callout-box">
-            <span data-i18n="pythonSyncCallout" data-i18n-html="true">Befüllt <code>data/world.json</code> automatisch mit allen POIs, Schiffen, Komponenten, <strong>Waffen &amp; Blueprints</strong> sowie UEX-Live-Preisen – direkt über Python ohne Zusatzpakete:</span><br>
-            <code class="text-sky mono" style="display:block; margin-top:6px;">python sync_world.py</code>
+          <div class="section-title">
+            <span data-i18n="secTradeCalc">Waren- &amp; SCU-Rechner</span>
+            <button class="btn-mini" data-action="reset-trade-calc" data-i18n="btnReset">Reset</button>
           </div>
-          <div class="action-row" style="margin-top:0;">
-            <button class="btn-primary" data-action="copy-sync-cmd" data-i18n="btnCopySyncCmd">📋 Sync-Befehl kopieren</button>
-          </div>
-        </div>
-
-        <div class="section">
-          <div class="section-title"><span data-i18n="secWorldDb">Zentrale Datenbasis (world.json)</span></div>
-          <div id="dataSourceCallout" class="callout-box" data-i18n="loadingDb">Lade Datenbasis …</div>
-          <div id="jsonDropzone" class="dropzone">
-            <div class="text-sky" style="font-size:18px; margin-bottom:4px;">⬆</div>
-            <div style="font-weight:700;" data-i18n="dropzoneTitle">world.json laden oder hier ablegen</div>
-            <div class="text-muted" style="font-size:11px; margin-top:3px;" data-i18n="dropzoneSub">
-              Wird automatisch im Browser-Cache (IndexedDB) gespeichert
+          <div class="calc-grid">
+            <div class="calc-field span-2">
+              <label class="field-label" for="calcScu" data-i18n="lblCalcScu">Eingekaufte SCU-Menge</label>
+              <div class="scu-input-row">
+                <input type="number" id="calcScu" min="0" step="1" data-i18n-placeholder="phCalcScu" placeholder="z. B. 46 (leer = Schiff-Max)">
+                <button type="button" class="btn-secondary" data-action="calc-max-ship" data-i18n="btnCalcMaxShip">Max Schiff</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label class="field-label" for="calcMaxBuy" data-i18n="lblCalcMaxBuy">Max. Einkauf / SCU</label>
+              <input type="number" id="calcMaxBuy" min="0" step="10" data-i18n-placeholder="phCalcMaxBuy" placeholder="aUEC / SCU">
+            </div>
+            <div class="calc-field">
+              <label class="field-label" for="calcTargetProfit" data-i18n="lblCalcTargetProfit">Gewünschter Gewinn</label>
+              <input type="number" id="calcTargetProfit" min="0" step="1000" data-i18n-placeholder="phCalcTargetProfit" placeholder="aUEC gesamt">
             </div>
           </div>
-          <input type="file" id="jsonFileInput" accept=".json" class="hidden">
+          <div id="tradeCalcOutput"></div>
         </div>
 
-        <div class="section">
-          <div class="section-title"><span data-i18n="secInventoryCounts">Datenbestand</span></div>
-          <div id="schemaStats" class="kv-grid"></div>
-          <div class="action-row" style="margin-bottom:6px;">
-            <button class="btn-secondary" style="flex:1;" data-action="export-json">⬇ world.json</button>
-            <button class="btn-secondary" style="flex:1;" data-action="export-custom-images">⬇ custom-images.json</button>
-          </div>
-          <div class="action-row" style="margin-top:0; margin-bottom:0;">
-            <button class="btn-secondary" style="flex:1;" data-action="clear-cache" data-i18n="btnClearCache">Browser-Cache leeren</button>
-          </div>
-        </div>
+        <div id="routeOutput"></div>
       </div>
     </div>
   </aside>
