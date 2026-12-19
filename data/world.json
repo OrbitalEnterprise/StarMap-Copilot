@@ -2,7 +2,7 @@
   "meta": {
     "schemaVersion": "1.5.0",
     "gameVersion": "4.10.3 LIVE",
-    "generatedAt": "2026-12-18T00:26:58Z",
+    "generatedAt": "2026-12-19T00:26:16Z",
     "sources": [
       "https://api.star-citizen.wiki/api/v3",
       "https://api.uexcorp.space/2.0"
@@ -35592,7 +35592,7 @@
       "category": "Metals",
       "illegal": false,
       "avgBuy": 25555,
-      "avgSell": 26249,
+      "avgSell": 26305,
       "markets": [
         {
           "locationId": "loc_shubin_scd1",
@@ -35717,7 +35717,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 27000
+          "sell": 28000
         },
         {
           "locationId": "loc_pyro_pyro_gateway",
@@ -35748,7 +35748,7 @@
       "category": "Minerals",
       "illegal": false,
       "avgBuy": 6623,
-      "avgSell": 19708,
+      "avgSell": 19542,
       "markets": [
         {
           "locationId": "loc_hdms_edmond",
@@ -35853,12 +35853,12 @@
         {
           "locationId": "loc_stanton_hur_l4",
           "buy": null,
-          "sell": 22000
+          "sell": 19000
         },
         {
           "locationId": "loc_stanton_hur_l5",
           "buy": null,
-          "sell": 22000
+          "sell": 21000
         },
         {
           "locationId": "loc_orbituary",
@@ -35925,7 +35925,7 @@
       "category": "Minerals",
       "illegal": false,
       "avgBuy": 57283,
-      "avgSell": 129041,
+      "avgSell": 129950,
       "markets": [
         {
           "locationId": "loc_bloom_outpost",
@@ -35945,7 +35945,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 140000
+          "sell": 160000
         },
         {
           "locationId": "loc_pyro_jackson_s_swap",
@@ -36055,7 +36055,7 @@
       "category": "Minerals",
       "illegal": false,
       "avgBuy": 7388,
-      "avgSell": 8304,
+      "avgSell": 8209,
       "markets": [
         {
           "locationId": "loc_arccorp_045",
@@ -36065,7 +36065,7 @@
         {
           "locationId": "loc_lorville",
           "buy": null,
-          "sell": 9000
+          "sell": 8500
         },
         {
           "locationId": "loc_area18",
@@ -36155,7 +36155,7 @@
         {
           "locationId": "loc_stanton_hur_l2",
           "buy": null,
-          "sell": 10000
+          "sell": 8500
         },
         {
           "locationId": "loc_orison",
@@ -36201,7 +36201,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 3039,
-      "avgSell": 3547,
+      "avgSell": 3574,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -36311,7 +36311,7 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 3700
+          "sell": 3500
         },
         {
           "locationId": "loc_seraphim",
@@ -36326,7 +36326,7 @@
         {
           "locationId": "loc_everus",
           "buy": null,
-          "sell": 3500
+          "sell": 4200
         },
         {
           "locationId": "loc_tressler",
@@ -36543,7 +36543,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 8422,
-      "avgSell": 9356,
+      "avgSell": 9367,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -36648,7 +36648,7 @@
         {
           "locationId": "loc_stanton_hur_l4",
           "buy": null,
-          "sell": 9700
+          "sell": 10000
         },
         {
           "locationId": "loc_orison",
@@ -36719,7 +36719,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 2742,
-      "avgSell": 3547,
+      "avgSell": 3542,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -36814,7 +36814,7 @@
         {
           "locationId": "loc_everus",
           "buy": null,
-          "sell": 4100
+          "sell": 4000
         },
         {
           "locationId": "loc_stanton_shubin_mining_facility_sal_5",
@@ -36865,7 +36865,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 6018,
-      "avgSell": 7318,
+      "avgSell": 7271,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -36910,7 +36910,7 @@
         {
           "locationId": "loc_hurl1",
           "buy": null,
-          "sell": 9200
+          "sell": 8400
         },
         {
           "locationId": "loc_stanton_arc_l5",
@@ -36981,7 +36981,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 3279,
-      "avgSell": 4187,
+      "avgSell": 4183,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -37061,7 +37061,7 @@
         {
           "locationId": "loc_pyro_nyx_gateway",
           "buy": null,
-          "sell": 4600
+          "sell": 4900
         },
         {
           "locationId": "loc_stanton_terra_gateway",
@@ -37076,7 +37076,7 @@
         {
           "locationId": "loc_pyro_pyro_gateway",
           "buy": null,
-          "sell": 4700
+          "sell": 4300
         },
         {
           "locationId": "loc_tressler",
@@ -37162,7 +37162,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 3624,
-      "avgSell": 5123,
+      "avgSell": 5190,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -37187,7 +37187,7 @@
         {
           "locationId": "loc_stanton_arc_l4",
           "buy": null,
-          "sell": 5000
+          "sell": 5500
         },
         {
           "locationId": "loc_stanton_arc_l5",
@@ -37202,7 +37202,7 @@
         {
           "locationId": "loc_pyro_nyx_gateway",
           "buy": null,
-          "sell": 5100
+          "sell": 5800
         },
         {
           "locationId": "loc_stanton_terra_gateway",
@@ -37227,17 +37227,17 @@
         {
           "locationId": "loc_stanton_hur_l2",
           "buy": null,
-          "sell": 4800
+          "sell": 5100
         },
         {
           "locationId": "loc_hurl1",
           "buy": null,
-          "sell": 5300
+          "sell": 5500
         },
         {
           "locationId": "loc_stanton_hur_l4",
           "buy": null,
-          "sell": 5200
+          "sell": 5500
         },
         {
           "locationId": "loc_stanton_deakins_research_outpost",
@@ -37257,7 +37257,7 @@
         {
           "locationId": "loc_stanton_hur_l5",
           "buy": null,
-          "sell": 4800
+          "sell": 5200
         },
         {
           "locationId": "loc_stanton_hur_l3",
@@ -37312,7 +37312,7 @@
         {
           "locationId": "loc_stanton_rayari_cantwell_research_outpost",
           "buy": null,
-          "sell": 5300
+          "sell": 5500
         },
         {
           "locationId": "loc_stanton_rayari_mcgrath_research_outpost",
@@ -37703,7 +37703,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 4303,
-      "avgSell": 5369,
+      "avgSell": 5327,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -37803,7 +37803,7 @@
         {
           "locationId": "loc_hurl1",
           "buy": null,
-          "sell": 5900
+          "sell": 5400
         },
         {
           "locationId": "loc_stanton_shubin_mining_facility_smca_8",
@@ -37843,7 +37843,7 @@
         {
           "locationId": "loc_stanton_cru_l4",
           "buy": null,
-          "sell": 5900
+          "sell": 4900
         },
         {
           "locationId": "loc_stanton_hur_l3",
@@ -37968,7 +37968,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 5200
+          "sell": 5300
         },
         {
           "locationId": "loc_nyx_stanton_gateway",
@@ -37998,7 +37998,7 @@
         {
           "locationId": "loc_stanton_hur_l5",
           "buy": null,
-          "sell": 5900
+          "sell": 5100
         }
       ]
     },
@@ -38008,7 +38008,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 2784,
-      "avgSell": 3359,
+      "avgSell": 3364,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -38058,7 +38058,7 @@
         {
           "locationId": "loc_pyro_nyx_gateway",
           "buy": null,
-          "sell": 3800
+          "sell": 3600
         },
         {
           "locationId": "loc_stanton_terra_gateway",
@@ -38108,17 +38108,17 @@
         {
           "locationId": "loc_seraphim",
           "buy": null,
-          "sell": 3300
+          "sell": 3400
         },
         {
           "locationId": "loc_cru_l1",
           "buy": null,
-          "sell": 3400
+          "sell": 3500
         },
         {
           "locationId": "loc_stanton_arc_l1",
           "buy": null,
-          "sell": 3600
+          "sell": 3300
         },
         {
           "locationId": "loc_stanton_arc_l2",
@@ -38133,7 +38133,7 @@
         {
           "locationId": "loc_stanton_rayari_cantwell_research_outpost",
           "buy": null,
-          "sell": 3100
+          "sell": 3500
         },
         {
           "locationId": "loc_stanton_rayari_kaltag_research_outpost",
@@ -38189,7 +38189,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 1248,
-      "avgSell": 1473,
+      "avgSell": 1440,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -38214,7 +38214,7 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 1900
+          "sell": 1400
         },
         {
           "locationId": "loc_pyro_pyro_gateway",
@@ -38454,7 +38454,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 9500,
-      "avgSell": 11367,
+      "avgSell": 11233,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -38484,12 +38484,12 @@
         {
           "locationId": "loc_stanton_rayari_mcgrath_research_outpost",
           "buy": null,
-          "sell": 12000
+          "sell": 11000
         },
         {
           "locationId": "loc_seraphim",
           "buy": null,
-          "sell": 12000
+          "sell": 11000
         },
         {
           "locationId": "loc_stanton_cru_l5",
@@ -38775,7 +38775,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 0,
-      "avgSell": 25963,
+      "avgSell": 26037,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -38825,7 +38825,7 @@
         {
           "locationId": "loc_checkmate",
           "buy": null,
-          "sell": 25000
+          "sell": 27000
         },
         {
           "locationId": "loc_pyro_rod_s_fuel_n_supplies",
@@ -38920,7 +38920,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 3232,
-      "avgSell": 3558,
+      "avgSell": 3563,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -38960,12 +38960,12 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 3600
+          "sell": 4400
         },
         {
           "locationId": "loc_pyro_pyro_gateway",
           "buy": null,
-          "sell": 4400
+          "sell": 3600
         },
         {
           "locationId": "loc_stanton_cru_l4",
@@ -38980,7 +38980,7 @@
         {
           "locationId": "loc_baijini",
           "buy": null,
-          "sell": 3600
+          "sell": 3700
         },
         {
           "locationId": "loc_stanton_cru_l5",
@@ -39212,7 +39212,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 4037,
-      "avgSell": 4592,
+      "avgSell": 4573,
       "markets": [
         {
           "locationId": "loc_stanton_area_18",
@@ -39237,7 +39237,7 @@
         {
           "locationId": "loc_stanton_cru_l4",
           "buy": null,
-          "sell": 4900
+          "sell": 4500
         },
         {
           "locationId": "loc_lorville",
@@ -39247,7 +39247,7 @@
         {
           "locationId": "loc_everus",
           "buy": null,
-          "sell": 4600
+          "sell": 4500
         },
         {
           "locationId": "loc_baijini",
@@ -39262,7 +39262,7 @@
         {
           "locationId": "loc_checkmate",
           "buy": null,
-          "sell": 4600
+          "sell": 4500
         },
         {
           "locationId": "loc_pyro_rod_s_fuel_n_supplies",
@@ -39357,7 +39357,7 @@
         {
           "locationId": "loc_stanton_arc_l4",
           "buy": null,
-          "sell": 4700
+          "sell": 4800
         },
         {
           "locationId": "loc_stanton_cru_l5",
@@ -39831,7 +39831,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 1096,
-      "avgSell": 1371,
+      "avgSell": 1379,
       "markets": [
         {
           "locationId": "loc_new_babbage",
@@ -39871,7 +39871,7 @@
         {
           "locationId": "loc_seraphim",
           "buy": null,
-          "sell": 1400
+          "sell": 1500
         },
         {
           "locationId": "loc_checkmate",
@@ -40328,7 +40328,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 759,
-      "avgSell": 1043,
+      "avgSell": 1040,
       "markets": [
         {
           "locationId": "loc_new_babbage",
@@ -40438,7 +40438,7 @@
         {
           "locationId": "loc_checkmate",
           "buy": null,
-          "sell": 1200
+          "sell": 1100
         },
         {
           "locationId": "loc_pyro_patch_city",
@@ -40509,7 +40509,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 2695,
-      "avgSell": 3357,
+      "avgSell": 3330,
       "markets": [
         {
           "locationId": "loc_new_babbage",
@@ -40519,12 +40519,12 @@
         {
           "locationId": "loc_pyro_nyx_gateway",
           "buy": null,
-          "sell": 3300
+          "sell": 3500
         },
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 4000
+          "sell": 3200
         },
         {
           "locationId": "loc_stanton_hdms_hahn",
@@ -41726,7 +41726,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 0,
-      "avgSell": 147097,
+      "avgSell": 146935,
       "markets": [
         {
           "locationId": "loc_stanton_samson_son_s_salvage_center",
@@ -42011,7 +42011,7 @@
         {
           "locationId": "loc_stanton_rayari_mcgrath_research_outpost",
           "buy": null,
-          "sell": 160000
+          "sell": 150000
         },
         {
           "locationId": "loc_stanton_green_imperial_housing_exchange",
@@ -42088,7 +42088,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 8371,
-      "avgSell": 7015,
+      "avgSell": 7033,
       "markets": [
         {
           "locationId": "loc_stanton_samson_son_s_salvage_center",
@@ -42298,7 +42298,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 6000
+          "sell": 6500
         },
         {
           "locationId": "loc_seraphim",
@@ -42936,7 +42936,7 @@
         {
           "locationId": "loc_pyro_nyx_gateway",
           "buy": null,
-          "sell": 3600
+          "sell": 3500
         },
         {
           "locationId": "loc_stanton_terra_gateway",
@@ -42976,7 +42976,7 @@
         {
           "locationId": "loc_checkmate",
           "buy": null,
-          "sell": 3400
+          "sell": 3900
         },
         {
           "locationId": "loc_pyro_rod_s_fuel_n_supplies",
@@ -43136,7 +43136,7 @@
         {
           "locationId": "loc_stanton_hdms_hahn",
           "buy": null,
-          "sell": 3800
+          "sell": 3700
         },
         {
           "locationId": "loc_stanton_devlin_scrap_salvage",
@@ -43151,12 +43151,12 @@
         {
           "locationId": "loc_stanton_hdms_perlman",
           "buy": null,
-          "sell": 3800
+          "sell": 3700
         },
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 3700
+          "sell": 3600
         },
         {
           "locationId": "loc_nyx_stanton_gateway",
@@ -43166,7 +43166,7 @@
         {
           "locationId": "loc_pyro_pyro_gateway",
           "buy": null,
-          "sell": 3500
+          "sell": 3400
         },
         {
           "locationId": "loc_ruin_station",
@@ -43192,7 +43192,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 9792,
-      "avgSell": 11853,
+      "avgSell": 11990,
       "markets": [
         {
           "locationId": "loc_tressler",
@@ -43217,17 +43217,17 @@
         {
           "locationId": "loc_stanton_arc_l4",
           "buy": null,
-          "sell": 12000
+          "sell": 14000
         },
         {
           "locationId": "loc_stanton_mic_l1",
           "buy": null,
-          "sell": 12000
+          "sell": 13000
         },
         {
           "locationId": "loc_everus",
           "buy": null,
-          "sell": 12000
+          "sell": 13000
         },
         {
           "locationId": "loc_stanton_terra_gateway",
@@ -43252,7 +43252,7 @@
         {
           "locationId": "loc_stanton_cru_l5",
           "buy": null,
-          "sell": 9600
+          "sell": 9700
         },
         {
           "locationId": "loc_stanton_mic_l5",
@@ -43382,8 +43382,8 @@
       "name": "Compboard",
       "category": "Commodity",
       "illegal": false,
-      "avgBuy": 28527,
-      "avgSell": 30682,
+      "avgBuy": 28528,
+      "avgSell": 30818,
       "markets": [
         {
           "locationId": "loc_stanton_shubin_mining_facility_sm0_18",
@@ -43478,7 +43478,7 @@
         {
           "locationId": "loc_stanton_hdms_perlman",
           "buy": null,
-          "sell": 31000
+          "sell": 37000
         },
         {
           "locationId": "loc_stanton_hdms_hahn",
@@ -43567,7 +43567,7 @@
         },
         {
           "locationId": "loc_stanton_rayari_anvik_research_outpost",
-          "buy": 26450,
+          "buy": 26460,
           "sell": null
         },
         {
@@ -43654,7 +43654,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 44350,
-      "avgSell": 59900,
+      "avgSell": 59150,
       "markets": [
         {
           "locationId": "loc_stanton_arc_l2",
@@ -43674,7 +43674,7 @@
         {
           "locationId": "loc_stanton_mic_l1",
           "buy": null,
-          "sell": 69000
+          "sell": 65000
         },
         {
           "locationId": "loc_stanton_cru_l4",
@@ -43694,7 +43694,7 @@
         {
           "locationId": "loc_stanton_hur_l5",
           "buy": null,
-          "sell": 69000
+          "sell": 58000
         },
         {
           "locationId": "loc_tressler",
@@ -44118,7 +44118,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 17389,
-      "avgSell": 23667,
+      "avgSell": 24111,
       "markets": [
         {
           "locationId": "loc_stanton_rayari_mcgrath_research_outpost",
@@ -44138,7 +44138,7 @@
         {
           "locationId": "loc_seraphim",
           "buy": null,
-          "sell": 23000
+          "sell": 27000
         },
         {
           "locationId": "loc_pyro_ashland",
@@ -44179,7 +44179,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 34224,
-      "avgSell": 37200,
+      "avgSell": 37100,
       "markets": [
         {
           "locationId": "loc_stanton_terra_mills_hydrofarm",
@@ -44189,7 +44189,7 @@
         {
           "locationId": "loc_seraphim",
           "buy": null,
-          "sell": 39000
+          "sell": 37000
         },
         {
           "locationId": "loc_bloom_outpost",
@@ -44224,7 +44224,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 38000
+          "sell": 39000
         },
         {
           "locationId": "loc_stanton_hdms_norgaard",
@@ -44255,7 +44255,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 66058,
-      "avgSell": 83417,
+      "avgSell": 83333,
       "markets": [
         {
           "locationId": "loc_stanton_cru_l4",
@@ -44315,7 +44315,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 79000
+          "sell": 78000
         },
         {
           "locationId": "loc_nyx_people_s_service_station_theta",
@@ -44750,7 +44750,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 2470,
-      "avgSell": 3017,
+      "avgSell": 3021,
       "markets": [
         {
           "locationId": "loc_stanton_mic_l5",
@@ -44820,12 +44820,12 @@
         {
           "locationId": "loc_stanton_cru_l4",
           "buy": null,
-          "sell": 3000
+          "sell": 2900
         },
         {
           "locationId": "loc_stanton_arc_l1",
           "buy": null,
-          "sell": 2900
+          "sell": 3300
         },
         {
           "locationId": "loc_stanton_arc_l2",
@@ -44850,12 +44850,12 @@
         {
           "locationId": "loc_stanton_hur_l2",
           "buy": null,
-          "sell": 3300
+          "sell": 3000
         },
         {
           "locationId": "loc_stanton_mic_l1",
           "buy": null,
-          "sell": 3000
+          "sell": 2900
         },
         {
           "locationId": "loc_stanton_hur_l3",
@@ -44865,7 +44865,7 @@
         {
           "locationId": "loc_stanton_hur_l4",
           "buy": null,
-          "sell": 3100
+          "sell": 3300
         },
         {
           "locationId": "loc_new_babbage",
@@ -44970,7 +44970,7 @@
         {
           "locationId": "loc_pyro_pyro_gateway",
           "buy": null,
-          "sell": 560
+          "sell": 550
         },
         {
           "locationId": "loc_stanton_area_18",
@@ -45020,7 +45020,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 4536,
-      "avgSell": 5234,
+      "avgSell": 5221,
       "markets": [
         {
           "locationId": "loc_ruin_station",
@@ -45030,7 +45030,7 @@
         {
           "locationId": "loc_checkmate",
           "buy": null,
-          "sell": 5200
+          "sell": 5100
         },
         {
           "locationId": "loc_pyro_rod_s_fuel_n_supplies",
@@ -45100,7 +45100,7 @@
         {
           "locationId": "loc_baijini",
           "buy": null,
-          "sell": 5300
+          "sell": 5000
         },
         {
           "locationId": "loc_lorville",
@@ -45190,7 +45190,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 1874,
-      "avgSell": 2419,
+      "avgSell": 2400,
       "markets": [
         {
           "locationId": "loc_ruin_station",
@@ -45245,7 +45245,7 @@
         {
           "locationId": "loc_stanton_terra_gateway",
           "buy": null,
-          "sell": 2600
+          "sell": 2300
         },
         {
           "locationId": "loc_seraphim",
@@ -45295,7 +45295,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 311,
-      "avgSell": 441,
+      "avgSell": 443,
       "markets": [
         {
           "locationId": "loc_ruin_station",
@@ -45320,7 +45320,7 @@
         {
           "locationId": "loc_seraphim",
           "buy": null,
-          "sell": 510
+          "sell": 540
         },
         {
           "locationId": "loc_lorville",
@@ -45380,7 +45380,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 6418,
-      "avgSell": 7592,
+      "avgSell": 7632,
       "markets": [
         {
           "locationId": "loc_ruin_station",
@@ -45455,7 +45455,7 @@
         {
           "locationId": "loc_stanton_rayari_cantwell_research_outpost",
           "buy": null,
-          "sell": 7500
+          "sell": 8500
         },
         {
           "locationId": "loc_stanton_rayari_mcgrath_research_outpost",
@@ -45710,7 +45710,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 3097,
-      "avgSell": 3556,
+      "avgSell": 3569,
       "markets": [
         {
           "locationId": "loc_ruin_station",
@@ -45765,7 +45765,7 @@
         {
           "locationId": "loc_stanton_arc_l1",
           "buy": null,
-          "sell": 3400
+          "sell": 3800
         },
         {
           "locationId": "loc_stanton_arc_l2",
@@ -45780,7 +45780,7 @@
         {
           "locationId": "loc_stanton_mic_l1",
           "buy": null,
-          "sell": 3900
+          "sell": 3600
         },
         {
           "locationId": "loc_stanton_hur_l5",
@@ -45830,7 +45830,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 3600
+          "sell": 3700
         },
         {
           "locationId": "loc_nyx_stanton_gateway",
@@ -45950,7 +45950,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 1554,
-      "avgSell": 1875,
+      "avgSell": 1883,
       "markets": [
         {
           "locationId": "loc_ruin_station",
@@ -45980,7 +45980,7 @@
         {
           "locationId": "loc_seraphim",
           "buy": null,
-          "sell": 1900
+          "sell": 2000
         },
         {
           "locationId": "loc_lorville",
@@ -46195,7 +46195,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 21416,
-      "avgSell": 24696,
+      "avgSell": 24739,
       "markets": [
         {
           "locationId": "loc_ruin_station",
@@ -46255,7 +46255,7 @@
         {
           "locationId": "loc_stanton_hdms_hadley",
           "buy": null,
-          "sell": 26000
+          "sell": 25000
         },
         {
           "locationId": "loc_stanton_hdms_pinewood",
@@ -46265,7 +46265,7 @@
         {
           "locationId": "loc_stanton_hdms_stanhope",
           "buy": null,
-          "sell": 27000
+          "sell": 29000
         },
         {
           "locationId": "loc_stanton_hdms_thedus",
@@ -46446,7 +46446,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 0,
-      "avgSell": 70667,
+      "avgSell": 70833,
       "markets": [
         {
           "locationId": "loc_ruin_station",
@@ -46536,7 +46536,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 74000
+          "sell": 77000
         }
       ]
     },
@@ -46681,7 +46681,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 1534,
-      "avgSell": 1882,
+      "avgSell": 1936,
       "markets": [
         {
           "locationId": "loc_checkmate",
@@ -46711,12 +46711,12 @@
         {
           "locationId": "loc_baijini",
           "buy": null,
-          "sell": 2000
+          "sell": 1900
         },
         {
           "locationId": "loc_seraphim",
           "buy": null,
-          "sell": 1800
+          "sell": 2500
         },
         {
           "locationId": "loc_lorville",
@@ -46766,7 +46766,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 3598,
-      "avgSell": 4539,
+      "avgSell": 4443,
       "markets": [
         {
           "locationId": "loc_checkmate",
@@ -46826,7 +46826,7 @@
         {
           "locationId": "loc_stanton_arc_l1",
           "buy": null,
-          "sell": 5000
+          "sell": 4300
         },
         {
           "locationId": "loc_stanton_area_18",
@@ -46841,7 +46841,7 @@
         {
           "locationId": "loc_stanton_arc_l4",
           "buy": null,
-          "sell": 5700
+          "sell": 4200
         },
         {
           "locationId": "loc_stanton_hur_l3",
@@ -46906,7 +46906,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 17493,
-      "avgSell": 20467,
+      "avgSell": 20933,
       "markets": [
         {
           "locationId": "loc_pyro_rod_s_fuel_n_supplies",
@@ -46941,7 +46941,7 @@
         {
           "locationId": "loc_pyro_rat_s_nest",
           "buy": null,
-          "sell": 19000
+          "sell": 26000
         },
         {
           "locationId": "loc_pyro_dudley_daughters",
@@ -47006,7 +47006,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 18703,
-      "avgSell": 20545,
+      "avgSell": 20455,
       "markets": [
         {
           "locationId": "loc_pyro_rod_s_fuel_n_supplies",
@@ -47111,7 +47111,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 23000
+          "sell": 22000
         }
       ]
     },
@@ -47121,7 +47121,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 771,
-      "avgSell": 969,
+      "avgSell": 980,
       "markets": [
         {
           "locationId": "loc_pyro_megumi_refueling",
@@ -47131,7 +47131,7 @@
         {
           "locationId": "loc_baijini",
           "buy": null,
-          "sell": 1000
+          "sell": 1100
         },
         {
           "locationId": "loc_seraphim",
@@ -47251,7 +47251,7 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 72804,
-      "avgSell": 89273,
+      "avgSell": 89818,
       "markets": [
         {
           "locationId": "loc_pyro_chawla_s_beach",
@@ -47316,7 +47316,7 @@
         {
           "locationId": "loc_levski",
           "buy": null,
-          "sell": 91000
+          "sell": 97000
         }
       ]
     },
@@ -47381,12 +47381,12 @@
       "category": "Commodity",
       "illegal": false,
       "avgBuy": 5088,
-      "avgSell": 6088,
+      "avgSell": 6169,
       "markets": [
         {
           "locationId": "loc_cru_l1",
           "buy": null,
-          "sell": 5800
+          "sell": 6900
         },
         {
           "locationId": "loc_stanton_cru_l4",
@@ -47421,7 +47421,7 @@
         {
           "locationId": "loc_stanton_hur_l4",
           "buy": null,
-          "sell": 5800
+          "sell": 7000
         },
         {
           "locationId": "loc_stanton_mic_l4",
@@ -47436,7 +47436,7 @@
         {
           "locationId": "loc_stanton_rayari_cantwell_research_outpost",
           "buy": null,
-          "sell": 6000
+          "sell": 5000
         },
         {
           "locationId": "loc_stanton_rayari_mcgrath_research_outpost",
@@ -52415,7 +52415,7 @@
         },
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 15700
+          "price": 45760
         },
         {
           "shopId": "shop_loc_seraphim_ship_weapons_seraphim",
@@ -52463,7 +52463,7 @@
         },
         {
           "shopId": "shop_loc_checkmate_ship_parts_checkmate",
-          "price": 15700
+          "price": 45760
         },
         {
           "shopId": "shop_loc_baijini_ship_weapons_baijini_point",
@@ -57179,7 +57179,7 @@
         },
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 2745
+          "price": 2993
         },
         {
           "shopId": "shop_loc_stanton_zephyr_shop_terminal_zephyr",
@@ -57676,7 +57676,7 @@
         },
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 4746
+          "price": 4994
         },
         {
           "shopId": "shop_loc_stanton_area_18_cubby_blast_area_18",
@@ -59399,7 +59399,7 @@
         },
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 696
+          "price": 969
         },
         {
           "shopId": "shop_loc_lorville_tammany_and_sons_metro_center_lorville",
@@ -63959,7 +63959,7 @@
       "soldAt": [
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 683
+          "price": 857
         },
         {
           "shopId": "shop_loc_stanton_astor_s_clearing_fps_shop_astor_s_clearing",
@@ -64048,7 +64048,7 @@
       "soldAt": [
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 683
+          "price": 857
         },
         {
           "shopId": "shop_loc_stanton_area_18_cubby_blast_area_18",
@@ -64113,7 +64113,7 @@
       "soldAt": [
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 683
+          "price": 857
         },
         {
           "shopId": "shop_loc_new_babbage_kel_to_aspire_grand_new_babbage",
@@ -64331,7 +64331,7 @@
         },
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 683
+          "price": 857
         },
         {
           "shopId": "shop_centermass_nb",
@@ -64495,7 +64495,7 @@
         },
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 2655
+          "price": 3051
         },
         {
           "shopId": "shop_loc_seraphim_live_fire_weapons_seraphim",
@@ -65248,7 +65248,7 @@
       "soldAt": [
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 4559
+          "price": 4757
         },
         {
           "shopId": "shop_centermass_nb",
@@ -65495,7 +65495,7 @@
       "soldAt": [
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 2936
+          "price": 3233
         },
         {
           "shopId": "shop_loc_stanton_mic_l2_live_fire_weapons_mic_l2",
@@ -65609,7 +65609,7 @@
         },
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 2936
+          "price": 3233
         }
       ],
       "image": "https://media.starcitizen.tools/thumb/5/51/P8SC_-_Midnight_-_InGame_Cutout_-_Mesh_BG.jpg/320px-P8SC_-_Midnight_-_InGame_Cutout_-_Mesh_BG.jpg.webp?olx9k"
@@ -65636,7 +65636,7 @@
         },
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 2936
+          "price": 3233
         }
       ],
       "image": "https://media.starcitizen.tools/thumb/1/1d/P8SC_-_Nightstalker_-_InGame_Cutout_-_Mesh_BG.jpg/320px-P8SC_-_Nightstalker_-_InGame_Cutout_-_Mesh_BG.jpg.webp?2une5"
@@ -66192,7 +66192,7 @@
         },
         {
           "shopId": "shop_loc_checkmate_medical_shop_checkmate",
-          "price": 1250
+          "price": 1500
         },
         {
           "shopId": "shop_loc_pyro_rod_s_fuel_n_supplies_medical_shop_rod_s_fuel_n_supplies",
@@ -68584,7 +68584,7 @@
       "soldAt": [
         {
           "shopId": "shop_loc_stanton_area_18_centermass_io_north_tower_area_18",
-          "price": 825
+          "price": 974
         },
         {
           "shopId": "shop_loc_tressler_armor_port_tressler",
